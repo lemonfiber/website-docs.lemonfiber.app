@@ -45,7 +45,7 @@
     "@inlang/paraglide-js": "^3.2.2",
     "@inlang/plugin-message-format": "^4.6.2",
     "@playwright/test": "^1.65.1",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "astro": "^7.4.13",
     "dependency-cruiser": "^18.9.0",
     "eslint": "^10.15.0",
