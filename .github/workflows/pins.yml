@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   pins:
-    uses: lemonfiber/spec/.github/workflows/site-pins.yml@9fbdf17326037d0799ff0e3589aff3bc2152f14f # v1.0.182
+    uses: lemonfiber/spec/.github/workflows/site-pins.yml@12c94639aff95e223faac0ae8c800f2874d101d2 # v1.0.185
     with:
       requirement: REPO-R46
     secrets:
