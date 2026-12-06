@@ -33,8 +33,8 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@lemonfiber/brand": "github:lemonfiber/brand#bb7f0b50d7b53a2c7b6bb3336288f119798b1708",
-    "@lemonfiber/website-kit": "github:lemonfiber/website-kit#4de326c96b15125fff989211427c5b7551d35d3f"
+    "@lemonfiber/brand": "github:lemonfiber/brand#2c40a77e80b3e2a58821d3067886a3f4b33d281f",
+    "@lemonfiber/website-kit": "github:lemonfiber/website-kit#189f154c3493bbd3c65467bb5c98fabed9b71739"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
