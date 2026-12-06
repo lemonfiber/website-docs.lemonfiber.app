@@ -33,7 +33,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@lemonfiber/brand": "github:lemonfiber/brand#2c40a77e80b3e2a58821d3067886a3f4b33d281f",
+    "@lemonfiber/brand": "github:lemonfiber/brand#6f76f366ae5f9aee7eeefb05ddb05493561fe258",
     "@lemonfiber/website-kit": "github:lemonfiber/website-kit#189f154c3493bbd3c65467bb5c98fabed9b71739"
   },
   "devDependencies": {
