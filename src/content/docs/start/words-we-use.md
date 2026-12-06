@@ -86,6 +86,12 @@ You do not have to choose any of this by hand. [Quality
 presets](/running/quality-presets/) asks the question you actually have — how
 good, and how much disk — and translates it.
 
+## Languages
+
+| Word | What it means                                                                                                                                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ISO  | The standards body whose ISO 639-1 list gives each language a two-letter code, such as `en` for English or `nl` for Dutch. The household's subtitle languages are written in those codes. |
+
 ## lemonfiber's own words
 
 | Our word       | What it means                                                                                                                                                                                                                        |

@@ -58,18 +58,18 @@ Each release is built for these platforms:
 | `aarch64-unknown-linux-musl` | Linux on ARM64, statically linked  |
 | `x86_64-unknown-linux-gnu`   | Linux on x86_64, against glibc     |
 | `x86_64-unknown-linux-musl`  | Linux on x86_64, statically linked |
-
-There is no Windows build: the binary does not compile there.
+| `x86_64-pc-windows-msvc`     | Windows on x86_64                  |
 
 ## Getting the binary
 
-Three routes get you a binary. The fourth, Homebrew, is a placeholder, and it is
+Four routes get you a binary. The fifth, Homebrew, is a placeholder, and it is
 better to say so than to give you a command that fails.
 
 | Route                                               | What it gets you                                                                                                                                                                                  |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | One-line shell installer                            | `lemonfiber-installer.sh`, attached to every release. It puts the binary in `~/.cargo/bin`, or in `$CARGO_HOME/bin` if you have set that.                                                         |
-| Prebuilt archive                                    | A `.tar.xz` per platform, each with a `.sha256` beside it and a `sha256.sum` over the set.                                                                                                        |
+| PowerShell installer, on Windows                    | `lemonfiber-installer.ps1`, attached to a release beside its Windows build. It puts the binary in the same place as the shell installer.                                                          |
+| Prebuilt archive                                    | An archive per platform, each with a `.sha256` beside it and a `sha256.sum` over the set.                                                                                                         |
 | Building from source                                | The route for a change you are making yourself.                                                                                                                                                   |
 | Homebrew — `brew install lemonfiber/tap/lemonfiber` | Nothing. The tap repository exists, but the formula in it is a placeholder: it declares version `0.0.0` and names no download, so there is nothing to fetch. No release publishes to the tap yet. |
 
@@ -87,6 +87,16 @@ Every version is on the
 
 The archives sit beside it on the same release, if you would rather check a
 checksum and unpack one yourself.
+
+### The PowerShell installer
+
+On Windows, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/lemonfiber/lemonfiber/releases/latest/download/lemonfiber-installer.ps1 | iex"
+```
+
+The PowerShell installer is not signed, so Windows may ask before it runs.
 
 ### Building from source
 
