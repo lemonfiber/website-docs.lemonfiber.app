@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   gate:
-    uses: lemonfiber/spec/.github/workflows/sonar-gate.yml@9fbdf17326037d0799ff0e3589aff3bc2152f14f # v1.0.182
+    uses: lemonfiber/spec/.github/workflows/sonar-gate.yml@059588568abd1b5e72b35f6ddd1274a3928cd0a9 # v1.0.193
     with:
       allowed-open: 0
     secrets:
