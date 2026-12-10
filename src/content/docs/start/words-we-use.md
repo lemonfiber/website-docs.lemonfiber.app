@@ -49,7 +49,7 @@ between an explanation offered and one imposed.
 | Killswitch      | Stops the torrent client reaching the internet at all if the VPN drops, rather than letting it carry on unprotected.                                                                                                                             |
 | Port forwarding | A way back in for other peers, opened by your VPN. Without it they cannot start a connection to you, so torrents are slower and your ratio suffers. Only a minority of providers offer it, which is why it is worth asking before you subscribe. |
 
-See [Is my VPN hiding me?](/fixing/is-my-vpn-hiding-me/) for how that first claim
+See [Is my VPN hiding me?](../fixing/is-my-vpn-hiding-me.md) for how that first claim
 is actually verified rather than assumed.
 
 ## Filing things
@@ -83,7 +83,7 @@ breaks seeding.
 | HDR             | A wider range of brightness and colour than a screen normally shows. It needs a display that can take it; on one that cannot, the picture can look washed out.                                        |
 
 You do not have to choose any of this by hand. [Quality
-presets](/running/quality-presets/) asks the question you actually have — how
+presets](../running/quality-presets.md) asks the question you actually have — how
 good, and how much disk — and translates it.
 
 ## Languages
@@ -104,13 +104,13 @@ good, and how much disk — and translates it.
 | Drift          | A value you changed by hand that no longer matches what lemonfiber expects. Reported, never silently reverted.                                                                                                                       |
 
 Two of those have their own pages: [Forms and
-slices](/running/forms-and-slices/) and [The stack
-manifest](/advanced/the-stack-manifest/). Drift, and what to do about it, is in
-[Adopt and reset](/advanced/adopt-and-reset/).
+slices](../running/forms-and-slices.mdx) and [The stack
+manifest](../advanced/the-stack-manifest.mdx). Drift, and what to do about it, is in
+[Adopt and reset](../advanced/adopt-and-reset.md).
 
 ## The longer definitions
 
-The specification keeps its own [glossary](https://lemonfiber.app/spec/00-overview/glossary/), which is
+The specification keeps its own [glossary](https://lemonfiber.app/docs/spec/overview/glossary), which is
 more precise and less friendly than this page. Where a word has a loose
 colloquial meaning and a specific one, that is the page where the specific one
 wins.

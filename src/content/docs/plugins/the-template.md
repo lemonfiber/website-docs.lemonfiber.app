@@ -1,1 +1,0 @@
-../../../../vendor/plugin-template/docs/development.md

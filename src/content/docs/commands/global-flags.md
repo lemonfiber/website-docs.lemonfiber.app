@@ -32,8 +32,8 @@ answer, so a script reading standard output never has to tell an answer from an
 apology.
 
 Machine-readable output is a stable interface, not a convenience. Its shape is
-described in [the envelope](/api/the-envelope/) and versioned separately from the
-binary, which is [the two version numbers](/api/two-version-numbers/).
+described in [the envelope](../api/the-envelope.mdx) and versioned separately from the
+binary, which is [the two version numbers](../api/two-version-numbers.md).
 
 Two things behave differently under `--json`. Log streams emit one envelope per
 line, because a stream has no last element to close a document with. And the
@@ -74,8 +74,8 @@ pass, each naming its location, rather than one per attempt.
 
 This is the escape hatch that makes a fork possible without a lemonfiber
 release. What the manifest has to contain is
-[the stack manifest contract](https://lemonfiber.app/spec/20-architecture/contracts/stack-manifest/), and what to do when lemonfiber refuses
-one is [the stack manifest](/advanced/the-stack-manifest/).
+[the stack manifest contract](https://lemonfiber.app/docs/spec/architecture/contracts/stack-manifest), and what to do when lemonfiber refuses
+one is [the stack manifest](../advanced/the-stack-manifest.mdx).
 
 ## `--config-dir <PATH>` and `--data-dir <PATH>`
 
@@ -132,7 +132,7 @@ plain-language explanations are one of those: they are on unless
 
 ## Where to go next
 
-[Every command](/commands/) lists what these flags apply to, and
-[the complete command reference](/commands/every-command/) has the per-command
+[Every command](./index.mdx) lists what these flags apply to, and
+[the complete command reference](./every-command/) has the per-command
 flags in full. For what `--json` actually emits, start with
-[the envelope](/api/the-envelope/) and then [the kinds](/api/kinds/).
+[the envelope](../api/the-envelope.mdx) and then [the kinds](../api/kinds.mdx).

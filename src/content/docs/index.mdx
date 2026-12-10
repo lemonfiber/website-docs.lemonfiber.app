@@ -9,7 +9,7 @@ hero:
       link: /start/
       icon: right-arrow
     - text: The specification
-      link: https://lemonfiber.app/spec/
+      link: https://lemonfiber.app/docs/spec
       icon: document
       variant: minimal
 ---
@@ -19,29 +19,29 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
 lemonfiber runs a media stack for you and keeps checking that what it built
 still matches what you asked for. This site covers using it, fixing it and
 building on it. The specification the whole project is written against is on
-[the frontpage](https://lemonfiber.app/spec/).
+[the frontpage](https://lemonfiber.app/docs/spec).
 
 ## Using it
 
 <CardGrid>
   <LinkCard
     title="Start here"
-    href="/start/"
+    href="./start/index.mdx"
     description="What lemonfiber is, how to install it, and your first stack."
   />
   <LinkCard
     title="Running your stack"
-    href="/running/"
+    href="./running/index.mdx"
     description="Forms and slices, the twenty-three services, quality, requests, backups."
   />
   <LinkCard
     title="When something's wrong"
-    href="/fixing/"
+    href="./fixing/index.mdx"
     description="Start with the doctor. Every error code, and what to do about it."
   />
   <LinkCard
     title="Command reference"
-    href="/commands/"
+    href="./commands/index.mdx"
     description="Every subcommand and flag, generated from what the binary parses."
   />
 </CardGrid>
@@ -51,17 +51,17 @@ building on it. The specification the whole project is written against is on
 <CardGrid>
   <LinkCard
     title="The API and the SDKs"
-    href="/api/"
+    href="./api/index.mdx"
     description="One envelope, a local HTTP surface, and clients generated from the contract."
   />
   <LinkCard
     title="Advanced configuration"
-    href="/advanced/"
+    href="./advanced/index.mdx"
     description="The stack manifest, adding a service, remote access, runtime engines."
   />
   <LinkCard
     title="Changing lemonfiber"
-    href="https://contribute.lemonfiber.app/"
+    href="https://lemonfiber.app/contribute"
     description="How change gets in, the repositories, the architecture notes: on the contributor site."
   />
 </CardGrid>
@@ -71,12 +71,12 @@ building on it. The specification the whole project is written against is on
 <CardGrid>
   <LinkCard
     title="The specification"
-    href="https://lemonfiber.app/spec/"
+    href="https://lemonfiber.app/docs/spec"
     description="Every requirement this project is built against, on the frontpage."
   />
   <LinkCard
     title="Where the project stands"
-    href="https://lemonfiber.app/roadmap/"
+    href="https://lemonfiber.app/roadmap"
     description="The roadmap, the board of what is built, and every release, on the frontpage."
   />
 </CardGrid>

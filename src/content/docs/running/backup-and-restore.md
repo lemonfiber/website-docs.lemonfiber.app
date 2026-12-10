@@ -117,7 +117,7 @@ Three operations take a backup themselves before they change anything:
 
 Anything else you would want to undo, take one yourself first. See
 [E3 Backup and
-restore](https://lemonfiber.app/spec/10-functional/features/e-maintenance/e3-backup-restore/)
+restore](https://lemonfiber.app/docs/spec/functional/features/e-maintenance/e3-backup-restore)
 for the full requirement set.
 
 Media is out of scope and will stay out of scope. Use a general-purpose backup
@@ -126,6 +126,6 @@ solving it.
 
 ## Related
 
-- [Updating](/running/updating/) — the operation a backup most obviously precedes
-- [Adopt and reset](/advanced/adopt-and-reset/) — the other way to get back to a known state
-- [The support bundle](/fixing/the-support-bundle/) — a different archive, for a different purpose
+- [Updating](./updating.md) — the operation a backup most obviously precedes
+- [Adopt and reset](../advanced/adopt-and-reset.md) — the other way to get back to a known state
+- [The support bundle](../fixing/the-support-bundle.md) — a different archive, for a different purpose

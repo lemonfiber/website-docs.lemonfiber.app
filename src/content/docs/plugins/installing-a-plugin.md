@@ -11,12 +11,12 @@ the file itself, or a git repository at the branch, tag or commit named after it
 last `@`. A git source is resolved to one commit before anything is fetched, and
 that commit is fetched as data: nothing of it is run, it is removed once the
 install is done, and the record keeps the repository and the commit. A bare word
-such as `komga` is a name for the [catalogue](/plugins/the-catalogue/) to
+such as `komga` is a name for the [catalogue](./the-catalogue/) to
 resolve, so a directory of that name is written `./komga`. Every flag each word
-takes is in [the command reference](/commands/reference/plugin/).
+takes is in [the command reference](../commands/reference/plugin/).
 
 **What installs today.** lemonfiber offers a plugin only what its
-[extension points](/plugins/extension-points/) need: contributing checks and
+[extension points](./extension-points.mdx) need: contributing checks and
 remedies to `lemonfiber doctor`. A plugin that asks for anything else, such as
 adding a service (`service.add`) or watching its health
 (`service.health.http`), is refused, and the refusal names what it asked for.
@@ -39,7 +39,7 @@ offer.
 
 The same account, without anything on the stack, comes from
 `lemonfiber plugin claims <path>`, which is the author's check — see
-[writing a plugin](/plugins/writing-a-plugin/).
+[writing a plugin](./writing-a-plugin.md).
 
 ## Take it
 
@@ -129,12 +129,12 @@ There is no _disable_. A plugin is installed or it is not.
 the same way and writes nothing, and a rehearsal exits zero. A real run exits non-zero when an install went back, an update did not
 hold, or a removal left something standing. Every refusal carries a code in the
 `PLUGIN` family; what each means and what to do is on
-[the `PLUGIN` codes page](/fixing/codes/plugin/).
+[the `PLUGIN` codes page](../fixing/codes/plugin.mdx).
 What an install wrote before it stopped is on the change record, which
 `lemonfiber history` reads.
 
 ## Where to go next
 
-Once a plugin is on, [capabilities and wiring](/plugins/capabilities-and-wiring/)
+Once a plugin is on, [capabilities and wiring](./capabilities-and-wiring.mdx)
 explains how the stack comes to use it, and
-[trust and provenance](/plugins/trust-and-provenance/) how to tell what it did.
+[trust and provenance](./trust-and-provenance.md) how to tell what it did.

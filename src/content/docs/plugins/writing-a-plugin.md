@@ -11,7 +11,7 @@ prove what it says. There is no plugin SDK, and that is a decision: a plugin is
 not a client, holds no connection and speaks no protocol, so a library would
 only be a second description of the manifest that could disagree with the
 reader. The reasoning is
-[F10](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f10-authoring/).
+[F10](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f10-authoring).
 
 ## Start from the template
 
@@ -19,7 +19,7 @@ reader. The reasoning is
 gh repo create my-plugin --template lemonfiber/plugin-template
 ```
 
-[The plugin template](/plugins/the-template/) is a working plugin with the
+[The plugin template](./the-template/) is a working plugin with the
 checks already wired. Its author's guide, `docs/development.md`, is the
 step-by-step — what to change first, how to record a fixture, how to run the
 checks — and it is rendered on this site from the template itself, so follow it
@@ -39,9 +39,9 @@ no network and no stack, each naming the generation it reports:
 | `lemonfiber plugin claims <path>`     | What this build makes of your manifest and its recordings                                |
 | `lemonfiber plugin provenance <path>` | What the registry says about your image's signature — the one read that uses the network |
 
-The first three are also [the manifest](/plugins/the-manifest/),
-[capabilities and wiring](/plugins/capabilities-and-wiring/) and
-[extension points](/plugins/extension-points/) on this site, rendered from the
+The first three are also [the manifest](./the-manifest.mdx),
+[capabilities and wiring](./capabilities-and-wiring.mdx) and
+[extension points](./extension-points.mdx) on this site, rendered from the
 same artefacts at the pinned revision.
 
 `claims` is the one to run on every change. It holds the manifest to all three
@@ -71,9 +71,9 @@ what the manifest asks for.
 A plugin is published by being a git repository; nothing else is required to
 install it, because `lemonfiber plugin install` takes the repository's address,
 at the branch, tag or commit named after its last `@`. To be listed, register it
-in [the plugin catalogue](/plugins/the-catalogue/), which records its origin and
+in [the plugin catalogue](./the-catalogue/), which records its origin and
 an exact reviewed commit and never copies the manifest. How to register, and
 what CI checks on a registration, are on that page. An install is marked
 _reviewed_ only when it is resolved by name through the catalogue's signed
 index, and this build carries no key to verify that index with; see [what is
-built](/plugins/#what-is-built-and-what-is-not).
+built](./index.mdx#what-is-built-and-what-is-not).

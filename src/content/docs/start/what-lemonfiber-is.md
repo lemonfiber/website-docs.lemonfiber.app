@@ -39,8 +39,8 @@ the wrong thing is worse than one that crashes.
 | Commitment                | What it means in practice                                                                                                                                                                                                                 |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No proprietary components | Every bundled service is self-hosted, and nothing has a paid tier. What leaves the machine on lemonfiber's own account is listed by `lemonfiber outbound`, and each request can be switched off.                                          |
-| Runs in slices            | Named [forms](/running/forms-and-slices/) start part of the stack. `search` is three containers; `full` is twenty-two. Same configuration, same data, no separate install.                                                                |
-| Correct by construction   | Setup creates a hardlink and inspects it rather than assuming one works. [The doctor](/fixing/run-the-doctor/) compares public IP addresses to prove the VPN is isolating traffic. Administrative interfaces bind to loopback by default. |
+| Runs in slices            | Named [forms](../running/forms-and-slices.mdx) start part of the stack. `search` is three containers; `full` is twenty-two. Same configuration, same data, no separate install.                                                                |
+| Correct by construction   | Setup creates a hardlink and inspects it rather than assuming one works. [The doctor](../fixing/run-the-doctor.md) compares public IP addresses to prove the VPN is isolating traffic. Administrative interfaces bind to loopback by default. |
 
 The third one is the difference that matters most day to day. Where a claim is
 checkable, lemonfiber checks it: an assumption stated in a README is
@@ -76,18 +76,18 @@ lemonfiber at all.
 
 ## What this site covers
 
-How to [install](/start/install/) lemonfiber, how to
-[run a stack](/running/), what to do when
-[something is wrong](/fixing/), the
-[full command reference](/commands/every-command/), and how to
-[build on it](/api/). Changing lemonfiber itself is on
-[the contributor site](https://contribute.lemonfiber.app/).
+How to [install](./install.md) lemonfiber, how to
+[run a stack](../running/index.mdx), what to do when
+[something is wrong](../fixing/index.mdx), the
+[full command reference](../commands/every-command/), and how to
+[build on it](../api/index.mdx). Changing lemonfiber itself is on
+[the contributor site](https://lemonfiber.app/contribute).
 
 It is not the specification. The requirements lemonfiber is written against —
 every feature, every journey, every architectural decision — live in
-[the specification](https://lemonfiber.app/spec/), on the project's frontpage. Where a rule is normative,
+[the specification](https://lemonfiber.app/docs/spec), on the project's frontpage. Where a rule is normative,
 these pages link to the page that owns it rather than restating it. The
-[project vision](https://lemonfiber.app/spec/00-overview/vision/) is the best single page to read next
+[project vision](https://lemonfiber.app/docs/spec/overview/vision) is the best single page to read next
 if you want the reasoning rather than the instructions.
 
 lemonfiber is source-available under the Hippocratic Licence 3.0, which is

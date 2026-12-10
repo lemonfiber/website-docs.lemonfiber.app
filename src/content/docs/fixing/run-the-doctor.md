@@ -121,7 +121,7 @@ $ lemonfiber doctor --accept vpn.unprotected
 
 The finding is suppressed rather than removed: it still exists, still says what the cost is, and still appears when you ask to see everything. It simply stops leading.
 
-Two limits are deliberate. You can only accept something **this run is currently warning about** — naming anything else raises [`ACK-1`](/fixing/codes/ack/). And only a warning can be accepted. A failure is not something to acknowledge away.
+Two limits are deliberate. You can only accept something **this run is currently warning about** — naming anything else raises [`ACK-1`](./codes/ack.mdx). And only a warning can be accepted. A failure is not something to acknowledge away.
 
 ## Machine-readable output
 
@@ -131,10 +131,10 @@ Every command takes `--json`, and the doctor is the one most worth scripting.
 $ lemonfiber doctor --json
 ```
 
-The human report and the parsed one are the same findings. See [global flags](/commands/global-flags/) for what `--json` does everywhere else, and [the API](/api/) for the envelope it comes back in.
+The human report and the parsed one are the same findings. See [global flags](../commands/global-flags.md) for what `--json` does everywhere else, and [the API](../api/index.mdx) for the envelope it comes back in.
 
 ## When the doctor cannot help
 
-If a finding names a code you do not recognise, [every error by code](/fixing/every-error-by-code/) has it. If the report itself is the confusing part, or nothing in it explains what you are seeing, collect [a support bundle](/fixing/the-support-bundle/) — it carries the diagnosis alongside the logs and configuration that produced it.
+If a finding names a code you do not recognise, [every error by code](./every-error-by-code.mdx) has it. If the report itself is the confusing part, or nothing in it explains what you are seeing, collect [a support bundle](./the-support-bundle.md) — it carries the diagnosis alongside the logs and configuration that produced it.
 
-The requirement all of this is written against is [C1, diagnostics](https://lemonfiber.app/spec/10-functional/features/c-trust/c1-diagnostics/). The full flag list is in [every command](/commands/every-command/).
+The requirement all of this is written against is [C1, diagnostics](https://lemonfiber.app/docs/spec/functional/features/c-trust/c1-diagnostics). The full flag list is in [every command](../commands/every-command/).

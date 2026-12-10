@@ -31,17 +31,17 @@ does not pass. Each one below names what a manifest has to declare in
 A contributed check runs with every `lemonfiber doctor`, and on its own with
 `lemonfiber doctor --only <plugin-id>:<name>`. One that does not hold is raised
 as
-[`PLUGIN-1`](/fixing/codes/plugin/),
+[`PLUGIN-1`](../fixing/codes/plugin.mdx),
 carrying the plugin's own remedy. There is no dashboard panel, command or
 acting repair a plugin can add; those places are fixed.
 
 The contract, with its reasons, is
-[extension points](https://lemonfiber.app/spec/20-architecture/contracts/extension-points/).
+[extension points](https://lemonfiber.app/docs/spec/architecture/contracts/extension-points).
 
 ## Every point
 
 Read out of `contract/extension-points.json` at the revision this site pins,
 which is also what `lemonfiber plugin extension-points` prints. The fields a row
-carries are defined in [the manifest](/plugins/the-manifest/#manifest-Contribution).
+carries are defined in [the manifest](./the-manifest.mdx#manifest-Contribution).
 
 <ExtensionPoints />

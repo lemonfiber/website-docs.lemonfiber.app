@@ -5,13 +5,6 @@
 # the summary that analysis posts and enforces the standard the free plan's own
 # quality gate cannot (Q-R64), through the shared reusable in spec so every repo
 # gates identically.
-#
-# This repository had no such workflow, so the standard was not enforced here at
-# all — while the project's own quality gate sat at ERROR with nothing reading
-# it. What it was reporting was mostly not ours: `vendor/` carries nine other
-# repositories as submodules, and until those were excluded they made up the
-# large majority of the analysed lines, so the findings were about other repos'
-# source reached through this tree.
 name: sonar
 on:
   pull_request:
@@ -24,7 +17,7 @@ concurrency:
 
 jobs:
   gate:
-    uses: lemonfiber/spec/.github/workflows/sonar-gate.yml@9fbdf17326037d0799ff0e3589aff3bc2152f14f # v1.0.182
+    uses: lemonfiber/spec/.github/workflows/sonar-gate.yml@059588568abd1b5e72b35f6ddd1274a3928cd0a9 # v1.0.193
     with:
       allowed-open: 0
     secrets:

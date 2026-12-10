@@ -74,7 +74,7 @@ the terminal dashboard reaches, and each one a command you could have typed.
 They are asked for through the same entry point the command line uses, so the
 console cannot do anything the terminal cannot, and cannot do it differently.
 That is not a limitation it works around — it is the reason both surfaces can be
-trusted to describe one stack. The web API contract's [writing section](https://lemonfiber.app/spec/20-architecture/contracts/web-api/#writing) lists them.
+trusted to describe one stack. The web API contract's [writing section](https://lemonfiber.app/docs/spec/architecture/contracts/web-api#writing) lists them.
 
 An action that only reads and writes lemonfiber's own files comes back with its
 outcome. One that reaches the container engine runs for minutes, so it is

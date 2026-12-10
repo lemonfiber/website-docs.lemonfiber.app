@@ -16,13 +16,13 @@ lemonfiber release. It is two data edits in its stack directory.
 2. Its profile added to whichever forms should carry it.
 
 Then point lemonfiber at the directory with
-[`--stack-dir`](/commands/global-flags/). The stack lemonfiber ships has no such
+[`--stack-dir`](../commands/global-flags.md). The stack lemonfiber ships has no such
 directory: it is assembled from the bundle in `lemonfiber-plugins`, and a service
 enters it as a first-party plugin that bundle pins.
 
 This page is about changing the stack itself. To run one more service beside the
 bundled stack without keeping a stack of your own, install it as a
-[plugin](/plugins/) instead: lemonfiber writes its container and wiring from a
+[plugin](../plugins/index.mdx) instead: lemonfiber writes its container and wiring from a
 manifest, and takes it out again as one operation.
 
 ## Where its Compose entry comes from
@@ -41,14 +41,14 @@ import hardlinks instead of copying. A service says it takes data with
 `takes_data = true`, and lemonfiber writes that one mount from the operator's
 `DATA_ROOT` setting, the same for every service; there is no second mount to
 declare. What that looks like from the operator's side is
-[hardlinks and one mount point](/fixing/hardlinks-and-one-mount-point/).
+[hardlinks and one mount point](../fixing/hardlinks-and-one-mount-point.md).
 
 ## The manifest entry
 
 The `[[service]]` entry is where lemonfiber learns what the service is. Each one
 lives in a file of its own under `services/`, and the root's `include` list
 decides which of them the stack holds, in that order. Every required field is
-listed in [the stack manifest contract](https://lemonfiber.app/spec/20-architecture/contracts/stack-manifest/#service);
+listed in [the stack manifest contract](https://lemonfiber.app/docs/spec/architecture/contracts/stack-manifest#service);
 the ones people forget are `describes` and `without_it`, which are what let a
 failure be judged rather than merely reported, and `last_release`, which is the
 latest release upstream has published rather than the one you pinned.
@@ -70,7 +70,7 @@ This is a Sonarr file from the stack directory lemonfiber's own tests read:
 ## What is checked
 
 lemonfiber checks the whole manifest of a stack directory when it loads it, and
-[the stack manifest](/advanced/the-stack-manifest/#when-lemonfiber-refuses-a-stack)
+[the stack manifest](./the-stack-manifest.mdx#when-lemonfiber-refuses-a-stack)
 is what to do when it refuses one. A service in the bundled stack is checked
 before it ships, by the `lemonfiber-plugins` repository's CI against every plugin
 the bundle pins;
@@ -106,10 +106,10 @@ reports which features become unavailable; it does not refuse to run.
 
 ## Where to go next
 
-[The stack manifest contract](https://lemonfiber.app/spec/20-architecture/contracts/stack-manifest/) is the field-by-field
-reference, and [the stack manifest](/advanced/the-stack-manifest/) is what to do
-when lemonfiber refuses one. [Running without lemonfiber](/advanced/without-lemonfiber/) is the
+[The stack manifest contract](https://lemonfiber.app/docs/spec/architecture/contracts/stack-manifest) is the field-by-field
+reference, and [the stack manifest](./the-stack-manifest.mdx) is what to do
+when lemonfiber refuses one. [Running without lemonfiber](./without-lemonfiber.md) is the
 compose project on its own, and
-[the `lemonfiber-plugins` repository](https://lemonfiber.app/spec/30-repos/lemonfiber-plugins/) is where the
+[the `lemonfiber-plugins` repository](https://lemonfiber.app/docs/spec/repos/lemonfiber-plugins) is where the
 bundled stack is pinned. The specification for this is
-[F3 stack manifests](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f3-stack-manifests/).
+[F3 stack manifests](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f3-stack-manifests).

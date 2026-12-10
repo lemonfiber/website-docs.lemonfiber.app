@@ -23,7 +23,7 @@ container network into macOS, and with that many each container start can take
 tens of seconds. lemonfiber reaches every service through a published port,
 never through a container's address, so nothing in the stack needs the bridge.
 Run `orb config set network_bridge false`, then restart OrbStack. The doctor
-warns while the bridge is on ([`ENV-6`](/fixing/codes/env/)).
+warns while the bridge is on ([`ENV-6`](../fixing/codes/env.mdx)).
 
 **One mount point for downloads and media.** Both live under a single directory —
 the data root — which is bind-mounted into every container. They must share one
@@ -31,7 +31,7 @@ filesystem, because that is what lets an import hardlink instead of copy. Setup
 tests this empirically: it creates a link in the location you chose and inspects
 it, rather than guessing from the filesystem's name. If the location cannot
 hardlink, you are told the consequence in concrete terms and offered somewhere
-else. See [Hardlinks and one mount point](/fixing/hardlinks-and-one-mount-point/).
+else. See [Hardlinks and one mount point](../fixing/hardlinks-and-one-mount-point.md).
 
 On Windows this is the one rule that bites: the data root must live inside the
 WSL2 filesystem, not on a Windows path, because hardlinks do not work correctly
@@ -45,7 +45,7 @@ credential against the live service before storing it.
 You can also run nothing but the library: point lemonfiber at a folder of media
 you already have and serve it, with no accounts and no spend. That is a supported
 end state rather than a degraded one — see
-[Prerequisites and account guidance](https://lemonfiber.app/spec/10-functional/features/a-getting-started/a1-prerequisites/).
+[Prerequisites and account guidance](https://lemonfiber.app/docs/spec/functional/features/a-getting-started/a1-prerequisites).
 
 ## Which platforms are built
 
@@ -135,12 +135,12 @@ and a particular set of service image tags.
 Run `lemonfiber` with nothing configured and it offers to set itself up. Nothing
 is written to disk until you have seen a complete summary and confirmed it.
 
-That is the subject of [Your first stack](/start/your-first-stack/).
+That is the subject of [Your first stack](./your-first-stack.md).
 
 ## If the install itself goes wrong
 
 Docker problems, permission problems and data-location problems all surface
 before anything is written, and each names its own remedy. If you are stuck,
-[run the doctor](/fixing/run-the-doctor/) — it checks the same things setup does
+[run the doctor](../fixing/run-the-doctor.md) — it checks the same things setup does
 and reports what it found. Every error lemonfiber emits carries a code, and
-[Every error by code](/fixing/every-error-by-code/) explains them.
+[Every error by code](../fixing/every-error-by-code.mdx) explains them.

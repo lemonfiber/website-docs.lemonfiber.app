@@ -1,1 +1,0 @@
-../../../../vendor/integration-mcp/README.md

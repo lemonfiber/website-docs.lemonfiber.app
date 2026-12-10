@@ -1,7 +1,7 @@
 ---
 title: The API
 topic: build
-description: One envelope, 122 payload kinds, a local HTTP surface, and three SDKs generated from a single contract artefact.
+description: One envelope, 124 payload kinds, a local HTTP surface, and three SDKs generated from a single contract artefact.
 sidebar:
   order: 0
 ---
@@ -12,7 +12,7 @@ Everything lemonfiber can tell you, it can tell a machine. Every answer arrives
 in one wrapper — `api_version`, `kind`, `data` — and that wrapper is a stable,
 versioned interface rather than output that happens to be parsable.
 
-It reaches you two ways. [`--json`](/commands/global-flags/) on the command line
+It reaches you two ways. [`--json`](../commands/global-flags.md) on the command line
 prints it. `lemonfiber ui` serves it over local HTTP: one read endpoint for each
 question a command answers, `POST /api/actions/<name>` for anything that changes
 something, and `GET /api/events` as a live stream — all of it behind a token
@@ -26,8 +26,8 @@ a submodule at `assets/web`, pinned to a built revision, and a build whose two
 halves speak different wire versions stops rather than shipping. A build told to
 carry none says so, and `lemonfiber ui --assets <PATH>` serves a directory
 instead. The shape of the surface is
-[the web API contract](https://lemonfiber.app/spec/20-architecture/contracts/web-api/);
-[the envelope](/api/the-envelope/) covers the endpoints, the guard, and how a
+[the web API contract](https://lemonfiber.app/docs/spec/architecture/contracts/web-api);
+[the envelope](./the-envelope.mdx) covers the endpoints, the guard, and how a
 stack says what it can do.
 
 The three SDKs below are written against that contract and generate their types
@@ -37,47 +37,47 @@ surfaces already emit.
 <CardGrid>
   <LinkCard
     title="The envelope"
-    href="/api/the-envelope/"
+    href="./the-envelope.mdx"
     description="The fields every payload arrives in, and the rules a client has to keep."
   />
   <LinkCard
     title="Every payload kind"
-    href="/api/kinds/"
+    href="./kinds.mdx"
     description="Every kind the contract describes, and the six documented field by field."
   />
   <LinkCard
     title="The TypeScript SDK"
-    href="/api/typescript-sdk/"
+    href="./typescript-sdk/"
     description="Typed calls, a typed event stream and a typed error, with no runtime dependencies."
   />
   <LinkCard
     title="The PHP SDK"
-    href="/api/php-sdk/"
+    href="./php-sdk/"
     description="A typed class for every kind, typed exceptions for every failure, built on Saloon."
   />
   <LinkCard
     title="The Python SDK"
-    href="/api/python-sdk/"
+    href="./python-sdk/"
     description="An asynchronous and a synchronous client that answer the same calls, with typed answers for every kind."
   />
   <LinkCard
     title="Home Assistant"
-    href="/api/home-assistant/"
+    href="./home-assistant/"
     description="The stack's health, downloads and disk in Home Assistant, and a few controls, through a key the operator mints."
   />
   <LinkCard
     title="AI assistants over MCP"
-    href="/api/ai-assistants/"
+    href="./ai-assistants/"
     description="The MCP server the specification sets out for an assistant. It has no code yet."
   />
   <LinkCard
     title="The payload reference"
-    href="/api/reference/"
+    href="./reference.mdx"
     description="Every kind, and every type its data is built from, field by field, read from the contract artefact itself."
   />
   <LinkCard
     title="Two version numbers"
-    href="/api/two-version-numbers/"
+    href="./two-version-numbers.md"
     description="Why the package version and the wire version are different numbers doing different jobs."
   />
 </CardGrid>
@@ -91,8 +91,8 @@ client implements and tests it.
 
 ## Where to go next
 
-If you are writing a script rather than a client, [the global flags](/commands/global-flags/)
-covers `--json` and [the commands](/commands/) covers what you can ask for. If
+If you are writing a script rather than a client, [the global flags](../commands/global-flags.md)
+covers `--json` and [the commands](../commands/index.mdx) covers what you can ask for. If
 you are building against the boundary itself,
-[the architecture notes](https://contribute.lemonfiber.app/architecture/) explain how the core is put
+[the architecture notes](https://lemonfiber.app/docs/contribute/architecture/index) explain how the core is put
 together behind it.

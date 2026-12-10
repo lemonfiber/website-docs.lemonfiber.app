@@ -36,7 +36,7 @@ Where two sources disagree, the disagreement is reported rather than resolved by
 ## The checks it reports
 
 Each of these comes back with a verdict of its own — `pass`, `warn`, `fail`,
-`unverified` or `skipped` — and with a [`VPN` code](/fixing/codes/vpn/) where
+`unverified` or `skipped` — and with a [`VPN` code](./codes/vpn.mdx) where
 something is wrong.
 
 | Check                     | What it establishes                                                                            |
@@ -74,13 +74,13 @@ Four separate things have to hold, and each is checked on its own because each f
 
 The fourth is the one that bites. **A forwarded port does not survive a reconnect, and a reboot is a reconnect.** Without that check the stack comes back looking perfectly healthy while the client listens on a port the VPN no longer forwards — everything green, incoming connections silently gone. When lemonfiber detects a changed port it re-pushes it to the client and records that it had drifted, rather than waiting to be told.
 
-If you see [`VPN-7`](/fixing/codes/vpn/), the port and the client have parted company. Running `lemonfiber up` moves the client onto the forwarded port.
+If you see [`VPN-7`](./codes/vpn.mdx), the port and the client have parted company. Running `lemonfiber up` moves the client onto the forwarded port.
 
 ### The trap that looks like a broken installation
 
 With ProtonVPN, port forwarding has to be enabled **when the WireGuard configuration is generated**, and the server has to support P2P. The tunnel still connects without either; only the port never arrives, and it cannot be fixed at runtime. It needs new credentials.
 
-Where the tunnel is up and no port was granted, [`VPN-4`](/fixing/codes/vpn/) names that trap first on ProtonVPN. On the other providers that forward ports it says the same in general terms: forwarding usually has to be enabled at the point the credentials are generated, not afterwards.
+Where the tunnel is up and no port was granted, [`VPN-4`](./codes/vpn.mdx) names that trap first on ProtonVPN. On the other providers that forward ports it says the same in general terms: forwarding usually has to be enabled at the point the credentials are generated, not afterwards.
 
 ## Testing the killswitch
 
@@ -94,8 +94,8 @@ Until it has been run, the killswitch reports `unverified` — not `pass`. Claim
 
 The test drops the tunnel on purpose and puts it back, and it verifies the restoration before reporting anything. Two outcomes are worth recognising:
 
-- [`VPN-5`](/fixing/codes/vpn/) — the tunnel went down and the client still reached the internet. Enable the tunnel container's own killswitch. For gluetun that is `FIREWALL=on`, which is its default.
-- [`VPN-6`](/fixing/codes/vpn/) — the tunnel was dropped and putting it back could not be confirmed. Restart the tunnel container now; whether traffic is flowing outside it is exactly what is currently unknown.
+- [`VPN-5`](./codes/vpn.mdx) — the tunnel went down and the client still reached the internet. Enable the tunnel container's own killswitch. For gluetun that is `FIREWALL=on`, which is its default.
+- [`VPN-6`](./codes/vpn.mdx) — the tunnel was dropped and putting it back could not be confirmed. Restart the tunnel container now; whether traffic is flowing outside it is exactly what is currently unknown.
 
 ## While torrents are running
 
@@ -111,13 +111,13 @@ That is a decision with a cost, and lemonfiber states the cost once rather than 
 $ lemonfiber doctor --accept vpn.unprotected
 ```
 
-The [`VPN-8`](/fixing/codes/vpn/) finding stays where it is and stops leading. It is suppressed, not deleted — "you chose this" and "this is not happening" are different claims, and only one of them would be true.
+The [`VPN-8`](./codes/vpn.mdx) finding stays where it is and stops leading. It is suppressed, not deleted — "you chose this" and "this is not happening" are different claims, and only one of them would be true.
 
 Note that you cannot accept a `leaking` result. Only a warning can be acknowledged; a failure is not something to acknowledge away.
 
 ## Related
 
-- [The tunnel's codes](/fixing/codes/vpn/) — the eight `VPN` codes, side by side
-- [Run the doctor](/fixing/run-the-doctor/) — verdicts, categories and repairs
-- [C2, VPN verification](https://lemonfiber.app/spec/10-functional/features/c-trust/c2-vpn-verification/) — the requirement this is written against
-- [J5, the VPN verification journey](https://lemonfiber.app/spec/10-functional/journeys/j5-vpn-verification/) — what a whole run of this looks like
+- [The tunnel's codes](./codes/vpn.mdx) — the eight `VPN` codes, side by side
+- [Run the doctor](./run-the-doctor.md) — verdicts, categories and repairs
+- [C2, VPN verification](https://lemonfiber.app/docs/spec/functional/features/c-trust/c2-vpn-verification) — the requirement this is written against
+- [J5, the VPN verification journey](https://lemonfiber.app/docs/spec/functional/journeys/j5-vpn-verification) — what a whole run of this looks like

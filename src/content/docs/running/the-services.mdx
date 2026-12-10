@@ -10,7 +10,7 @@ import Listening from "../../../components/Listening.astro";
 import Services from "../../../components/Services.astro";
 
 The stack is twenty-three services. You will rarely run all of them at once —
-[forms](/running/forms-and-slices/) exist precisely so you do not have to — but
+[forms](./forms-and-slices.mdx) exist precisely so you do not have to — but
 it is worth knowing what each one is for, because every diagnostic and every
 trace names them.
 
@@ -44,7 +44,7 @@ turning it down.
 <Listening />
 
 Nothing binds to every interface. Reaching any of this from outside the house is
-[Remote access](/advanced/remote-access/), which is a deliberate decision rather
+[Remote access](../advanced/remote-access.md), which is a deliberate decision rather
 than a default.
 
 Gluetun is a network namespace that qBittorrent runs inside; Recyclarr and
@@ -58,7 +58,7 @@ services it calls. None of them publishes a port.
 the only one marked critical rather than core. If it is unhealthy, torrent
 traffic is not protected — which is a different class of problem from a service
 being down, because the failure is invisible from inside the stack. That is what
-[Is my VPN hiding me?](/fixing/is-my-vpn-hiding-me/) exists to answer.
+[Is my VPN hiding me?](../fixing/is-my-vpn-hiding-me.md) exists to answer.
 
 **Bindery** fills the automation role for books, but it is not one of the
 Servarr family and does not share their API. Prowlarr's application sync does not
@@ -78,7 +78,7 @@ report that everything is fine.
 
 Every image is pinned to an explicit version tag in the manifest. Nothing changes
 because time passed — an update happens when you decide it should. See
-[Updating](/running/updating/).
+[Updating](./updating.md).
 
 Each plugin's manifest also records its service's licence and upstream project.
 Twenty are open source. Door, the request gate and the decline service are
@@ -88,7 +88,7 @@ stricter.
 
 ## Related
 
-- [Forms and slices](/running/forms-and-slices/) — how these group into slices
-- [The stack manifest](/advanced/the-stack-manifest/) — the format lemonfiber assembles the bundle into
-- [Adding a service](/advanced/adding-a-service/) — making the list twenty-four
-- [F2 Service catalogue](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f2-service-catalogue/) — the requirement behind it
+- [Forms and slices](./forms-and-slices.mdx) — how these group into slices
+- [The stack manifest](../advanced/the-stack-manifest.mdx) — the format lemonfiber assembles the bundle into
+- [Adding a service](../advanced/adding-a-service.mdx) — making the list twenty-four
+- [F2 Service catalogue](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f2-service-catalogue) — the requirement behind it
