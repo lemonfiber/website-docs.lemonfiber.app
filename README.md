@@ -8,11 +8,11 @@ which reads `src/content/docs/` from this repository's default branch.
 
 ## What is here
 
-| Path                | What it holds                                                    |
-| ------------------- | ---------------------------------------------------------------- |
-| `src/content/docs/` | every page, in Markdown or MDX, one folder per section           |
-| `.github/`          | the shared checks, and the workflow that tags a version          |
-| `scripts/`          | `no_open_codeql_alert.py`, the shared gate `codeql.yml` runs      |
+| Path                | What it holds                                                |
+| ------------------- | ------------------------------------------------------------ |
+| `src/content/docs/` | every page, in Markdown or MDX, one folder per section       |
+| `.github/`          | the shared checks, and the workflow that tags a version      |
+| `scripts/`          | `no_open_codeql_alert.py`, the shared gate `codeql.yml` runs |
 
 The sections are `start`, `running`, `fixing`, `commands`, `advanced`, `api` and
 `plugins`. A page's address is its path under `src/content/docs/` without the
@@ -25,17 +25,17 @@ and a folder's `index.mdx` is the folder's own page.
 Some pages of the documentation are written in the repository that holds what
 they describe, and the site reads them from there:
 
-| Page                       | Read from                                         |
-| -------------------------- | ------------------------------------------------- |
-| `api/ai-assistants`        | `lemonfiber/integration-mcp`, `README.md`         |
-| `api/home-assistant`       | `lemonfiber/integration-home-assistant`, `README.md` |
-| `api/php-sdk`              | `lemonfiber/sdk-php`, `docs/guide.md`             |
-| `api/python-sdk`           | `lemonfiber/sdk-python`, `docs/guide.md`          |
-| `api/typescript-sdk`       | `lemonfiber/sdk-ts`, `docs/guide.md`              |
-| `commands/every-command`   | `lemonfiber/lemonfiber`, `reference/commands.md`  |
-| `commands/reference`       | `lemonfiber/lemonfiber`, `reference/commands/`    |
-| `plugins/the-catalogue`    | `lemonfiber/lemonfiber-plugins`, `README.md`      |
-| `plugins/the-template`     | `lemonfiber/plugin-template`, `docs/development.md` |
+| Page                     | Read from                                            |
+| ------------------------ | ---------------------------------------------------- |
+| `api/ai-assistants`      | `lemonfiber/integration-mcp`, `README.md`            |
+| `api/home-assistant`     | `lemonfiber/integration-home-assistant`, `README.md` |
+| `api/php-sdk`            | `lemonfiber/sdk-php`, `docs/guide.md`                |
+| `api/python-sdk`         | `lemonfiber/sdk-python`, `docs/guide.md`             |
+| `api/typescript-sdk`     | `lemonfiber/sdk-ts`, `docs/guide.md`                 |
+| `commands/every-command` | `lemonfiber/lemonfiber`, `reference/commands.md`     |
+| `commands/reference`     | `lemonfiber/lemonfiber`, `reference/commands/`       |
+| `plugins/the-catalogue`  | `lemonfiber/lemonfiber-plugins`, `README.md`         |
+| `plugins/the-template`   | `lemonfiber-plugins/template`, `docs/development.md` |
 
 A wrong sentence on one of those pages is fixed in the repository it is read
 from. The specification is rendered at

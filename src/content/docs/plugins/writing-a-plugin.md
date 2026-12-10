@@ -16,7 +16,7 @@ reader. The reasoning is
 ## Start from the template
 
 ```sh
-gh repo create my-plugin --template lemonfiber/plugin-template
+gh repo create my-plugin --template lemonfiber-plugins/template
 ```
 
 [The plugin template](./the-template/) is a working plugin with the
