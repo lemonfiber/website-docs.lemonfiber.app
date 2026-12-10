@@ -45,7 +45,7 @@ The stages, in order, are:
 | `imported`      | It is in the library on disk                   |
 | `available`     | It is visible and playable in the media server |
 
-Where a trace had to match a renamed release fuzzily, it says so rather than presenting a guess as a fact. [Where is my show?](/running/where-is-my-show/) covers reading one in full.
+Where a trace had to match a renamed release fuzzily, it says so rather than presenting a guess as a fact. [Where is my show?](../running/where-is-my-show.md) covers reading one in full.
 
 ## The six ways a queue jams
 
@@ -74,33 +74,33 @@ bundled check reports in it, so the stuck list is where these show.
 
 Nothing is being found. That is usually about the indexers or the quality preset rather than the download side.
 
-- [`QUAL-2`](/fixing/codes/qual/) — releases exist and the preset wants none of them. The indexer is working; the preset is stricter than what is out there.
-- [`QUAL-3`](/fixing/codes/qual/) — the indexer answered and there is nothing at all. Not a failure; there is nothing to grab yet.
-- [`CRED-2`](/fixing/codes/cred/) — the indexer rejected its key. Searches through it come back empty.
-- [`CRED-3`](/fixing/codes/cred/) and [`PROVIDER-9`](/fixing/codes/provider/) — the key is fine and the indexer is limiting or has spent its allowance. Waiting fixes it.
-- [`PROVIDER-4`](/fixing/codes/provider/) — one indexer has been failing and its aggregator has rested it. Releases are still found, from a smaller pool.
-- [`PROVIDER-5`](/fixing/codes/provider/) — every indexer is failing at once. Indexers do not all fail on the same afternoon, so look at this machine's network, its DNS, and the tunnel if searches run through one.
+- [`QUAL-2`](./codes/qual.mdx) — releases exist and the preset wants none of them. The indexer is working; the preset is stricter than what is out there.
+- [`QUAL-3`](./codes/qual.mdx) — the indexer answered and there is nothing at all. Not a failure; there is nothing to grab yet.
+- [`CRED-2`](./codes/cred.mdx) — the indexer rejected its key. Searches through it come back empty.
+- [`CRED-3`](./codes/cred.mdx) and [`PROVIDER-9`](./codes/provider.mdx) — the key is fine and the indexer is limiting or has spent its allowance. Waiting fixes it.
+- [`PROVIDER-4`](./codes/provider.mdx) — one indexer has been failing and its aggregator has rested it. Releases are still found, from a smaller pool.
+- [`PROVIDER-5`](./codes/provider.mdx) — every indexer is failing at once. Indexers do not all fail on the same afternoon, so look at this machine's network, its DNS, and the tunnel if searches run through one.
 
-[Quality presets](/running/quality-presets/) covers changing what the preset asks for.
+[Quality presets](../running/quality-presets.md) covers changing what the preset asks for.
 
 ### Stopped at `grabbed` or `downloading`
 
 Something was sent to the download client and is not progressing.
 
-- On Usenet, check the account: [`PROVIDER-1`](/fixing/codes/provider/) means it has nothing left, [`PROVIDER-6`](/fixing/codes/provider/) means it is refusing the login, [`PROVIDER-7`](/fixing/codes/provider/) means it stopped answering, and [`PROVIDER-8`](/fixing/codes/provider/) means the client is opening more connections than the plan allows.
-- On torrents, check that peers can reach you. [`VPN-4`](/fixing/codes/vpn/) and [`VPN-7`](/fixing/codes/vpn/) both mean no peer can open a connection to your client, which reads as a slow download rather than as a fault. [Is my VPN hiding me?](/fixing/is-my-vpn-hiding-me/) covers both.
+- On Usenet, check the account: [`PROVIDER-1`](./codes/provider.mdx) means it has nothing left, [`PROVIDER-6`](./codes/provider.mdx) means it is refusing the login, [`PROVIDER-7`](./codes/provider.mdx) means it stopped answering, and [`PROVIDER-8`](./codes/provider.mdx) means the client is opening more connections than the plan allows.
+- On torrents, check that peers can reach you. [`VPN-4`](./codes/vpn.mdx) and [`VPN-7`](./codes/vpn.mdx) both mean no peer can open a connection to your client, which reads as a slow download rather than as a fault. [Is my VPN hiding me?](./is-my-vpn-hiding-me.md) covers both.
 - A genuinely slow large release on a slow connection is not broken, and is reported as slow rather than stalled.
 
 ### Stopped at `downloaded` or `importing`
 
 The file is on disk and is not reaching the library. This is nearly always storage or wiring.
 
-- [`STORAGE-2`](/fixing/codes/storage/) and [`STORAGE-6`](/fixing/codes/storage/) — the services cannot write where they need to. Imports fail inside the service, far from where the cause is.
-- [`STORAGE-4`](/fixing/codes/storage/) — the disk is full or projected to fill. A disk that fills partway through an import leaves half a file behind and stalls everything behind it.
-- [`WIRING-1`](/fixing/codes/wiring/) — the download client is filing under a category the rest of the stack no longer looks in, or the service can no longer reach the client at all. `lemonfiber doctor --fix` offers to put it right.
-- [`SEED-1`](/fixing/codes/seed/) and [`SEED-2`](/fixing/codes/seed/) — the wiring between two services was never completed, or its credential has gone stale.
+- [`STORAGE-2`](./codes/storage.mdx) and [`STORAGE-6`](./codes/storage.mdx) — the services cannot write where they need to. Imports fail inside the service, far from where the cause is.
+- [`STORAGE-4`](./codes/storage.mdx) — the disk is full or projected to fill. A disk that fills partway through an import leaves half a file behind and stalls everything behind it.
+- [`WIRING-1`](./codes/wiring.mdx) — the download client is filing under a category the rest of the stack no longer looks in, or the service can no longer reach the client at all. `lemonfiber doctor --fix` offers to put it right.
+- [`SEED-1`](./codes/seed.mdx) and [`SEED-2`](./codes/seed.mdx) — the wiring between two services was never completed, or its credential has gone stale.
 
-[Hardlinks and one mount point](/fixing/hardlinks-and-one-mount-point/) covers the storage side in full.
+[Hardlinks and one mount point](./hardlinks-and-one-mount-point.md) covers the storage side in full.
 
 ### Stopped at `imported`, never `available`
 
@@ -111,9 +111,9 @@ The file is in the library on disk and the media server has not picked it up. Th
 Two of the causes above have a repair with one unambiguous action, and
 `lemonfiber doctor --fix` offers each rather than applying it silently:
 
-- moving the download client onto the port the VPN forwarded, for [`VPN-7`](/fixing/codes/vpn/);
+- moving the download client onto the port the VPN forwarded, for [`VPN-7`](./codes/vpn.mdx);
 - putting a download client back on the category lemonfiber files under, for
-  [`WIRING-1`](/fixing/codes/wiring/), where lemonfiber wrote that value and the
+  [`WIRING-1`](./codes/wiring.mdx), where lemonfiber wrote that value and the
   client still holds it.
 
 ```sh
@@ -122,7 +122,7 @@ $ lemonfiber doctor --fix
 
 Each repair says what it would do and what else changes if it does, and waits to
 be told. The rest of the causes on this page are yours to act on. See
-[run the doctor](/fixing/run-the-doctor/).
+[run the doctor](./run-the-doctor.md).
 
 ## Thresholds
 
@@ -130,7 +130,7 @@ be told. The rest of the causes on this page are yours to act on. See
 
 ## Related
 
-- [Every error by code](/fixing/every-error-by-code/) — every code named on this page
-- [Where is my show?](/running/where-is-my-show/) — reading a trace in full
-- [Requests and the household](/running/requests-and-the-household/) — what was asked for, and by whom
-- [C7, queue health and stuck items](https://lemonfiber.app/spec/10-functional/features/c-trust/c7-queue-health/) — the requirement this is written against
+- [Every error by code](./every-error-by-code.mdx) — every code named on this page
+- [Where is my show?](../running/where-is-my-show.md) — reading a trace in full
+- [Requests and the household](../running/requests-and-the-household.md) — what was asked for, and by whom
+- [C7, queue health and stuck items](https://lemonfiber.app/docs/spec/functional/features/c-trust/c7-queue-health) — the requirement this is written against

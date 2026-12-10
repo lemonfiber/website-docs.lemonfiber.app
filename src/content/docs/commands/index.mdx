@@ -10,33 +10,33 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 lemonfiber is one binary with one subcommand at a time. Run it with no
 subcommand at all on a machine that is already set up and you get
-[the terminal interface](/commands/the-tui/) instead.
+[the terminal interface](./the-tui.md) instead.
 
-Every subcommand below accepts the same six [global flags](/commands/global-flags/),
+Every subcommand below accepts the same six [global flags](./global-flags.md),
 and every one of them has a machine-readable form. The tables here say what each
 command is for; the full generated reference, with every argument and flag,
-is [the complete command reference](/commands/every-command/) — generated from the
+is [the complete command reference](./every-command/) — generated from the
 binary at the revision this site pins, which that page names at its foot.
 
 <CardGrid>
   <LinkCard
     title="Global flags"
-    href="/commands/global-flags/"
+    href="./global-flags.md"
     description="The six flags every subcommand takes, and the ones that only look global."
   />
   <LinkCard
     title="The terminal interface"
-    href="/commands/the-tui/"
+    href="./the-tui.md"
     description="The dashboard and the log viewer, and every key they answer to."
   />
   <LinkCard
     title="The complete command reference"
-    href="/commands/every-command/"
+    href="./every-command/"
     description="Generated from what the binary parses, at the revision this site pins."
   />
   <LinkCard
     title="Words we use"
-    href="/start/words-we-use/"
+    href="../start/words-we-use.md"
     description="Form, profile, slice, drift, seed — the vocabulary these commands assume."
   />
 </CardGrid>
@@ -197,7 +197,7 @@ either fails, the install is put back. There is no disable: a plugin is
 installed or it is not, and `remove` takes its id. The author's reads need no
 network, no catalogue and no running stack, and each names the generation it
 reports — except `provenance`, the one read that asks a registry about an
-image's signature. [Plugins](/plugins/) is the whole of it.
+image's signature. [Plugins](../plugins/index.mdx) is the whole of it.
 
 ## Words, and help
 
@@ -208,9 +208,9 @@ image's signature. [Plugins](/plugins/) is the whole of it.
 
 ## Where to go next
 
-The [global flags](/commands/global-flags/) apply to all of the above, and
-[the terminal interface](/commands/the-tui/) is what you get when you run none of
+The [global flags](./global-flags.md) apply to all of the above, and
+[the terminal interface](./the-tui.md) is what you get when you run none of
 them. If you are following what a command told you rather than choosing one,
-[when something is wrong](/fixing/) starts with the doctor. If you are writing a
+[when something is wrong](../fixing/index.mdx) starts with the doctor. If you are writing a
 script against the output rather than reading it,
-[the API and the SDKs](/api/) describe the shape it arrives in.
+[the API and the SDKs](../api/index.mdx) describe the shape it arrives in.

@@ -60,11 +60,11 @@ GET /api?apikey=<redacted:a3f1>&t=search
 
 Somebody helping can see that two services point at the same account without ever seeing which account. That preserves the diagnostic signal — _are these the same key?_ — which naive redaction destroys.
 
-The derivation is salted per bundle, so the likeness holds **inside** one bundle and says nothing across two. If the machine cannot produce the randomness that salt needs, no bundle is written at all: that is [`BUNDLE-5`](/fixing/codes/bundle/), because a stand-in anyone can reproduce is a way back to the value it stands for.
+The derivation is salted per bundle, so the likeness holds **inside** one bundle and says nothing across two. If the machine cannot produce the randomness that salt needs, no bundle is written at all: that is [`BUNDLE-5`](./codes/bundle.mdx), because a stand-in anyone can reproduce is a way back to the value it stands for.
 
 ### And it is checked before anything is written
 
-Before the archive is created, the whole of it is read back and scanned for anything that still resembles a known credential. A hit is a hard failure, not a warning: [`BUNDLE-1`](/fixing/codes/bundle/), nothing written, and the file that produced it named.
+Before the archive is created, the whole of it is read back and scanned for anything that still resembles a known credential. A hit is a hard failure, not a warning: [`BUNDLE-1`](./codes/bundle.mdx), nothing written, and the file that produced it named.
 
 Failing closed is the only acceptable behaviour here. This is the one place in lemonfiber where a bug publishes a secret.
 
@@ -83,31 +83,31 @@ Two of those are worth a note.
 
 **Media filenames are replaced by default.** A library's contents are not a credential, but they are the one thing in a bundle that says something about you rather than about the machine. They are replaced by stand-ins, which keeps two mentions of one file recognisable as one file, so a diagnostic is still followable.
 
-**`--reveal` needs `--confirm` on the same run.** Showing a setting as it is puts the real value into a file people post in public, so it takes saying twice — a flag that publishes a credential is not one to honour because it turned up on a command line somebody copied. Without the confirmation you get [`BUNDLE-4`](/fixing/codes/bundle/). The bundle also records which settings were revealed, so whoever reads it knows.
+**`--reveal` needs `--confirm` on the same run.** Showing a setting as it is puts the real value into a file people post in public, so it takes saying twice — a flag that publishes a credential is not one to honour because it turned up on a command line somebody copied. Without the confirmation you get [`BUNDLE-4`](./codes/bundle.mdx). The bundle also records which settings were revealed, so whoever reads it knows.
 
 ## When it will not write
 
 | Code                                | Why                                                                                             |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [`BUNDLE-1`](/fixing/codes/bundle/) | The finished bundle still held something that reads as a credential                             |
-| [`BUNDLE-2`](/fixing/codes/bundle/) | Not enough room, with space left over for the machine to keep working in                        |
-| [`BUNDLE-3`](/fixing/codes/bundle/) | The archive could not be written. Nothing partial is left behind                                |
-| [`BUNDLE-4`](/fixing/codes/bundle/) | A `--reveal` was asked for without `--confirm`                                                  |
-| [`BUNDLE-5`](/fixing/codes/bundle/) | The machine could offer no randomness to derive stand-ins from                                  |
-| [`BUNDLE-6`](/fixing/codes/bundle/) | This run has neither a directory of its own to keep an archive in nor anything to pack one with |
+| [`BUNDLE-1`](./codes/bundle.mdx) | The finished bundle still held something that reads as a credential                             |
+| [`BUNDLE-2`](./codes/bundle.mdx) | Not enough room, with space left over for the machine to keep working in                        |
+| [`BUNDLE-3`](./codes/bundle.mdx) | The archive could not be written. Nothing partial is left behind                                |
+| [`BUNDLE-4`](./codes/bundle.mdx) | A `--reveal` was asked for without `--confirm`                                                  |
+| [`BUNDLE-5`](./codes/bundle.mdx) | The machine could offer no randomness to derive stand-ins from                                  |
+| [`BUNDLE-6`](./codes/bundle.mdx) | This run has neither a directory of its own to keep an archive in nor anything to pack one with |
 
-Two more are about asking for a bundle **back**. The web interface has no filesystem to write into and no path it could name, so a bundle asked for there is kept with lemonfiber's own files and then handed over by name. [`BUNDLE-7`](/fixing/codes/bundle/) means this run cannot say where those files are; [`BUNDLE-8`](/fixing/codes/bundle/) means the name is not one of the bundles kept here — a name carrying a path is refused rather than followed.
+Two more are about asking for a bundle **back**. The web interface has no filesystem to write into and no path it could name, so a bundle asked for there is kept with lemonfiber's own files and then handed over by name. [`BUNDLE-7`](./codes/bundle.mdx) means this run cannot say where those files are; [`BUNDLE-8`](./codes/bundle.mdx) means the name is not one of the bundles kept here — a name carrying a path is refused rather than followed.
 
-One code elsewhere on the site points you here rather than offering advice: [`SEED-3`](/fixing/codes/seed/). It means lemonfiber does not recognise what happened and will not guess. Admitting that costs you a bundle; a confident wrong guess would cost you an afternoon.
+One code elsewhere on the site points you here rather than offering advice: [`SEED-3`](./codes/seed.mdx). It means lemonfiber does not recognise what happened and will not guess. Admitting that costs you a bundle; a confident wrong guess would cost you an afternoon.
 
 ## Before you share it
 
 Open it. The whole point of writing it locally is that you can read every line before anyone else does. Check `configuration.env` in particular — that is where your own settings are, and where a value you added by hand would show up if the allow-list has never seen it. If you find one, that is worth reporting on its own.
 
-Then take it to [where to ask](https://contribute.lemonfiber.app/community/where-to-ask/), which lists the places this project answers questions.
+Then take it to [where to ask](https://lemonfiber.app/docs/contribute/community/where-to-ask), which lists the places this project answers questions.
 
 ## Related
 
-- [Run the doctor](/fixing/run-the-doctor/) — the diagnosis the bundle carries
-- [The support bundle's codes](/fixing/codes/bundle/) — the eight `BUNDLE` codes, side by side
-- [C4, the support bundle](https://lemonfiber.app/spec/10-functional/features/c-trust/c4-support-bundle/) — the requirement this is written against
+- [Run the doctor](./run-the-doctor.md) — the diagnosis the bundle carries
+- [The support bundle's codes](./codes/bundle.mdx) — the eight `BUNDLE` codes, side by side
+- [C4, the support bundle](https://lemonfiber.app/docs/spec/functional/features/c-trust/c4-support-bundle) — the requirement this is written against

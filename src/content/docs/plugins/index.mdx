@@ -21,7 +21,7 @@ in which a plugin could ask for more — no environment, no devices, no kernel
 capabilities, no network mode, no fragment of Compose. A service that needs any
 of that cannot be a plugin; fork the stack with `--stack-dir` instead. The
 reasoning is
-[ADR-0021](https://lemonfiber.app/spec/00-overview/decisions/0021-a-plugin-is-data-and-lemonfiber-writes-its-container/).
+[ADR-0021](https://lemonfiber.app/docs/spec/overview/decisions/a-plugin-is-data-and-lemonfiber-writes-its-container).
 
 A plugin **adds and never overrides**. A check it contributes to the doctor runs
 beside the bundled ones under the plugin's own name, and cannot replace,
@@ -52,63 +52,63 @@ which is ahead of every release. At that revision:
   checked but are refused, because this
   build offers a plugin nothing that would run one. Of what a manifest may ask
   for in `[requires]`, this build offers only what its
-  [extension points](/plugins/extension-points/) need — the names printed
+  [extension points](./extension-points.mdx) need — the names printed
   there under _a plugin declares_ — and refuses any other. In practice a plugin
   that only adds doctor checks installs, and a plugin that adds a service —
   every plugin in the catalogue today — is refused.
 
-[The roadmap](https://lemonfiber.app/roadmap/) says which version carries the rest.
+[The roadmap](https://lemonfiber.app/roadmap) says which version carries the rest.
 
 <CardGrid>
   <LinkCard
     title="Installing a plugin"
-    href="/plugins/installing-a-plugin/"
+    href="./installing-a-plugin.md"
     description="Ask for an offer, install, update and remove one, and what each step checks before it counts."
   />
   <LinkCard
     title="Capabilities and wiring"
-    href="/plugins/capabilities-and-wiring/"
+    href="./capabilities-and-wiring.mdx"
     description="How the stack asks for what a service does rather than for the service, and how to choose which one answers."
   />
   <LinkCard
     title="The manifest"
-    href="/plugins/the-manifest/"
+    href="./the-manifest.mdx"
     description="Every field of plugin.toml, read out of the schema the binary validates against."
   />
   <LinkCard
     title="Extension points"
-    href="/plugins/extension-points/"
+    href="./extension-points.mdx"
     description="The places a plugin may add a row to lemonfiber itself, and the rules each row keeps."
   />
   <LinkCard
     title="Writing a plugin"
-    href="/plugins/writing-a-plugin/"
+    href="./writing-a-plugin.md"
     description="From the template to a manifest whose claims are proved, and on to the catalogue."
   />
   <LinkCard
     title="Trust and provenance"
-    href="/plugins/trust-and-provenance/"
+    href="./trust-and-provenance.md"
     description="Digests, signatures, where every value came from, and what a plugin may never do."
   />
   <LinkCard
     title="The plugin template"
-    href="/plugins/the-template/"
+    href="./the-template/"
     description="The repository a plugin starts from, rendered from the author's guide it carries."
   />
   <LinkCard
     title="The plugin catalogue"
-    href="/plugins/the-catalogue/"
+    href="./the-catalogue/"
     description="Where published plugins are registered, and what a registration is checked against."
   />
 </CardGrid>
 
 ## Where to go next
 
-Every flag of every `plugin` word is in [the command reference](/commands/reference/plugin/),
+Every flag of every `plugin` word is in [the command reference](../commands/reference/plugin/),
 and what each refusal means is on
-[the `PLUGIN` codes page](/fixing/codes/plugin/).
+[the `PLUGIN` codes page](../fixing/codes/plugin.mdx).
 What `lemonfiber plugin installed --json` returns is the `plugins` kind in
-[the API](/api/kinds/). The requirements this section describes are
-[F3 to F11 in the specification](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f3-stack-manifests/),
+[the API](../api/kinds.mdx). The requirements this section describes are
+[F3 to F11 in the specification](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f3-stack-manifests),
 and how the core is put together behind them is
-[the architecture notes](https://contribute.lemonfiber.app/architecture/).
+[the architecture notes](https://lemonfiber.app/docs/contribute/architecture/index).

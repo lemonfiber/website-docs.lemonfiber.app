@@ -7,23 +7,14 @@
 # is a workflow the gate never waits for and never re-evaluates on. The checks
 # `main` requires come from these workflows:
 #
-#   gates   gates / gates
+#   gates    gates / gates
 #   pin-only pin-only / pin-only
-#   gate    gate
-#   sonar   gate / gate
-#   codeql  analyze (actions), analyze (javascript-typescript), alerts / alerts
-#   stable  stable
-#   pins    pins-sources
+#   sonar    gate / gate
+#   codeql   analyze (actions), analyze (python), alerts / alerts
 #
 # `SonarCloud Code Analysis` is required too and is posted by the SonarCloud app
 # rather than by a workflow, so it cannot be waited for by name; `sonar`'s
 # `gate / gate` reads that summary and cannot succeed before it exists.
-#
-# Two of the required contexts are called `gate` and `gate / gate` and they are
-# **different checks from different workflows** — `gate` is this repository's own
-# build gate in `gate.yml`, and `gate / gate` is the shared SonarCloud issue gate
-# called from `sonar.yml`. Waiting for only one of them would leave the other
-# unwaited, which is why both workflows are named.
 #
 # Add a workflow to branch protection and it belongs here in the same change.
 name: awaiting-maintainer
@@ -32,7 +23,7 @@ on:
     # A gating workflow left out of this list can be the last one to finish, with
     # nothing afterwards to notice the pull request became mergeable — the flag
     # never goes up and nothing says why.
-    workflows: [gates, pin-only, gate, sonar, codeql, stable, pins]
+    workflows: [gates, pin-only, sonar, codeql]
     types: [completed]
   pull_request_review:
     types: [submitted]
@@ -50,4 +41,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: lemonfiber/spec/.github/workflows/awaiting-maintainer.yml@9fbdf17326037d0799ff0e3589aff3bc2152f14f # v1.0.182
+    uses: lemonfiber/spec/.github/workflows/awaiting-maintainer.yml@059588568abd1b5e72b35f6ddd1274a3928cd0a9 # v1.0.193

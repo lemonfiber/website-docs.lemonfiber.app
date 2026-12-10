@@ -19,7 +19,7 @@ release does not, on its own, change what a payload looks like.
 
 ## Check `api_version`, not the package version
 
-Every payload carries `api_version` in [the envelope](/api/the-envelope/). Adding
+Every payload carries `api_version` in [the envelope](./the-envelope.mdx). Adding
 a field leaves it alone. Removing or retyping a field moves it. So:
 
 - Read `api_version` before anything else in a payload, and refuse one your
@@ -32,19 +32,19 @@ a field leaves it alone. Removing or retyping a field moves it. So:
 
 A narrower change can land without moving `api_version`, but only as a declared
 break, listed field by field in
-[the versioning contract](https://lemonfiber.app/spec/20-architecture/contracts/versioning/#the-machine-readable-output-contract).
+[the versioning contract](https://lemonfiber.app/docs/spec/architecture/contracts/versioning#the-machine-readable-output-contract).
 Read that list when you upgrade.
 
 ## The stack's versions are not the wire's
 
 A stack carries version numbers of its own, `schema_version` and
 `stack_version`, and they belong to `stack.toml`, not to the wire. They are on
-[the stack manifest](/advanced/the-stack-manifest/). `lemonfiber version` reports
+[the stack manifest](../advanced/the-stack-manifest.mdx). `lemonfiber version` reports
 the binary, the stack it operates, the manifest schema generations it reads, what the container engine reports
 where it can be asked, and what each release changed.
 
 ## Where to go next
 
 The normative account, with every rule both numbers are held to, is
-[the versioning contract](https://lemonfiber.app/spec/20-architecture/contracts/versioning/).
-For keeping a running stack current, see [updating](/running/updating/).
+[the versioning contract](https://lemonfiber.app/docs/spec/architecture/contracts/versioning).
+For keeping a running stack current, see [updating](../running/updating.md).

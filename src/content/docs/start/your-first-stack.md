@@ -85,7 +85,7 @@ A non-interactive run that is missing a flag it needs is told which flag, rather
 than left waiting on input that will never arrive. `--dry-run` says what would
 happen and changes nothing.
 
-The full list of flags is in [Every command](/commands/every-command/).
+The full list of flags is in [Every command](../commands/every-command/).
 
 ## After setup finishes
 
@@ -133,11 +133,11 @@ $ lemonfiber doctor
 
 The doctor runs the checks that turn assumptions into assertions — is the VPN
 genuinely carrying the torrent traffic, are imports hardlinking, is there disk
-headroom. See [Run the doctor](/fixing/run-the-doctor/).
+headroom. See [Run the doctor](../fixing/run-the-doctor.md).
 
 ## Where to go from here
 
-- [Forms and slices](/running/forms-and-slices/) — starting only the part you need
-- [The services](/running/the-services/) — what each of the twenty-three does
-- [Words we use](/start/words-we-use/) — the vocabulary the services assume you have
-- [J1 First run](https://lemonfiber.app/spec/10-functional/journeys/j1-first-run/) — the same journey, written as a specification
+- [Forms and slices](../running/forms-and-slices.mdx) — starting only the part you need
+- [The services](../running/the-services.mdx) — what each of the twenty-three does
+- [Words we use](./words-we-use.md) — the vocabulary the services assume you have
+- [J1 First run](https://lemonfiber.app/docs/spec/functional/journeys/j1-first-run) — the same journey, written as a specification

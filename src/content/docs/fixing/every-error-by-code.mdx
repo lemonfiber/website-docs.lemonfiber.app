@@ -13,7 +13,7 @@ When lemonfiber refuses to do something, it says so in four parts: a **code**, a
 
 A code looks like `VPN-1`: a family, then a number. The family says which part of the stack raised it. The number identifies the problem within that family. Each family has a page of its own, and the [families](#the-families) below link every one.
 
-There is no code on those pages that lemonfiber cannot raise, and no code it can raise that is missing from them — the tables are read from the revision of lemonfiber this site renders, which is named at the foot of [the API reference](/api/reference/). A code added to lemonfiber after that revision appears on its family's page when the revision moves.
+There is no code on those pages that lemonfiber cannot raise, and no code it can raise that is missing from them — the tables are read from the revision of lemonfiber this site renders, which is named at the foot of [the API reference](../api/reference.mdx). A code added to lemonfiber after that revision appears on its family's page when the revision moves.
 
 ## How to read a row
 
@@ -22,7 +22,7 @@ Each table gives the code, its severity, the exit a run leaves with when it rais
 Two things are worth knowing before you start:
 
 - **A problem always states what was and was not changed.** Most refusals happen before anything is written. Where something was written, the message says so.
-- **A problem with no known remedy escalates rather than guesses.** One code in this reference does that: it asks you for a [support bundle](/fixing/the-support-bundle/) rather than offer advice that might be wrong.
+- **A problem with no known remedy escalates rather than guesses.** One code in this reference does that: it asks you for a [support bundle](./the-support-bundle.md) rather than offer advice that might be wrong.
 
 ## The families
 
@@ -95,4 +95,4 @@ The codes on the family pages are read from lemonfiber's registry of codes, at t
 
 lemonfiber publishes the whole registry as `contract/codes.json`, and every table on these pages is rendered from it. So the sentence at the top of this page holds by construction: a code added to lemonfiber appears on its family's page when this site's pin moves, and one it retires goes. This site's own gate refuses a family with no page, a page for a family the registry does not declare, and a sentence anywhere on the site that names a code nothing raises.
 
-For the model behind them — why a problem cannot be constructed without a remedy, how a typed failure becomes something you read, and why the core never formats — see [the error model architecture note](https://contribute.lemonfiber.app/architecture/error-model/). The requirement it is written against is [G4, the error and remedy model](https://lemonfiber.app/spec/10-functional/features/g-ux/g4-error-model/).
+For the model behind them — why a problem cannot be constructed without a remedy, how a typed failure becomes something you read, and why the core never formats — see [the error model architecture note](https://lemonfiber.app/docs/contribute/architecture/error-model). The requirement it is written against is [G4, the error and remedy model](https://lemonfiber.app/docs/spec/functional/features/g-ux/g4-error-model).

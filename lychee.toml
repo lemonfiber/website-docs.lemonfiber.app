@@ -1,15 +1,10 @@
-# A site route is not a source path: `/start/what-lemonfiber-is/` is a page the
-# build produces, not a file in the checkout. The root directory lets lychee
-# resolve such a link far enough to recognise it as local; the exclusion then
-# leaves it to starlight-links-validator, which resolves routes against the real
-# route table and fails the build on any that do not. lychee checks what leaves
-# the site.
+# A page's link to another page is a route of lemonfiber.app/docs, written from
+# the documentation's root: `/start/install/` is the page `start/install.md`, not
+# a file at that path. The root directory lets lychee resolve such a link far
+# enough to recognise it as local, and the exclusion leaves it out. lychee
+# checks what leaves the documentation.
 #
-# This is the file the org-shared `hygiene` job reads, and that job checks out
-# without submodules, so the scan it configures sees this repository's own
-# markdown and none of the nine repositories rendered from `vendor/`. The scan
-# over the built site, which is where mirrored prose exists, is configured by
-# `lychee-site.toml` and run by the `links` workflow.
+# This is the file the org-shared `hygiene` job reads.
 root_dir = "/home/runner/work/website-docs.lemonfiber.app/website-docs.lemonfiber.app"
 exclude = ["^file:"]
 exclude_loopback = true

@@ -23,7 +23,7 @@ system in an opaque layer is answered here rather than argued with.
 $ lemonfiber stack
 ```
 
-[`lemonfiber stack`](/commands/reference/stack/) says which stack this machine runs, the stack
+[`lemonfiber stack`](../commands/reference/stack/) says which stack this machine runs, the stack
 lemonfiber ships or your own, where its Compose project and `.env` are, the exact
 `docker compose` words that start it with no lemonfiber running, and anything
 those words alone do not start.
@@ -59,14 +59,14 @@ do, and it is worth being clear about which those are.
   configured by hand, in a different interface, by copying a value from somewhere
   else.
 - **Drift protection.** Nothing records what was written, so nothing can tell
-  your edit from a stale default. See [adopt and reset](/advanced/adopt-and-reset/).
+  your edit from a stale default. See [adopt and reset](./adopt-and-reset.md).
 - **One health answer.** Twelve containers up while traffic leaves outside the
   tunnel is not a healthy stack, and only something computing health from findings
   rather than from container counts will say so.
 
 ## Where to go next
 
-[Adding a service](/advanced/adding-a-service/) is a stack of your own from the
-editing side, and [the stack manifest](/advanced/the-stack-manifest/) is the file
+[Adding a service](./adding-a-service.mdx) is a stack of your own from the
+editing side, and [the stack manifest](./the-stack-manifest.mdx) is the file
 lemonfiber writes the project from. The requirement behind this page is
-[F1 customisation](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f1-customisation/).
+[F1 customisation](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f1-customisation).

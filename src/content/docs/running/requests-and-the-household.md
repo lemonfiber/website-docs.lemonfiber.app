@@ -28,7 +28,7 @@ begins, shows its status, and links onward to playback.
 
 Both bind to your LAN rather than to loopback, because they are useless if a
 television cannot reach them. Neither is reachable from outside the house by
-default; that is [Remote access](/advanced/remote-access/), and it is a decision
+default; that is [Remote access](../advanced/remote-access.md), and it is a decision
 rather than an accident.
 
 ## The loop has to close
@@ -58,7 +58,7 @@ $ lemonfiber household --member ana
 ```
 
 Each request is named so you can follow it on its own with [`lemonfiber
-trace`](/running/where-is-my-show/), which gives you the full per-service detail
+trace`](./where-is-my-show.md), which gives you the full per-service detail
 behind the one-word summary.
 
 ### The words a request is reported in
@@ -93,26 +93,26 @@ failure.
 
 Three commands look after the people in the house, and none of them has you
 choosing or seeing anybody's password — the shape
-[D6 Household identity and invitations](https://lemonfiber.app/spec/10-functional/features/d-content/d6-household-identity/)
+[D6 Household identity and invitations](https://lemonfiber.app/docs/spec/functional/features/d-content/d6-household-identity)
 asks for.
 
-- [`lemonfiber invite <name>`](/commands/reference/invite/) makes them an
+- [`lemonfiber invite <name>`](../commands/reference/invite/) makes them an
   account on the media server with no password on it, and prints the one
   address to send them. Whoever sets the first password claims it, and an
   invitation nobody takes up is withdrawn. `--library` and `--age-limit` narrow
   what the account can watch from the start.
-- [`lemonfiber reissue <name>`](/commands/reference/reissue/) is how somebody who
+- [`lemonfiber reissue <name>`](../commands/reference/reissue/) is how somebody who
   has forgotten their password gets back in. Their account goes back to having
   no password, their old one stops working at once, and what it prints is a
   fresh invitation to send them.
-- [`lemonfiber remove <name>`](/commands/reference/remove/) takes them out of the
+- [`lemonfiber remove <name>`](../commands/reference/remove/) takes them out of the
   household in both places they have an account, the media server and the
   request service. Their watch history and their requests go with it and cannot
   be got back, so it says what would go and does nothing until `--confirm`.
 
 To see what one member can actually watch — their age limit, blocked kinds and
 libraries applied, as the media server answers for them —
-[`lemonfiber held --member <name>`](/commands/reference/held/) reads their shelf.
+[`lemonfiber held --member <name>`](../commands/reference/held/) reads their shelf.
 
 ## The household never touches lemonfiber
 
@@ -123,7 +123,7 @@ for turning it down. The boundary is deliberate.
 
 ## Related
 
-- [Where is my show?](/running/where-is-my-show/) — the detailed answer behind a request's one-word state
-- [The services](/running/the-services/) — Seerr, Jellyfin, and where they listen
-- [D4 Household request flow](https://lemonfiber.app/spec/10-functional/features/d-content/d4-request-flow/) — the requirements behind this page
-- [J9 Getting the household watching](https://lemonfiber.app/spec/10-functional/journeys/j9-household/) — the same story end to end
+- [Where is my show?](./where-is-my-show.md) — the detailed answer behind a request's one-word state
+- [The services](./the-services.mdx) — Seerr, Jellyfin, and where they listen
+- [D4 Household request flow](https://lemonfiber.app/docs/spec/functional/features/d-content/d4-request-flow) — the requirements behind this page
+- [J9 Getting the household watching](https://lemonfiber.app/docs/spec/functional/journeys/j9-household) — the same story end to end

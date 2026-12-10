@@ -7,7 +7,7 @@ sidebar:
 ---
 
 Two promises pull against each other. Configuration should be reproducible:
-delete it, run [`seed`](/commands/), and get a working stack back. And you should
+delete it, run [`seed`](../commands/index.mdx), and get a working stack back. And you should
 be able to change anything.
 
 They fight because seeding is idempotent — it re-asserts lemonfiber's view of
@@ -77,7 +77,7 @@ An adopted value stays yours even once lemonfiber's own intent later moves on. I
 is only taken as a fresh edit if you move it again.
 
 This is how customisation becomes durable rather than perpetually flagged. Run it
-with [`--dry-run`](/commands/global-flags/) first if you want to see what it would
+with [`--dry-run`](../commands/global-flags.md) first if you want to see what it would
 take on.
 
 ## `lemonfiber reset`
@@ -88,7 +88,7 @@ hand-edits and restores lemonfiber's own state.
 Because it throws work away, it does nothing until you answer it. Run it once to
 see what would be lost: it prints a name for that offer. Run it again with
 `--offer` and that name to carry it out. Where the stack has changed in between,
-it refuses with [`STACK-13`](/fixing/codes/stack/#stack-13), naming what moved,
+it refuses with [`STACK-13`](../fixing/codes/stack.mdx#stack-13), naming what moved,
 and nothing is reverted.
 
 | What it reverts                                | Detail                                                                           |
@@ -124,13 +124,13 @@ seeded and reports as `observed`, and a declared setting is refused by
 stopped by it: that is a decision you have just taken, one at a time and by name.
 The reason has only to be there; an entry with no `=` declares nothing. The
 requirement is
-[F1 customisation](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f1-customisation/).
+[F1 customisation](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f1-customisation).
 
 ## Where to go next
 
 The normative account of all of this is
-[C9 drift detection](https://lemonfiber.app/spec/10-functional/features/c-trust/c9-drift/), and what
+[C9 drift detection](https://lemonfiber.app/docs/spec/functional/features/c-trust/c9-drift), and what
 seed is actually wiring is
-[D1 service auto-wiring](https://lemonfiber.app/spec/10-functional/features/d-content/d1-seed/). If you
+[D1 service auto-wiring](https://lemonfiber.app/docs/spec/functional/features/d-content/d1-seed). If you
 are restoring rather than resetting,
-[backup and restore](/running/backup-and-restore/) is the other direction.
+[backup and restore](../running/backup-and-restore.md) is the other direction.

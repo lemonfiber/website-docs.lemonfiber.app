@@ -133,7 +133,7 @@ a blank screen.
 
 ## What is specified and not built
 
-The [TUI specification](https://lemonfiber.app/spec/30-repos/lemonfiber-tui/)
+The [TUI specification](https://lemonfiber.app/docs/spec/repos/lemonfiber-tui)
 describes screens of their own beyond the dashboard and the log viewer: a doctor
 screen, a form switcher showing the closure preview, a household screen with
 invitations and terminal QR codes, and the setup wizard as one step per screen.
@@ -143,6 +143,6 @@ the lists above rather than through screens of their own.
 ## Where to go next
 
 Everything the dashboard shows has a non-interactive equivalent: `ps`, `logs`,
-`doctor` and `stuck` are all in [the commands](/commands/), and all of them take
-[`--json`](/commands/global-flags/). For what those checks mean rather than how to
-reach them, [when something is wrong](/fixing/) starts with the doctor.
+`doctor` and `stuck` are all in [the commands](./index.mdx), and all of them take
+[`--json`](./global-flags.md). For what those checks mean rather than how to
+reach them, [when something is wrong](../fixing/index.mdx) starts with the doctor.

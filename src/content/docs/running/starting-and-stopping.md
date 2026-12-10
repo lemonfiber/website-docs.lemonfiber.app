@@ -61,7 +61,7 @@ $ lemonfiber logs --watch
 Reading several services interleaved is the point. An import failure is usually
 only explicable with the automation service's lines and the download client's
 lines side by side. `--watch` opens a screen you can scroll back through and
-filter; see [The TUI](/commands/the-tui/).
+filter; see [The TUI](../commands/the-tui.md).
 
 ## Stopping
 
@@ -130,7 +130,7 @@ $ lemonfiber up tv --dry-run
 `--dry-run` prints the exact `docker compose` invocation and executes nothing.
 It is there for debugging, for learning what lemonfiber is doing on your behalf,
 and for the case where you would rather run it yourself — see [Without
-lemonfiber](/advanced/without-lemonfiber/).
+lemonfiber](../advanced/without-lemonfiber.md).
 
 ## When two things happen at once
 
@@ -149,12 +149,12 @@ port conflict names the port and, where the operating system allows, the process
 holding it. A disk that is full is reported as a disk problem, because the remedy
 has nothing to do with containers.
 
-If none of that identifies it, [run the doctor](/fixing/run-the-doctor/), which
+If none of that identifies it, [run the doctor](../fixing/run-the-doctor.md), which
 checks the environment rather than the symptom.
 
 ## Related
 
-- [Forms and slices](/running/forms-and-slices/) — what these operations apply to
-- [Stuck downloads](/fixing/stuck-downloads/) — when things are running but nothing moves
-- [Global flags](/commands/global-flags/) — `--json`, `--dry-run`, `--stack-dir` and the rest
-- [B2 Lifecycle control](https://lemonfiber.app/spec/10-functional/features/b-running/b2-lifecycle/) — the requirements behind this page
+- [Forms and slices](./forms-and-slices.mdx) — what these operations apply to
+- [Stuck downloads](../fixing/stuck-downloads.md) — when things are running but nothing moves
+- [Global flags](../commands/global-flags.md) — `--json`, `--dry-run`, `--stack-dir` and the rest
+- [B2 Lifecycle control](https://lemonfiber.app/docs/spec/functional/features/b-running/b2-lifecycle) — the requirements behind this page

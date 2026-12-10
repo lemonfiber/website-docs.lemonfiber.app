@@ -18,7 +18,7 @@ schema the binary is generated from and validates against, and the one
 `lemonfiber plugin schema` prints for your editor. It starts at the root,
 `PluginManifest`, and every type a field names links to its own entry. The
 normative prose, with the reasons, is
-[the plugin manifest contract](https://lemonfiber.app/spec/20-architecture/contracts/plugin-manifest/).
+[the plugin manifest contract](https://lemonfiber.app/docs/spec/architecture/contracts/plugin-manifest).
 
 ## What the reader refuses that a schema cannot say
 
@@ -26,20 +26,20 @@ A manifest can match the schema and still be refused: an `id` with a character
 that is not a lower-case letter, a digit or a hyphen, a `port` with no `bind`, a
 `hostname` on a service nobody proxies, a `[requires]` naming something this
 build does not offer. The rules, each with its reason, are the contract's
-[validation](https://lemonfiber.app/spec/20-architecture/contracts/plugin-manifest/#validation), and
+[validation](https://lemonfiber.app/docs/spec/architecture/contracts/plugin-manifest#validation), and
 the fields a manifest has no room for at all — environment, kernel
 capabilities, devices, privilege, a fragment of Compose — are
-[the fields that are absent, and why](https://lemonfiber.app/spec/20-architecture/contracts/plugin-manifest/#the-fields-that-are-absent-and-why).
+[the fields that are absent, and why](https://lemonfiber.app/docs/spec/architecture/contracts/plugin-manifest-service#the-fields-that-are-absent-and-why).
 Neither is restated here, because the specification says the schema is the only
 description of the format published to authors
-([`F10-R2`](https://lemonfiber.app/spec/10-functional/features/f-extensibility/f10-authoring/)), and
+([`F10-R2`](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f10-authoring)), and
 a second list is one more to fall behind.
 
 The way to know what this build refuses is to ask it.
-[`lemonfiber plugin claims <path>`](/commands/reference/plugin/) reads your
+[`lemonfiber plugin claims <path>`](../commands/reference/plugin/) reads your
 manifest the way `install` will, and reports every violation in one pass rather
 than stopping at the first. A refusal is total: nothing of a refused manifest is
-acted on, and [`PLUGIN-3`](/fixing/codes/plugin/)
+acted on, and [`PLUGIN-3`](../fixing/codes/plugin.mdx)
 lists everything that was wrong with it.
 
 ## Every field
@@ -50,7 +50,7 @@ lists everything that was wrong with it.
 
 The template every plugin starts from, as its repository holds it at the
 revision this site pins. Its own comments explain each block; the repository is
-[the plugin template](/plugins/the-template/).
+[the plugin template](./the-template/).
 
 <Vendored repo="plugin-template" path="plugin.toml" lang="toml" />
 

@@ -1,15 +1,8 @@
-# CodeQL static analysis — the first SAST this repository has run. `Q-R53` has
-# asked for it since it was written; `tooling.md` described the scope as "the
-# repos whose language or workflow surface it can analyse", which read as a
-# judgement somebody had made. Five repositories had simply never had it
-# (lemonfiber/spec#358), and nothing in the pipeline said so — `spec-check`,
-# `hygiene` and `security` all pass in a repository with no SAST, because none
-# of them asks whether there is any.
-#
-# Two surfaces here. `javascript-typescript` is the application code. `actions`
-# is the workflows themselves, which call reusable workflows with a token and
-# are where injection and supply-chain flaws live — the surface every repository
-# in this organisation has, whatever it is written in.
+# CodeQL static analysis (Q-R53). Two surfaces here. `python` is the gate
+# script in `scripts/`. `actions` is the workflows themselves, which call
+# reusable workflows with a token and are where injection and supply-chain flaws
+# live — the surface every repository in this organisation has, whatever it is
+# written in.
 name: codeql
 on:
   push:
@@ -32,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, javascript-typescript]
+        language: [actions, python]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,6 +61,6 @@ jobs:
     permissions:
       contents: read
       security-events: read
-    uses: lemonfiber/spec/.github/workflows/codeql-alerts.yml@9fbdf17326037d0799ff0e3589aff3bc2152f14f # v1.0.182
+    uses: lemonfiber/spec/.github/workflows/codeql-alerts.yml@059588568abd1b5e72b35f6ddd1274a3928cd0a9 # v1.0.193
     with:
       analysis: ${{ needs.analyze.result }}

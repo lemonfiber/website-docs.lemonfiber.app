@@ -1,1 +1,0 @@
-../../../../vendor/sdk-ts/docs/guide.md

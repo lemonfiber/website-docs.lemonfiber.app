@@ -62,7 +62,7 @@ looks identical from outside. A trace tells them apart:
 
 - **Not monitored** — nobody actually asked for it
 - **Monitored, never found** — the indexers returned nothing
-- **Found, never grabbed** — nothing met your [quality preset](/running/quality-presets/)
+- **Found, never grabbed** — nothing met your [quality preset](./quality-presets.md)
 - **Grabbed, never downloaded** — the download client rejected or lost it
 - **Downloaded, never imported** — the silent failure, and the most common one
 
@@ -105,7 +105,7 @@ $ lemonfiber stuck
 That lists the items whose downloads are stuck, each named so that `lemonfiber
 trace` can follow it on its own. It is the landing point for a dashboard that
 says "3 stuck" — a list of explanations rather than a list of things to go and
-investigate. See [Stuck downloads](/fixing/stuck-downloads/) for what to do about
+investigate. See [Stuck downloads](../fixing/stuck-downloads.md) for what to do about
 each cause.
 
 ## Watching it happen instead
@@ -132,16 +132,16 @@ $ lemonfiber trace "dune part two" --json
 ```
 
 Every command takes `--json` and prints a machine-readable form. See [Global
-flags](/commands/global-flags/) and [the API](/api/).
+flags](../commands/global-flags.md) and [the API](../api/index.mdx).
 
 ## What the household sees
 
 Household members get a simplified view of their own requests through Seerr —
 enough to know whether something is on its way, without the diagnostic detail.
-That is [Requests and the household](/running/requests-and-the-household/).
+That is [Requests and the household](./requests-and-the-household.md).
 
 ## Related
 
-- [Stuck downloads](/fixing/stuck-downloads/) — the remedies for each stall
-- [Hardlinks and one mount point](/fixing/hardlinks-and-one-mount-point/) — the usual cause of "downloaded, never imported"
-- [D9 Pipeline trace](https://lemonfiber.app/spec/10-functional/features/d-content/d9-pipeline-trace/) — the requirements behind this page
+- [Stuck downloads](../fixing/stuck-downloads.md) — the remedies for each stall
+- [Hardlinks and one mount point](../fixing/hardlinks-and-one-mount-point.md) — the usual cause of "downloaded, never imported"
+- [D9 Pipeline trace](https://lemonfiber.app/docs/spec/functional/features/d-content/d9-pipeline-trace) — the requirements behind this page

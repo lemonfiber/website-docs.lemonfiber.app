@@ -100,7 +100,7 @@ $ lemonfiber quality reapply
 That re-asserts the recorded preset over a Recyclarr configuration you have
 edited. An ordinary run keeps your edits; this is the command that lets the
 preset win instead. The same protection covers the rest of the stack — see
-[Adopt and reset](/advanced/adopt-and-reset/).
+[Adopt and reset](../advanced/adopt-and-reset.md).
 
 ## When the upstream guides are unreachable
 
@@ -122,10 +122,10 @@ distinct from an indexer that is failing. The two look identical from outside
 fix the indexer.
 
 If you are not sure which is happening, [Where is my
-show?](/running/where-is-my-show/) will tell you whether releases were found and
+show?](./where-is-my-show.md) will tell you whether releases were found and
 rejected, or never found at all.
 
 ## Related
 
-- [Words we use](/start/words-we-use/) — quality profile, custom format, bitrate, transcode
-- [D2 Quality presets in plain language](https://lemonfiber.app/spec/10-functional/features/d-content/d2-quality-presets/) — the requirements behind this page
+- [Words we use](../start/words-we-use.md) — quality profile, custom format, bitrate, transcode
+- [D2 Quality presets in plain language](https://lemonfiber.app/docs/spec/functional/features/d-content/d2-quality-presets) — the requirements behind this page

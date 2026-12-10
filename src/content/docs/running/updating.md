@@ -120,7 +120,7 @@ service by itself: run `lemonfiber update stack` when you want the services to
 follow. Downgrading lemonfiber is fine: unlike the service databases, it holds
 no state that migrates irreversibly.
 
-See [Install lemonfiber](/start/install/) for every install route.
+See [Install lemonfiber](../start/install.md) for every install route.
 
 ## A stack of your own
 
@@ -138,7 +138,7 @@ include = [
 
 A stack directory you run with `--stack-dir` that keeps its `[[service]]`
 entries in `stack.toml` itself is refused as
-[`STACK-10`](/fixing/codes/stack/#stack-10), and nothing in it is started. To
+[`STACK-10`](../fixing/codes/stack.mdx#stack-10), and nothing in it is started. To
 move it, put each `[[service]]` entry in a file of its own under `services/`,
 named after the service's `id`, and list every file in `include`. Every fault in
 the layout is reported in one pass, each naming its file. The stack lemonfiber
@@ -163,16 +163,16 @@ across future seeds and restores. `reset` does the opposite — it discards them
 restores lemonfiber's own files. Run bare, it names exactly what will be lost,
 does nothing, and prints a name for that offer; `--offer` and that name is the
 yes. Both are covered in [Adopt and
-reset](/advanced/adopt-and-reset/).
+reset](../advanced/adopt-and-reset.md).
 
-[E1 Stack updates](https://lemonfiber.app/spec/10-functional/features/e-maintenance/e1-stack-updates/)
-and [E2 Self-update](https://lemonfiber.app/spec/10-functional/features/e-maintenance/e2-self-update/)
+[E1 Stack updates](https://lemonfiber.app/docs/spec/functional/features/e-maintenance/e1-stack-updates)
+and [E2 Self-update](https://lemonfiber.app/docs/spec/functional/features/e-maintenance/e2-self-update)
 are the requirement sets, and
-[J7 Upgrading](https://lemonfiber.app/spec/10-functional/journeys/j7-upgrading/) is
+[J7 Upgrading](https://lemonfiber.app/docs/spec/functional/journeys/j7-upgrading) is
 the journey they describe.
 
 ## Related
 
-- [Backup and restore](/running/backup-and-restore/) — the safety net this page keeps pointing at
-- [Starting and stopping](/running/starting-and-stopping/) — `ps`, `logs` and what healthy means
-- [The stack manifest contract](https://lemonfiber.app/spec/20-architecture/contracts/stack-manifest/#service) — where the pinned versions live
+- [Backup and restore](./backup-and-restore.md) — the safety net this page keeps pointing at
+- [Starting and stopping](./starting-and-stopping.md) — `ps`, `logs` and what healthy means
+- [The stack manifest contract](https://lemonfiber.app/docs/spec/architecture/contracts/stack-manifest#service) — where the pinned versions live
