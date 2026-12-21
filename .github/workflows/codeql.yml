@@ -1,8 +1,7 @@
-# CodeQL static analysis (Q-R53). Two surfaces here. `python` is the gate
-# script in `scripts/`. `actions` is the workflows themselves, which call
-# reusable workflows with a token and are where injection and supply-chain flaws
-# live — the surface every repository in this organisation has, whatever it is
-# written in.
+# CodeQL static analysis (Q-R53). One surface here: `actions`, the workflows
+# themselves, which call reusable workflows with a token and are where injection
+# and supply-chain flaws live — the surface every repository in this
+# organisation has, whatever it is written in.
 name: codeql
 on:
   push:
@@ -25,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, python]
+        language: [actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,7 +32,7 @@ jobs:
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
-      # No build step: neither language is compiled, so CodeQL extracts from the
+      # No build step: the workflows are not compiled, so CodeQL extracts from the
       # tree as it stands. No `category:` either — GitHub builds one from the
       # matrix, and with a matrix that is a category naming its language, which
       # is what the gate below compares against. A single-language job with no

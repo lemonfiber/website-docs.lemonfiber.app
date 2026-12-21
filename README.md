@@ -8,11 +8,10 @@ which reads `src/content/docs/` from this repository's default branch.
 
 ## What is here
 
-| Path                | What it holds                                                |
-| ------------------- | ------------------------------------------------------------ |
-| `src/content/docs/` | every page, in Markdown or MDX, one folder per section       |
-| `.github/`          | the shared checks, and the workflow that tags a version      |
-| `scripts/`          | `no_open_codeql_alert.py`, the shared gate `codeql.yml` runs |
+| Path                | What it holds                                           |
+| ------------------- | ------------------------------------------------------- |
+| `src/content/docs/` | every page, in Markdown or MDX, one folder per section  |
+| `.github/`          | the shared checks, and the workflow that tags a version |
 
 The sections are `start`, `running`, `fixing`, `commands`, `advanced`, `api` and
 `plugins`. A page's address is its path under `src/content/docs/` without the
