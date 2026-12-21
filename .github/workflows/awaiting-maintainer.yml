@@ -10,7 +10,7 @@
 #   gates    gates / gates
 #   pin-only pin-only / pin-only
 #   sonar    gate / gate
-#   codeql   analyze (actions), analyze (python), alerts / alerts
+#   codeql   analyze (actions), alerts / alerts
 #
 # `SonarCloud Code Analysis` is required too and is posted by the SonarCloud app
 # rather than by a workflow, so it cannot be waited for by name; `sonar`'s
