@@ -26,8 +26,9 @@ bundle this site pins.
 
 A **form** is an intent. It is a named combination of profiles, and it is what
 you type. `tv` is a form meaning "I want automated television", which happens to
-need the `search`, `usenet`, `torrent`, `tv` and `subs` profiles — because Sonarr
-without indexers and a download client is not much use.
+need the `search`, `usenet`, `torrent`, `tv`, `subs` and `proxy` profiles —
+because Sonarr without indexers and a download client is not much use, and one of
+those indexers is reached only through the proxy.
 
 ## The thirteen profiles
 
@@ -79,7 +80,20 @@ $ lemonfiber up full proxy
 
 A service that appears in more than one active form starts exactly once.
 Duplicates are ignored. This is what makes `proxy` viable as a form rather than a
-flag — a reverse proxy is an orthogonal concern that layers onto anything else.
+flag — a reverse proxy is a concern of its own, and naming it beside a form adds
+it to that form.
+
+Most forms hold it already. Every form that holds `search` — `search`, `hunt`,
+`tv`, `movies`, `music`, `books` and `auto` — holds `proxy` too, and so do
+`library` and `full`. That leaves `dl` as the one form the proxy still layers
+onto. The reason is Trackarr, one of the indexers in `search`: the proxy is the
+only way to reach it. In a form that searches, until you record a domain, the
+proxy publishes only Trackarr's port, 3030, and not 80 or 443.
+
+On a machine that has never run Caddy or Trackarr, the next `up` or `switch` of
+one of these forms offers to install whichever of the two it has not run, from
+the copy built into lemonfiber, without going online. Nothing of the form starts
+until you say yes.
 
 ## Changing the shape without tearing it down
 
