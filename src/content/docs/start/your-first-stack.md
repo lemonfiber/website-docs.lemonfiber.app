@@ -138,6 +138,6 @@ headroom. See [Run the doctor](../fixing/run-the-doctor.md).
 ## Where to go from here
 
 - [Forms and slices](../running/forms-and-slices.mdx) — starting only the part you need
-- [The services](../running/the-services.mdx) — what each of the twenty-three does
+- [The services](../running/the-services.mdx) — what each of the twenty-four does
 - [Words we use](./words-we-use.md) — the vocabulary the services assume you have
 - [J1 First run](https://lemonfiber.app/docs/spec/functional/journeys/j1-first-run) — the same journey, written as a specification
