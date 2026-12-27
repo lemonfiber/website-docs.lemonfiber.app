@@ -116,6 +116,17 @@ being down, because the failure is invisible from inside the stack. That is what
 Servarr family and does not share their API. Prowlarr's application sync does not
 cover it, so it consumes indexer endpoints directly.
 
+## The pictures on the dashboard
+
+The dashboard lemonfiber writes shows a picture beside each service. Those
+pictures come with lemonfiber and are served from your own machine, so opening
+the page tells no company which services you run.
+
+That holds for the page lemonfiber writes. An icon you add by hand to a
+dashboard's own configuration may name another site, and then every browser that
+opens the page asks that site for it. lemonfiber leaves a page you changed as you
+made it. It also does not check what a dashboard from an unreviewed plugin loads.
+
 ## How much a service failing matters
 
 The manifest grades each service, and lemonfiber's health summary uses that
