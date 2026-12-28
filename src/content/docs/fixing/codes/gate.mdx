@@ -6,10 +6,26 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by the doctor, which reads the request gate's record. The gate stands between the request service and Sonarr, Radarr and Jellyfin, and builds each call on its fixed list itself; a call outside that list is refused and recorded.
 
-<CodeTable family="GATE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes GATE */}
+
+## `GATE-1`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request gate refused calls since the last check: something reaching the request service asked a curator or the media server for more than requests need, and the gate stopped it. The message lists the calls.
+
+**What to do:** If nobody changed the request service's settings, check what it is running.
+
+## `GATE-2`
+
+**Warning.** A run that raises it exits with `1`.
+
+More entries reached the gate's record between two checks than it keeps, so some were dropped before they were read. What those entries were cannot be told now; the message says how many.
+
+**What to do:** Run the diagnosis more often while this keeps happening.
+
+{/* end of list */}

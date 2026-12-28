@@ -6,10 +6,146 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by the read endpoints `lemonfiber ui` serves, about which read a request named and the query string it arrived with. A read that cannot be answered as it was asked is refused, because answering a different question in its place would read like the answer to this one. `READ-3` answers `404`, and every other one `400`. See [the envelope](../../api/the-envelope.mdx).
 
-<CodeTable family="READ" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes READ */}
+
+## `READ-1`
+
+**Error.** A run that raises it exits with `1`.
+
+The read you asked for takes no parameter by that name. It is refused rather than ignored, because ignoring it would answer a wider question than the one that was asked, and a wider answer reads like the answer.
+
+**What to do:** Ask again, naming only what this read takes. The message lists them.
+
+## `READ-2`
+
+**Error.** A run that raises it exits with `1`.
+
+A parameter that names one thing was given more than once. Which of them was meant is not something this can work out, and answering for one of them would drop the others without saying so.
+
+**What to do:** Ask again, naming it once.
+
+## `READ-3`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no read by that name. Every read this surface answers is named in the contract, and this name is not one of them.
+
+**What to do:** Ask for one of the reads the contract names. [The envelope](https://lemonfiber.app/docs/api/the-envelope) sets them out.
+
+## `READ-4`
+
+**Error.** A run that raises it exits with `1`.
+
+A trace was asked for and named nothing to follow.
+
+**What to do:** Ask again, naming what to follow.
+
+## `READ-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The season to narrow a trace to is not a number.
+
+**What to do:** Ask again with the season as a number.
+
+## `READ-6`
+
+**Error.** A run that raises it exits with `1`.
+
+A setting was asked for by an empty name. Naming no setting asks for every one; an empty name would match none of them, and come back as no such setting about a setting nobody named.
+
+**What to do:** Name the setting, or leave it off to read every one.
+
+## `READ-7`
+
+**Error.** A run that raises it exits with `1`.
+
+A household member was asked for by an empty name. Naming nobody asks about the whole household; an empty name would match nobody, and read as nobody having asked for anything.
+
+**What to do:** Name the member, or leave it off to read the whole household.
+
+## `READ-8`
+
+**Error.** A run that raises it exits with `1`.
+
+A shelf was asked for and nobody was named whose it is. There is no everybody to fall back to: a shelf is what one account may watch, and no two accounts need hold the same one.
+
+**What to do:** Ask again, naming whose shelf to read.
+
+## `READ-9`
+
+**Error.** A run that raises it exits with `1`.
+
+How many holdings to answer with is not a whole number above nought. A shelf of no holdings is a request for an answer that says nothing.
+
+**What to do:** Ask again with a whole number, or leave it off.
+
+## `READ-10`
+
+**Error.** A run that raises it exits with `1`.
+
+More holdings were asked for than one read answers with. It is refused rather than cut down, because a shorter answer wearing the shape of the whole one reads as the whole shelf.
+
+**What to do:** Ask again for fewer.
+
+## `READ-11`
+
+**Error.** A run that raises it exits with `1`.
+
+A diagnosis was narrowed to a group of checks, or a check, that is not one. Reading the word as the nearest one would answer something that was not asked.
+
+**What to do:** Name a group of checks, or one check by the name a finding gives it.
+
+## `READ-12`
+
+**Error.** A run that raises it exits with `1`.
+
+A removal was named that is none of the four there are: stop, services, configuration or media. Reading the word as the nearest one would answer something that was not asked.
+
+**What to do:** Name one of the four, or none to read the one that removes nothing.
+
+## `READ-13`
+
+**Error.** A run that raises it exits with `1`.
+
+Moving forward was asked about and neither stack nor self was named. Neither is the smaller case of the other — one moves your services, the other this program — so answering with either would answer the wrong question.
+
+**What to do:** Ask again, naming stack or self.
+
+## `READ-14`
+
+**Error.** A run that raises it exits with `1`.
+
+How many log lines to begin with is not a number, or is more than one read begins with. The message names the ceiling.
+
+**What to do:** Ask again with a number no larger than the message names.
+
+## `READ-15`
+
+**Error.** A run that raises it exits with `1`.
+
+Whether to keep reading is neither true nor false.
+
+**What to do:** Ask again with true or false, or leave it off.
+
+## `READ-16`
+
+**Error.** A run that raises it exits with `1`.
+
+A household read named a member and asked for the household's defaults as well. Those are two different answers, and one reply cannot be both.
+
+**What to do:** Ask again for one of them: a member, or the household's defaults.
+
+## `READ-17`
+
+**Error.** A run that raises it exits with `1`.
+
+A release's score is explained only given the release's title and the media type whose curator scores it, tv or movies.
+
+**What to do:** Ask again with both, or with neither for the quality choice alone.
+
+{/* end of list */}

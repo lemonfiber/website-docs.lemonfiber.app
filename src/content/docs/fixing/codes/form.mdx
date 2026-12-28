@@ -6,10 +6,42 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised when a form cannot be resolved into something to start. See [forms and slices](../../running/forms-and-slices.mdx).
 
-<CodeTable family="FORM" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes FORM */}
+
+## `FORM-1`
+
+**Error.** A run that raises it exits with `1`.
+
+No form was named, so there is nothing to start.
+
+**What to do:** Name a form, or list the ones this stack has with lemonfiber forms.
+
+## `FORM-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The stack declares no form by that name. Forms come from the stack rather than from lemonfiber, so a stack of your own may name them differently.
+
+**What to do:** Use one of the names it offers. The message suggests the nearest match and lists the rest.
+
+## `FORM-3`
+
+**Error.** A run that raises it exits with `1`.
+
+One of the forms you named has to run on its own — what it starts would conflict with the others rather than add to them.
+
+**What to do:** Run that form by itself.
+
+## `FORM-4`
+
+**Warning.** A run that raises it exits with `1`.
+
+Everything these forms would start needs a download provider, and none is configured. Starting them would give you services that cannot fetch anything.
+
+**What to do:** Add a Usenet provider, or a VPN and a torrent client, with lemonfiber setup.
+
+{/* end of list */}

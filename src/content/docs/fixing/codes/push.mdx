@@ -6,10 +6,50 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised when a phone's push endpoint is registered, listed or removed, through `lemonfiber push-endpoint` or the web interface.
 
-<CodeTable family="PUSH" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes PUSH */}
+
+## `PUSH-1`
+
+**Error.** A run that raises it exits with `1`.
+
+That word cannot name a push endpoint. Its name travels in an address and the journal, so it is lower-case letters, digits, dots, dashes and underscores, beginning with a letter or a digit, and at most 64 characters.
+
+**What to do:** Name it after the phone it wakes, as in pixel-8.
+
+## `PUSH-2`
+
+**Error.** A run that raises it exits with `1`.
+
+A push endpoint by that name is already registered, and the message names it.
+
+**What to do:** Remove that one, or register this one under another name.
+
+## `PUSH-3`
+
+**Error.** A run that raises it exits with `1`.
+
+A push endpoint is reached over https and nothing else, and the message names the one that is not.
+
+**What to do:** Register the https address the phone's distributor gives.
+
+## `PUSH-4`
+
+**Error.** A run that raises it exits with `1`.
+
+The message would be encrypted to the keys given, and these are not a P-256 public key and a 16-byte secret, each in base64url. Nothing was registered.
+
+**What to do:** Make a new WebPush key pair on the phone, and register that.
+
+## `PUSH-5`
+
+**Error.** A run that raises it exits with `1`.
+
+No push endpoint holds that name, so nothing was removed.
+
+**What to do:** List the push endpoints, and name one of them.
+
+{/* end of list */}

@@ -6,10 +6,138 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 The cause behind a member's search, ask, list of kinds, cover or picture refused as [`WISH-8`](./wish.mdx). A member is only ever answered `WISH-8`, and never reads an `ASKING` code. lemonfiber keeps each cause's code, how many times it happened and when it last did, and the check `services.household-asking` in `lemonfiber doctor` and the `diagnose` action warns under the most recent one, naming each cause kept in the last 24 hours. See [run the doctor](../run-the-doctor.md).
 
-<CodeTable family="ASKING" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes ASKING */}
+
+## `ASKING-1`
+
+**Warning.** A run that raises it exits with `1`.
+
+The stack's description could not be read, so nothing a member searched or asked for reached the request service.
+
+**What to do:** Run lemonfiber doctor, and mend what it says about the stack's description.
+
+## `ASKING-2`
+
+**Warning.** A run that raises it exits with `1`.
+
+lemonfiber has no configuration directory to keep the household's asks in, so nothing was searched or asked for.
+
+**What to do:** Run lemonfiber setup, which makes the configuration directory.
+
+## `ASKING-3`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service could not be reached as its owner, so nothing a member searched or asked for reached it.
+
+**What to do:** Check the request service is running and that lemonfiber still holds its owner's key, with lemonfiber status and lemonfiber seed.
+
+## `ASKING-4`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server could not be reached, so who is asking could not be told from the household.
+
+**What to do:** Check the media server is running with lemonfiber status.
+
+## `ASKING-5`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server did not answer with the household's accounts, so who is asking could not be found.
+
+**What to do:** Check the media server is running and has finished starting, with lemonfiber status.
+
+## `ASKING-6`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server did not say what the member may watch, so nothing could be offered within their limits.
+
+**What to do:** Check the media server is running, and that the member's account there still exists.
+
+## `ASKING-7`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service did not say how much of their allowance the member has used, so nothing was searched or asked for.
+
+**What to do:** Check the request service is running and has finished starting, with lemonfiber status.
+
+## `ASKING-8`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service did not answer the member's search.
+
+**What to do:** Check the request service is running and reaches its catalogue, with lemonfiber status.
+
+## `ASKING-9`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service did not answer when a title was looked up, so it was not asked for.
+
+**What to do:** Check the request service is running and reaches its catalogue, with lemonfiber status.
+
+## `ASKING-10`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service did not take what the member asked for, so nothing was asked.
+
+**What to do:** Check the request service is running, and read what it logged with lemonfiber logs.
+
+## `ASKING-11`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service took the ask but neither approved it nor held it for a yes, though the member's asks are approved on their own.
+
+**What to do:** Check the request service still approves the requests lemonfiber files as its owner, then run lemonfiber seed.
+
+## `ASKING-12`
+
+**Warning.** A run that raises it exits with `1`.
+
+The request service did not link the member's account, or did not say which account is theirs, so nothing was asked for them.
+
+**What to do:** Check the request service is running and still imports the household from the media server, then run lemonfiber seed.
+
+## `ASKING-13`
+
+**Warning.** A run that raises it exits with `1`.
+
+An ask could not be written down where lemonfiber keeps the household's asks, so it was not filed.
+
+**What to do:** Check the disk lemonfiber's configuration is on has room and can be written to.
+
+## `ASKING-14`
+
+**Warning.** A run that raises it exits with `1`.
+
+The curator that fetches music or books did not answer the member's search or ask.
+
+**What to do:** Check the curator is running and has finished starting, with lemonfiber status.
+
+## `ASKING-15`
+
+**Warning.** A run that raises it exits with `1`.
+
+A title's picture lies at an address that is not out on the internet, could not be resolved, or did not answer, so it was not shown.
+
+**What to do:** Nothing needs doing where it happens now and then. Where it keeps happening, check this machine reaches the internet.
+
+## `ASKING-16`
+
+**Warning.** A run that raises it exits with `1`.
+
+The host a picture lies at could not be noted in the account of what leaves this machine, so it was not fetched.
+
+**What to do:** Check the disk lemonfiber's configuration is on has room and can be written to.
+
+{/* end of list */}

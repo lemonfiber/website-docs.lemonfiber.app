@@ -1,0 +1,164 @@
+---
+title: "Payload types, O"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types o */}
+
+### `Obstacle` {#type-Obstacle}
+
+Something in the way of one part of an answer, said by its code.
+
+What a read carries beside the part it could not give, rather than a sentence of its own: a sentence carries no code, so nothing could word it again for whoever reads it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `code` | [`Code`](./c.mdx#type-Code) | yes | The code that names what is in the way. |
+| `remedy` | `string` | yes | What to do about it. |
+| `said` | `string` | yes | What is in the way, in one sentence. |
+
+### `OccupantReport` {#type-OccupantReport}
+
+One container of somebody else's stack, as the engine reports it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `adoptable` | `boolean` | yes | Whether lemonfiber knows this service and could take it over as it stands. |
+| `config` | [`Location`](./l.mdx#type-Location) | yes | Where it reads its configuration from on this machine. |
+| `library` | [`Location`](./l.mdx#type-Location) | yes | Where its library is on this machine. |
+| `ports` | array of `integer` (uint16, ≥ 0, ≤ 65535) | yes | Every host port it publishes, lowest first. |
+| `running` | `boolean` | yes | Whether it is running now, as against present but stopped. |
+| `service` | `string` | yes | The Compose service name it answers to. |
+
+### `OnBehalf` {#type-OnBehalf}
+
+A request lemonfiber makes on an installed plugin's behalf, attributed to it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `allowed` | `boolean` | yes | Whether this machine's settings allow it. |
+| `cost` | `string` | yes | What stops working once it is refused. |
+| `destination` | `string` | yes | Where it goes, as the plugin declared it. |
+| `plugin` | `string` | yes | The plugin that declared it, by its id. |
+| `purpose` | `string` | yes | Why it may be made. |
+| `switch` | `string` | yes | The setting that refuses it: `plugin.<id>.reach.<host>`. |
+
+### `Opening` {#type-Opening}
+
+One thing a way of downloading newly asks the operator for.
+
+What is opened and nothing beside it: an operator adding Usenet is shown the Usenet provider and the settings its login is kept in, and never the tunnel, which they neither need nor asked about.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `because` | `string` | yes | Why this protocol needs it. |
+| `setting` | `string` or `null` | no | The setting its answer is kept in, where it is kept in one. Absent for an account the operator has to go and obtain, which no setting holds. |
+| `what` | `string` | yes | What it is, in the operator's terms. |
+
+### `Origin` {#type-Origin}
+
+Who produced a credential, which decides what can be done about it.
+
+One of these:
+
+- `"operator"`: The operator supplied it, from an account they hold somewhere else.
+- `"service"`: The service minted it for itself and wrote it into its own configuration.
+- `"lemonfiber"`: lemonfiber minted it, because the service offers nothing durable to read.
+
+### `Outbound` {#type-Outbound}
+
+One request lemonfiber makes, where it goes, and what refusing it costs.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `allowed` | `boolean` | yes | Whether this machine's settings allow it. |
+| `cost` | `string` | yes | What stops working once it is off. |
+| `destination` | array of `string` | yes | Where it goes as this machine is configured. Empty where nothing is configured to reach, which is not the same as switched off. |
+| `purpose` | `string` | yes | Why lemonfiber asks. |
+| `reach` | [`OutboundReach`](./o.mdx#type-OutboundReach) | yes | Which request this is. |
+| `sends` | `string` | yes | Exactly what travels in the request. |
+| `switch` | `string` | yes | The setting that switches it off. |
+
+### `OutboundReach` {#type-OutboundReach}
+
+One of the requests lemonfiber makes on its own account.
+
+Fifteen, and the closed set is the claim. A sixteenth is a decision somebody makes by adding a variant here and answering four questions about it, rather than one that happens by somebody building a request.
+
+The sixth is the one that carries somebody's words rather than a credential or a name, and it was added deliberately and late: five of these prove or fetch something and could say what travels in a phrase, and this one travels to a person. What that costs is the same four answers as the rest, and one more thing the others do not owe — it is the only entry whose destination is somebody else's choice, so the list names the two services it can reach and the sender is handed them rather than holding addresses of its own.
+
+The seventh is the only one this program makes about itself, and the one most easily left off a list of what this program reaches. What it costs to allow is the shortest answer on the list: it carries nothing at all, so the only thing switching it off keeps from anybody is the knowledge that a version came out.
+
+The eighth goes where the operator points it and nowhere else: a plugin's git source, named at install. It is the only entry whose destination nobody chose in advance, which is why it is made only when somebody names one.
+
+The ninth goes to one place this build names, and only when an operator installs a plugin by name: the catalogue's newest release, for its index and the signature over it.
+
+The tenth is made for a member rather than for the operator: the poster of a title their search found, from the one catalogue address this build names, so their client draws it without ever being sent there.
+
+The last four deliver alerts to the back-ends the operator added, one for each kind, so each kind is switched off on its own.
+
+One of these:
+
+- `"registry"`: Fetching the service images the stack runs.
+- `"guides"`: Probing the source the community quality guides are synced from.
+- `"echo"`: Asking what public address this machine's traffic comes out of.
+- `"indexer"`: Proving an indexer key against the indexer.
+- `"usenet"`: Proving a Usenet login against the provider.
+- `"household"`: Telling a household member the one thing the request service cannot carry.
+- `"updates"`: Asking which version of lemonfiber itself has been released.
+- `"plugin-source"`: Fetching a plugin from a git source the operator names.
+- `"catalogue"`: Reading the catalogue's index to resolve a plugin installed by name.
+- `"posters"`: Fetching the poster of a title a member's search found.
+- `"waking"`: Waking a phone that asked to be woken when this stack has something to say.
+- `"ntfy"`: Delivering an alert to an ntfy topic.
+- `"gotify"`: Delivering an alert to a gotify server.
+- `"webhook"`: Posting an alert to a webhook.
+- `"apprise"`: Delivering an alert to an Apprise API.
+
+### `Outside` {#type-Outside}
+
+Something an uninstall leaves behind, and how to remove it by hand.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `by_hand` | `string` | yes | How to remove it on this platform, as the operator would type or do it. |
+| `found` | `boolean` | yes | Whether this machine was found to have it.<br>A survey that could not look says nothing was found rather than that nothing is there, which is why the entry is listed either way and this field carries the difference. |
+| `what` | `string` | yes | What it is. |
+| `why` | `string` | yes | Why it is not lemonfiber's to take away. |
+
+### `Outsized` {#type-Outsized}
+
+One file far larger than the rest.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | What it occupies. |
+| `path` | `string` | yes | Where it is. |
+| `times_typical` | `integer` (uint64, ≥ 0) | yes | How many times the middle file of this walk it is. |
+
+### `Overall` {#type-Overall}
+
+What a run's findings amount to.
+
+One of these:
+
+- `"healthy"`: Everything that ran passed.
+- `"degraded"`: Warnings, but nothing broken.
+- `"broken"`: Something is broken.
+- `"unknown"`: Something could not be determined, so health is not a settled fact.
+
+### `Owner` {#type-Owner}
+
+Whose a setting or a secret is.
+
+One of these:
+
+- `of: "core"`: The core's.
+- `of: "namespace"`: A plugin's, or a stack service's, by its namespace.
+  - `namespace`, `string`: The namespace.
+
+{/* end of list */}

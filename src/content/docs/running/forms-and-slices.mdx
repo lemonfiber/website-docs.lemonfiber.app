@@ -5,9 +5,6 @@ description: Run only the part of the stack you need right now, compose slices t
 sidebar: { order: 1 }
 ---
 
-import Forms from "../../../components/Forms.astro";
-import Profiles from "../../../components/Profiles.astro";
-
 Most self-hosted media stacks are one compose file with a dozen services in it:
 all or nothing. Wanting to look one thing up means booting a media server, a
 request portal, a subtitle daemon and four automation services.
@@ -32,7 +29,25 @@ those indexers is reached only through the proxy.
 
 ## The fourteen profiles
 
-<Profiles />
+{/* list: profiles */}
+
+| Profile | What it covers | Services |
+| --- | --- | --- |
+| `search` | Finding things | FlareSolverr, NZBHydra2, Prowlarr |
+| `usenet` | Usenet downloading | SABnzbd |
+| `torrent` | Torrent downloading, VPN-isolated | Gluetun, qBittorrent |
+| `tv` | TV automation | Sonarr |
+| `movies` | Film automation | Radarr |
+| `music` | Music automation | Lidarr |
+| `books` | Book and audiobook automation | Bindery |
+| `subs` | Subtitle automation | Bazarr |
+| `media` | Serving what you have | Audiobookshelf, Calibre-Web-Automated, Decline service, Door, Jellyfin, Navidrome, Request gate, Seerr |
+| `tuning` | Quality profiles and extraction | Recyclarr, Unpackerr |
+| `dash` | A page linking everything | Homepage |
+| `notify` | A self-hosted push channel |  |
+| `proxy` | Friendly hostnames | Caddy |
+
+{/* end of list */}
 
 Acquiring and serving are split deliberately. Bindery _acquires_ books and sits
 in `books` alongside the other automation services; Calibre-Web-Automated and
@@ -42,7 +57,23 @@ running an acquisition service you have no indexers for.
 
 ## The eleven forms
 
-<Forms />
+{/* list: forms */}
+
+| Form | What it is for | Profiles it expands to |
+| --- | --- | --- |
+| `search` | Find things. Nothing else runs. | `search` |
+| `dl` | You have a link — fetch it. | `usenet`, `torrent` |
+| `hunt` | Search and grab, manually. | `search`, `usenet`, `torrent` |
+| `tv` | Search, download and automate television | `search`, `usenet`, `torrent`, `tv`, `subs` |
+| `movies` | Search, download and automate film | `search`, `usenet`, `torrent`, `movies`, `subs` |
+| `music` | Search, download and automate music | `search`, `usenet`, `torrent`, `music` |
+| `books` | Search, download and automate books and audiobooks | `search`, `usenet`, `torrent`, `books` |
+| `auto` | Everything automated, nothing served | `search`, `usenet`, `torrent`, `tv`, `movies`, `music`, `books`, `subs`, `tuning` |
+| `library` | Serve what exists. Requires no third-party accounts. | `media`, `proxy` |
+| `full` | The lot. | `search`, `usenet`, `torrent`, `tv`, `movies`, `music`, `books`, `subs`, `media`, `tuning`, `dash`, `proxy` |
+| `proxy` | Friendly hostnames. Layers onto any other form. | `proxy` |
+
+{/* end of list */}
 
 `library` is the one worth noticing. It needs no indexer, no provider and no VPN,
 which makes it the zero-cost end state for someone who already has a folder of

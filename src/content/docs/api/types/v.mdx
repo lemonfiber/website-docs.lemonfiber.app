@@ -1,0 +1,191 @@
+---
+title: "Payload types, V"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types v */}
+
+### `Validation` {#type-Validation}
+
+What proving a credential against its live service established — never the input, only the outcome.
+
+Read back as well as built. A surface that is not in this process asks setup to prove a credential and is told what came of it, so the four outcomes are tagged by name rather than distinguished by which field is present — the same reason an answer carries the step it belongs to.
+
+One of these:
+
+- `outcome: "valid"`: Proven working, carrying the capability observed while proving it.
+  - `observed`, `string`: The observed fact — what the service did, not that it merely answered.
+- `outcome: "rejected"`: The service answered and refused: the credential is wrong for it.
+  - `detail`, `string`: What the service said, in terms the operator can act on.
+- `outcome: "unreachable"`: Nothing usable answered, so nothing can be concluded about the credential.
+  - `detail`, `string`: Why nothing usable came back.
+- `outcome: "degraded"`: It authenticated, but cannot do the job it is for — exhausted, limited, or otherwise unable.
+  - `detail`, `string`: What it can no longer do, and why where the service says.
+
+### `ValueOrigin` {#type-ValueOrigin}
+
+Where a value in force came from.
+
+Published under a name of its own because the generated schema keys on the type's bare name, and a second `Origin` in the crate would be merged with this one into a single definition carrying the variants of both — a published contract saying a credential may be unknown and a setting may be service, neither of which is true, and neither of which the additive-only surface check would refuse.
+
+One of these:
+
+- `origin: "bundled"`: This build's own, out of what lemonfiber ships rather than out of a choice.
+- `origin: "operator"`: The operator settled it, whether by answering for it or by editing it since.
+- `origin: "plugin"`: A named plugin set it.
+  - `named`, `string`: Which one, so the thread back to it is a name rather than a search.
+- `origin: "unknown"`: It could not be established, and what stopped it.
+  - `why`, `string`: What stopped it being established, so the gap reads as a reason rather than as a shrug.
+- `origin: "overridden"`: An installed plugin set it over a value that was there before, and that value is carried with it: what is in force and what it replaced are read together.
+  - `named`, `string`: Which plugin set what is in force.
+  - `replaced`, [`ValueReplaced`](./v.mdx#type-ValueReplaced): What it replaced, and where that came from.
+- `origin: "orphaned"`: A plugin set it and is no longer installed, and the value is still in force. Only where the record of what is installed was read and does not hold that plugin. A record that would not read cannot say a plugin is gone, so that is an unknown rather than this.
+  - `named`, `string`: Which plugin set it.
+
+### `ValueReplaced` {#type-ValueReplaced}
+
+The value a plugin's change replaced, and where that value came from.
+
+Its own origin rather than assumed to be this build's default: before a plugin set a value, the operator may have, or another plugin, and calling that value bundled would tell somebody putting it back that they are returning to a default when they are returning to a choice.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | [`ValueOrigin`](./v.mdx#type-ValueOrigin) | yes | Where the replaced value came from, read from the record of the change that wrote it, and unknown where nothing recorded one. |
+| `value` | `string` or `null` | no | What it held, where there was a value and it may be shown. Nothing where nothing was set — this build's default was in force — or where it is withheld. |
+| `withheld` | `boolean` | yes | Whether a value is withheld because the setting holds a credential. A replaced credential is shown as sealed and never in clear, as the one in force is. |
+
+### `Vanished` {#type-Vanished}
+
+A plugin naming forms the stack does not declare.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `forms` | array of `string` | yes | The forms it names that the stack does not declare, in the order it names them. |
+| `plugin` | `string` | yes | The plugin, by its id. |
+
+### `Verdict` {#type-Verdict}
+
+What one case's recording came to.
+
+One of these:
+
+- `outcome: "passed"`: The recorded answer is one the contract declares for the case.
+- `outcome: "failed"`: It is not, in every way it is not.
+  - `faults`, array of `string`: Every way the recorded answer is outside the case.
+- `outcome: "unrecorded"`: No recording of the case is there.
+- `outcome: "unproven"`: A recording is there and could not be judged, so it established nothing.
+  - `why`, `string`: What stopped it being judged.
+
+### `VersionReport` {#type-VersionReport}
+
+What versions are in play: the binary, the stack it operates, and what changed.
+
+The changelog is here rather than behind a request of its own because it answers the second half of the same question. "Which version am I on" is asked by somebody deciding whether to move, and what they need next is what the version they are on actually brought — so every surface that already reaches this read reaches both halves, and none of the three had to learn a new question.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `attestation_status` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When the snapshot of Google's attestation status list this build carries was taken, which an Android device key's chain is checked against; nothing where it does not read. |
+| `binary` | `string` | yes | The running binary's version. |
+| `changelog` | [`Notes`](./n.mdx#type-Notes) | yes | What this build's release changed, and every release there has been. |
+| `compose` | `string` or `null` | no | What the container engine reports, when it could be asked. |
+| `stack` | `string` | yes | The version of the stack this build operates. |
+| `supported_schema` | array of `integer` (uint32, ≥ 0) | yes | The manifest schema generations this build reads. |
+
+### `VideoKind` {#type-VideoKind}
+
+Whether a title a curator of video files is a series or a film, as a document that names one of those two alone publishes it.
+
+One of these:
+
+- `"tv"`: A series.
+- `"movies"`: A film.
+
+### `Vigil` {#type-Vigil}
+
+The watch a run would keep, and what it would do at the end of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `command` | array of `string` | yes | The invocation it would run the moment that location went, word for word.<br>Built by the same path a real watch stops the services through, rather than described beside it: an argv reported from a second reckoning is one nobody runs, and the one nobody runs is the one that stops being right. |
+| `every` | `integer` (uint64, ≥ 0) | yes | How often it would look, in seconds. |
+| `root` | `string` | yes | The data location it would hold. |
+
+### `Violation` {#type-Violation}
+
+One thing a manifest got wrong, and where.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `location` | `string` | yes | Which declaration it is about, in the manifest's own terms. |
+| `message` | `string` | yes | What is wrong with it. |
+
+### `Vocabulary` {#type-Vocabulary}
+
+Every word this product explains, for somebody who asked what there is to ask about.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `words` | array of [`Term`](./t.mdx#type-Term) | yes | The words, in the order somebody meets them. |
+
+### `Volume` {#type-Volume}
+
+One volume, as one run measured it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | The path that was measured. |
+| `committed` | `integer` (uint64, ≥ 0) | yes | The bytes already committed to landing here. |
+| `free` | `integer` or `null` (uint64, ≥ 0) | no | Bytes free, or nothing where the volume could not be read. |
+| `level` | [`Level`](./l.mdx#type-Level) | yes | Where it stands. |
+| `limit` | `integer` or `null` (uint64, ≥ 0) | no | The effective limit — the mount's own size, which on a dataset given a quota is the quota rather than the device beneath it. |
+| `point` | `string` | yes | Where the volume holding it is mounted, which is what the limit belongs to. |
+| `projected` | `integer` or `null` (uint64, ≥ 0) | no | What would be free once the committed content has landed. |
+| `reading` | [`Freshness`](./f.mdx#type-Freshness) | yes | What the reading is worth. |
+| `role` | [`Role`](./r.mdx#type-Role) | yes | Which of the two this is. |
+
+### `Vouch` {#type-Vouch}
+
+What one of a plugin's images is vouched for.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `built_on` | [`Based`](./b.mdx#type-Based) or `null` | no | What the service says its image is built on, and what its build provenance makes of that, where it says. |
+| `digest` | `string` | yes | The digest that fixes what runs. |
+| `image` | `string` | yes | The registry path, as the manifest declares it. |
+| `service` | `string` | yes | The service the image runs as. |
+
+With it, one of these:
+
+- `provenance: "signed"`: A signature over a payload naming this digest verified against a held key.
+  - `by`, `string`: Which key it verified against, so the answer names what was trusted.
+- `provenance: "unproven"`: Nothing was established, and nothing follows from it either way.
+  - `why`, `string`: What stopped it being established.
+- `provenance: "refused"`: A signature is offered and it does not hold.
+  - `why`, `string`: Every way it does not.
+
+### `Vouched` {#type-Vouched}
+
+Every image a plugin pins, and what anybody has said about each.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The plugin's id. |
+| `images` | array of [`Vouch`](./v.mdx#type-Vouch) | yes | One answer per image it pins. |
+| `installable` | `boolean` | yes | Whether what was found stops an install.<br>An unproven image does not: a publisher who signed nothing has made no claim, and refusing every unsigned image would refuse most of the registry. A refused one does, because a claim that did not hold is worse than none, and so does an upstream image a service says it is built on that its build provenance does not record. |
+
+### `Vpn` {#type-Vpn}
+
+What the VPN is doing, and whether the download client is actually behind it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `country` | `string` | yes | The country that address is in. |
+| `egress_matches` | `boolean` | yes | Whether the download client's own egress address matches the tunnel's — the one thing that proves traffic is genuinely leaving through it. |
+| `exit_ip` | `string` | yes | The tunnel's exit address as the outside world sees it. |
+| `forwarded_port` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port the provider forwards, where forwarding is on. |
+
+{/* end of list */}

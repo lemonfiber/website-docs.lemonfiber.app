@@ -6,10 +6,18 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber doctor --accept`, which records that you have weighed a choice and its cost so it stops leading.
 
-<CodeTable family="ACK" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes ACK */}
+
+## `ACK-1`
+
+**Error.** A run that raises it exits with `1`.
+
+The check you named is not something this run is warning about. An answer is only meaningful against something the tool is currently saying.
+
+**What to do:** Answer one of the warnings this run raised — the message lists them. If it raised none, run the checks first.
+
+{/* end of list */}

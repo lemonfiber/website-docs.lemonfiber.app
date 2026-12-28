@@ -1,0 +1,46 @@
+---
+title: "Payload types, J"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types j */}
+
+### `JobEnding` {#type-JobEnding}
+
+Why work ended before it finished.
+
+One of these:
+
+- `"released"`: Its name was released.
+- `"let-go"`: Nothing asked about it for a whole lease, so it was let go.
+- `"quiet"`: The services it followed stopped saying anything.
+
+### `Judged` {#type-Judged}
+
+One case, as its recording answered it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `case` | `string` | yes | The case. |
+| `contract` | `string` | yes | The contract it is a case of, as `capability@major`. |
+| `recording` | `string` | yes | Where its recording is, beneath the plugin's source. |
+| `verdict` | [`Verdict`](./v.mdx#type-Verdict) | yes | What it came to. |
+
+### `Jump` {#type-Jump}
+
+How large a step from one version to another is.
+
+Named after the part of the version that moved rather than after a size, because that is the fact an operator weighs: a first-number change is where a project puts the work that breaks configurations, and the two behind it are where it puts the work that does not.
+
+One of these:
+
+- `"major"`: The first number moved.
+- `"minor"`: The second number moved, and the first did not.
+- `"patch"`: Nothing before the third number moved.
+- `"untellable"`: One of the tags is not a run of numbers, so the size of the step is unknown.
+
+{/* end of list */}

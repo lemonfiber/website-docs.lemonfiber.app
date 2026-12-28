@@ -1,0 +1,4 @@
+# The release of lemonfiber the lists on the pages are read from.
+# `python3 scripts/lists.py newest <version>` moves it.
+version = "0.19.2"
+commit = "e51e6161c2a6c222ce63e8fa6095fa3b5caaf631"

@@ -6,8 +6,6 @@ sidebar:
   order: 1
 ---
 
-import Manifest from "../../../components/Manifest.astro";
-
 `stack.toml` sits at the root of a stack directory, beside `compose.yml`, and
 each service is described in a file of its own under `services/`, which the
 root's `include` list names. Everything lemonfiber knows about the stack comes
@@ -81,10 +79,569 @@ The reference starts at the two roots: `Manifest` is `stack.toml`, and
 `StackServiceFile` is one `services/<id>.toml`. Every type a field names links to
 its own entry.
 
-<Manifest
-  schemas={["stack-manifest.schema.json", "stack-service.schema.json"]}
-  prefix="stack-"
-/>
+{/* list: manifest stack-manifest.schema.json+stack-service.schema.json stack- */}
+
+### `Manifest` {#stack-Manifest}
+
+A whole stack manifest.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `form` | array of [`Form`](#stack-Form) | no | Every declared form. |
+| `include` | array of `string` | no | The file each service is declared in, `services/<id>.toml`, in the order the services are listed. This list alone decides which services the stack holds: a file in `services/` it does not name is refused, not read. |
+| `min_cli_version` | `string` | yes | The oldest `lemonfiber` this stack will work with. |
+| `profile` | array of [`Profile`](#stack-Profile) | no | Every declared profile. |
+| `removed` | array of [`Removed`](#stack-Removed) | no | Every service this stack used to carry and no longer does.<br>Optional, and deliberately: a stack that has never dropped anything has nothing to record, and requiring an empty table of it would make the record something to satisfy rather than something to read. |
+| `schema_version` | `integer` (uint32, ≥ 0) | yes | The manifest format generation. |
+| `stack_version` | `string` | yes | The content version — which services and forms this stack has. |
+| `wiring` | array of [`Wiring`](#stack-Wiring) | no | Every link between two of this stack's services.<br>Optional in the format because an operator's own stack directory stays readable without it, and because a stack written before this table existed is still a stack. It is not optional of the one this project ships: a link that is not declared here is one nothing can report on, substitute at, or show as the exception it is. |
+
+### `StackServiceFile` {#stack-StackServiceFile}
+
+One service's file, `services/<id>.toml`: exactly one `[[service]]`, whose `id` is the name the file is filed under, and nothing else.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `service` | array of [`Service`](#stack-Service) | yes |  |
+
+### `Bind` {#stack-Bind}
+
+Which interface a service's port is published on.
+
+One of these:
+
+- `"loopback"`: Reachable only from the host.
+- `"lan"`: Reachable from the local network.
+
+### `Claim` {#stack-Claim}
+
+The core capability a plugin claims, and the probes it is demonstrated by.
+
+The vocabulary owns what must be shown; this owns where to ask. A capability is one contract with many claimants, each answering at a path of its own, so the published probe declares the question and the statuses that answer it, and the binding declares the method, the path and the recorded response.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capability` | `string` | yes | A core name, which must also appear in the service's `provides`. |
+| `probe` | array of [`ClaimProbe`](#stack-ClaimProbe) | no | One binding per probe the capability declares. Every one of them, exactly once. |
+
+### `ClaimProbe` {#stack-ClaimProbe}
+
+One probe of a claimed capability, bound to a request on this plugin's service or, where the vocabulary declares the probe a run, to a run of its image's own program.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `expect` | [`Expect`](#stack-Expect) | yes | What the answer must be, within what the probe permits. |
+| `fixture` | `string` | yes | The recorded response.<br>Required here where it is optional on a proof: a claim nobody can demonstrate without owning the service is a claim the catalogue's own checks cannot make. |
+| `id` | `string` | yes | Names a probe the capability declares. |
+| `request` | [`PluginRequest`](#stack-PluginRequest) or `null` | no | Method and path on this plugin's own service. Exactly one of this and `run`, and this where the vocabulary declares the probe a request. |
+| `run` | [`PluginRun`](#stack-PluginRun) or `null` | no | Arguments to the image's own entrypoint, run with no network. Exactly one of this and `request`, and this where the vocabulary declares the probe a run. |
+
+### `Criticality` {#stack-Criticality}
+
+How much a service's absence costs.
+
+Serialisable as well as readable, because it reaches an operator: a status report that says a service is down without saying whether that matters leaves them to guess, and the manifest already holds the answer.
+
+One of these:
+
+- `"critical"`: Its failure has consequences outside the machine.
+- `"core"`: The form does not work without it.
+- `"important"`: The form works, badly.
+- `"enhancing"`: Makes things better.
+- `"optional"`: Nice to have.
+
+### `Dashboard` {#stack-Dashboard}
+
+A service's entry on the household's dashboard, where its wiring names any of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `description` | `string` or `null` | no | The line beside it. |
+| `group` | `string` or `null` | no | The group it appears under. |
+| `hidden` | `boolean` | no | Whether it has no entry. |
+| `icon` | `string` or `null` | no | The icon it shows, from the dashboard's own icon set. |
+
+### `Expect` {#stack-Expect}
+
+What the answer has to be.
+
+A status is a claim about the network path rather than about the service: Docker publishes a port by putting a proxy in front of it, and that proxy accepts a connection before knowing whether anything inside is listening. So a status alone is not evidence — except for a refusal or a redirect to HTTPS, answers no port proxy produces.
+
+A key of the four key-wise constraints is a place rather than a name. A plain name is a top-level member, and one beginning with `/` is a JSON Pointer, extended with a step that picks an entry of a list by a field it holds. A flat name was enough while every service answered a flat object, and the only thing it could say about a service that nests its payload was that the envelope was there — which is a probe that passes by observing that something replied.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `body_starts_with` | `string` or `null` | no | What the body must begin with, where it is not JSON. |
+| `content_type` | `string` or `null` | no | A substring of the content type the answer was served as. |
+| `exit` | `integer` or `null` (int64) | no | The exit status a run must end with. Not sufficient alone. |
+| `json` | map of [`Expected`](#stack-Expected) or `null` | no | Places the answer must carry, each with the exact value it must hold. |
+| `json_array_min` | `integer` or `null` (uint64, ≥ 0) | no | The answer read as an array, with at least this many entries.<br>A catalogue is very often a list rather than an object, and none of the object-shaped constraints can say anything about one. |
+| `json_at_least` | map of `integer` (int64) or `null` | no | Places the answer must carry, each with a number it must not be below. |
+| `json_has_keys` | array of `string` or `null` | no | Places the answer must carry, whatever they hold. |
+| `json_is_absent` | `boolean` or `null` | no | The answer did not parse as JSON at all.<br>Which is what a service that serves its application shell for every path it does not implement answers — and the reason a status alone proves nothing against one: the shell comes back `200` whether the API behind it exists or not, so what has to be said is that the body was not a document. |
+| `json_types` | map of [`ExpectedKind`](#stack-ExpectedKind) or `null` | no | Places the answer must carry, each with the kind of value it must be. |
+| `status` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The status the answer must carry. |
+| `stdout_starts_with` | `string` or `null` | no | What a run's standard output must begin with. |
+
+### `Expected` {#stack-Expected}
+
+Exactly what a place must hold.
+
+Three kinds and no nesting: a flag that must be set, a number that must match, or a word. A value deeper than this is asking about a document rather than about a claim — and where the thing worth asserting is deeper in the answer, the key reaches it rather than the value growing to match.
+
+One of these:
+
+- `boolean`: A true or a false.
+- `integer` (int64): A whole number.
+- `string`: A word.
+
+### `ExpectedKind` {#stack-ExpectedKind}
+
+The kind of value a key must hold.
+
+Five, and closed. A name outside them is one no runner could evaluate, and an assertion nothing evaluates is a proof that silently checks less than it says — which is worse than one that fails.
+
+Named for what it is the kind of, rather than `Kind`, because this is published and whoever generates from it flattens every definition into one scope. `Kind` is the one name there a generator is certain to want for itself: every envelope this contract describes is keyed by its `kind`, so the union of them is a `Kind` too, and two of them in one module is a definition nothing can be compiled against.
+
+One of these:
+
+- `"bool"`: A true or a false.
+- `"int"`: A whole number.
+- `"str"`: A string.
+- `"list"`: An array.
+- `"dict"`: An object.
+
+### `Form` {#stack-Form}
+
+A named slice of the stack an operator can run.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `composable` | `boolean` | no | Whether this form may be combined with others. |
+| `description` | `string` | yes | One line, plain language. |
+| `id` | `string` | yes | Unique. |
+| `name` | `string` | yes | Human-facing name. |
+| `profiles` | array of `string` | yes | The complete closure, written out rather than inferred. |
+
+### `Health` {#stack-Health}
+
+How to tell a service has started.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | [`HealthKind`](#stack-HealthKind) | yes | Which kind of probe to use. |
+| `path` | `string` or `null` | no | HTTP path, for `http` probes. |
+| `timeout_s` | `integer` or `null` (uint32, ≥ 0) | no | How long to wait before calling it unhealthy. |
+
+### `HealthKind` {#stack-HealthKind}
+
+The kinds of health probe a service can declare.
+
+One of these:
+
+- `"http"`: Fetch a path on the service's port.
+- `"tcp"`: Open a connection to the service's port.
+- `"container"`: Trust the container's own reported state.
+
+### `PluginRequest` {#stack-PluginRequest}
+
+What is asked, and where.
+
+A method, a path and one media type, and on a plugin's own proof the headers it names from `NAMED_HEADERS`. A service that answers XML unless a caller asks for JSON cannot satisfy a capability whose probe requires a JSON assertion, so `accept` asks for one representation: Plex answers `text/xml` at every path unless the request carries `Accept: application/json`.
+
+The headers a proof may send are a closed list, and the difference is the point. A probe declares who it is asked as, and `none` on every `guarded` probe means what it says because nothing can be presented. A service may name its credential header whatever it likes, so no list of refused names could ever be closed; a list of allowed names is, each a header the core has read as carrying no credential. A claim probe and a contributed check carry none, and a value shaped like a secret is refused.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `accept` | `string` or `null` | no | The one representation the answer is asked for, as a media type.<br>Absent where the service needs no asking, which is most of them. |
+| `headers` | map of `string` | no | Each header a proof sends, by its name, to its value: a name from the closed list the core holds, `Target-URL` alone, and a value shaped like no secret. A proof alone may carry any. |
+| `method` | `string` | yes | The HTTP method. |
+| `path` | `string` | yes | The path on the service being asked. |
+| `varies` | map of `string` | no | Each place in the answer whose value the service makes afresh on every run, a JSON Pointer into its JSON, to the RE2 shape the whole value there is held to wherever a recording is taken again. Never sent. |
+
+### `PluginRun` {#stack-PluginRun}
+
+A run of the image's own program, as a proof declares it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `args` | array of `string` | yes | Each argument handed to the image's entrypoint, one string each: one to 64, each at most 4096 bytes and none holding a NUL. |
+| `timeout_s` | `integer` or `null` (uint32, ≥ 0) | no | How long the run may take, from 1 to 120 seconds. Default 30. |
+
+### `PluginShape` {#stack-PluginShape}
+
+A privileged shape lemonfiber writes for a service.
+
+One of these:
+
+- `"egress-guard"`: `NET_ADMIN` and the tunnel device.
+- `"render"`: The host's render devices and the group that owns them.
+
+### `Profile` {#stack-Profile}
+
+A Compose profile — one service's role in the stack.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `beside` | `boolean` | no | Whether it runs beside whichever forms run rather than being one of them.<br>No form lists it, and it joins a plan only once the forms named leave a profile of their own, so it never counts toward a form being able to run. |
+| `description` | `string` | yes | Shown in form previews. |
+| `id` | `string` | yes | Unique, and matches a Compose profile name exactly. |
+| `name` | `string` | yes | Human-facing name. |
+| `protocol` | [`StackProtocol`](#stack-StackProtocol) or `null` | no | The provider this profile cannot run without, where it needs one.<br>Absent means it is never narrowed away. Declaring it here rather than letting the tool recognise profile names by sight is what keeps a renamed profile from silently losing its guard. |
+
+### `RecordedWith` {#stack-RecordedWith}
+
+What a recording gives a service in the operator's place: a constant reaching no third party, or, written `"minted"`, a value made for that run alone.
+
+One of these:
+
+- `string`: A string.
+- `integer` (int64): An integer.
+- `boolean`: A boolean.
+
+### `Removed` {#stack-Removed}
+
+A service this stack used to carry, and what became of it.
+
+Kept beside the services rather than in a changelog because of who asks and when: an operator who remembers a service and cannot find it is holding a gap, and a gap is closed by a record that travels with the stack they are running rather than by a file they would have to know exists. It versions with the stack for the same reason every other per-service fact here does — the stack decided the removal, so the stack is what carries the answer, and a lemonfiber release is not needed to say what became of a service lemonfiber never chose.
+
+`replaced_by` is optional because the honest answer is sometimes that nothing replaced it. Recording a replacement that does not exist to avoid an empty field is worse than the gap it fills.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The id it was declared under, which is the name an operator will look for. |
+| `reason` | `string` | yes | Why it went — a sentence, not a word. |
+| `removed_in` | `string` | yes | The `stack_version` whose catalogue no longer carries it.<br>A stack version rather than a date, because the manifest already carries one and an operator asking what became of a service is holding a stack rather than a calendar: which release of this stack stopped having it is the question a date could only be translated back into. |
+| `replaced_by` | `string` or `null` | no | The service that took its place, where one did. |
+
+### `Schedule` {#stack-Schedule}
+
+The setting naming when a run-and-exit service runs, and the times where it holds nothing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `default` | `string` | yes | The times where the setting holds nothing: a five-field cron expression or one of `@hourly`, `@daily`, `@weekly` and `@monthly`. |
+| `setting` | `string` | yes | The setting, as `<namespace>:<name>`: a plugin's id, or a stack service's own id. |
+
+### `Secret` {#stack-Secret}
+
+A value a service holds, declared before anything captures or enters it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `carried_from` | [`SecretCarriedFrom`](#stack-SecretCarriedFrom) or `null` | no | Where the service a part moves in place of wrote this credential itself. |
+| `for` | `string` or `null` | no | The capability of the plugin's own that a credential crossing to it is needed to fill. |
+| `id` | `string` | yes | What the value is, within its namespace. |
+| `lapses_s` | `integer` or `null` (uint32, ≥ 0) | no | How many seconds the value holds once an outside account issues it, for a code a part is claimed with: lemonfiber asks the operator for it only to claim the part, and keeps it no longer than the claim or this. |
+| `minted` | [`SecretMinted`](#stack-SecretMinted) | no | Whether lemonfiber makes the value at install, rather than anything capturing or entering it, and in what shape. |
+| `needs` | map of array of [`ServiceConstant`](#stack-ServiceConstant) | no | The values of other settings under which it is asked for and held. |
+| `of` | `string` | yes | Whose credential it is. |
+| `recorded_with` | [`RecordedWith`](#stack-RecordedWith) or `null` | no | What a recording gives the service in the operator's place, where only the operator holds the value and the service needs one to start. |
+| `was` | `string` or `null` | no | The variable an earlier release kept its value under in the stack's environment file. |
+| `why` | `string` | yes | What holding it is for. |
+
+### `SecretCarriedFrom` {#stack-SecretCarriedFrom}
+
+Where a service wrote a credential itself: a file inside its container, the format it is written in and the dotted path to the value.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `file` | `string` | yes | The file, as a path inside the service's container beneath its configuration directory. |
+| `format` | [`SecretFormat`](#stack-SecretFormat) | yes | The format the file is written in. |
+| `key` | `string` | yes | The dotted path to the value in the file; for `ini`, its section and entry. |
+
+### `SecretFormat` {#stack-SecretFormat}
+
+A format a service writes its configuration in.
+
+One of these:
+
+- `"xml"`: XML.
+- `"json"`: JSON.
+- `"yaml"`: YAML.
+- `"ini"`: INI.
+
+### `SecretMinted` {#stack-SecretMinted}
+
+How a manifest writes `Minted`: `true` or `false`, or the shape it is made in.
+
+One of these:
+
+- `boolean`: Made as a key, or not made.
+- [`SecretMintedShape`](#stack-SecretMintedShape): Made in the shape named.
+
+### `SecretMintedShape` {#stack-SecretMintedShape}
+
+A shape a minted value is made in, beyond a key.
+
+One of these:
+
+- `"password"`: A password: every character class a password rule asks for.
+- `"email"`: An email address at the plugin's own `.invalid` domain.
+
+### `Service` {#stack-Service}
+
+One container in the stack.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `args` | array of `string` or `null` | no | The arguments handed to the image's own entrypoint, each a literal, written in order as the Compose `command`; absent where the image runs its own command. |
+| `asks_for` | `string` or `null` | no | What it asks for out there, in the same terms.<br>Declared with `Self::reaches` or not at all: one without the other is half an answer, and validation refuses it by name rather than quietly using the half that is there. |
+| `bind` | [`Bind`](#stack-Bind) or `null` | no | Which interface the port is published on. |
+| `certificate` | [`ServiceCertificate`](#stack-ServiceCertificate) or `null` | no | The certificate lemonfiber makes for it before it first starts. |
+| `claim` | array of [`StackClaim`](#stack-StackClaim) | no | The evidence for what `Self::provides` names: one claim per capability, each binding the capability's probes to requests on this service and to recordings.<br>Kept as the tables the stack wrote rather than read here. A claim is the plugin contract's shape and that contract's reader is what holds it, so a bundled service and a plugin standing in for it meet one set of binding rules; a second reader here would be a second answer to what a claim may say, and this crate cannot reach the first, which reads this one. |
+| `config_path` | `string` or `null` | no | Where inside the container its one configuration directory is mounted, `/config` where absent. |
+| `config_ro` | `boolean` | no | Whether its configuration directory is mounted read-only. |
+| `container_hostname` | `string` or `null` | no | The name its container knows itself by, where not the engine's own. |
+| `criticality` | [`Criticality`](#stack-Criticality) | yes | How much its absence costs. |
+| `dashboard` | [`Dashboard`](#stack-Dashboard) | no | Its entry on the household's dashboard, as the plugin the bundle assembles it from wires it. A stack directory's service declares none. |
+| `describes` | `string` | yes | What it does for the operator. |
+| `digest` | `string` or `null` | no | The digest of the image's multi-architecture index, `sha256:` and 64 lower-case hex digits.<br>What actually runs. A digest names one index for good, where the tag beside it could be moved to a different one tomorrow, so the stack resolves every image by this and a service without one is refused by validation. Optional here so that refusal can name the service, rather than the file failing to parse. |
+| `egress` | [`ServiceEgress`](#stack-ServiceEgress) or `null` | no | The hosts outside the machine it reaches, through an egress lemonfiber writes beside it. |
+| `env` | map of [`ServiceValue`](#stack-ServiceValue) | no | Its environment, each variable one of four typed kinds of value. |
+| `health` | [`Health`](#stack-Health) or `null` | no | How to tell the service has actually started. |
+| `host_managed` | `boolean` | no | True where the OS owns the lifecycle rather than Compose. |
+| `id` | `string` | yes | Unique, and matches the Compose service name. |
+| `image` | `string` | yes | Image reference without a tag. |
+| `last_release` | `string` | yes | The latest release upstream has published, `YYYY-MM-DD`. |
+| `license` | `string` | yes | SPDX identifier. |
+| `listens` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port it answers on inside the stack's network, where lemonfiber and the services that ask for what it provides reach it.<br>Not always the port it publishes: `SABnzbd` publishes 8085 and answers on 8080. Declared rather than known, so a service standing in for another is reached at the port it answers on rather than at the one the service it replaced did. |
+| `media_types` | array of `string` | no | Which media types it handles. |
+| `mem_limit_mib` | `integer` or `null` (uint32, ≥ 0) | no | The most memory the container may hold, in MiB. |
+| `memory_mib` | `integer` or `null` (uint32, ≥ 0) | no | The memory it expects to need, in MiB.<br>The stack's estimate, and only ever shown as one: a form's footprint is the sum of these over the services it would start, and a figure read as a measurement is one an operator believes and acts on. Optional because a stack that says nothing has not said zero, and the services that are silent are named beside the sum rather than counted as costing nothing. |
+| `mount` | array of [`ServiceMount`](#stack-ServiceMount) | no | Each further path mounted from its own mount tree. |
+| `name` | `string` | yes | Human-facing name. |
+| `network` | [`ServiceNetwork`](#stack-ServiceNetwork) or `null` | no | The capability whose filler's network it runs inside. |
+| `port` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | Primary UI or API port, absent for services with no listener. |
+| `posture` | [`ServicePosture`](#stack-ServicePosture) | no | How tightly the container is held. |
+| `profile` | `string` | yes | Exactly one profile. |
+| `provides` | array of `string` | no | What this service can be asked for, as named capabilities.<br>An open list of strings here and checked for shape only, deliberately. The published vocabulary is the set these names come from, and it is generated from this field — a reader that held the set as well would be a cycle, and one that held a copy of it would be a second answer to what the vocabulary carries. The generator refuses a name the vocabulary does not carry, by name. |
+| `publish` | array of [`ServicePublish`](#stack-ServicePublish) | no | Each further port it publishes on its tier. |
+| `reaches` | `string` or `null` | no | Where this service's own requests go, in the terms an operator would recognise — not in protocol names.<br>An empty string is an answer: this service reaches nothing. That is not the same as the field being absent, which is the stack declining to say, and the two must never be read as one — an inventory of what leaves a machine that rendered "we were not told" as "nothing leaves" would be making a privacy claim out of its own ignorance.<br>Optional because a stack written before this existed says nothing, and a build that refused such a manifest would refuse the stack it ships with. Where it is absent, lemonfiber answers from what it knows about the services it ships, and reports that it knows nothing where it does not. |
+| `rebuilt` | array of `string` | no | Paths beneath its configuration directory it rebuilds when they are missing, which every backup leaves out. |
+| `schedule` | [`Schedule`](#stack-Schedule) or `null` | no | When it runs, for a run-and-exit service: run to completion at each time the setting names, never kept running. |
+| `secret` | array of [`Secret`](#stack-Secret) | no | The values it holds, each declared by the plugin the bundle assembles it from and held in its own id's namespace. A stack directory's service declares none. |
+| `shape` | [`PluginShape`](#stack-PluginShape) or `null` | no | The one privileged shape lemonfiber writes for it, from a closed set. |
+| `shares_config` | `string` or `null` | no | Where inside an adapter the whole configuration directory of the service it fronts is mounted. |
+| `tag` | `string` | yes | Explicit version — a floating tag is a validation failure.<br>The version an operator reads, and nothing more: a tag is a label its publisher can move to another image, so what runs is named by `Self::digest`. |
+| `takes_data` | `boolean` | no | Whether it takes the data mount. |
+| `tmpfs` | array of `string` | no | Absolute paths given scratch space in memory. |
+| `upstream` | `string` | yes | Project URL, for maintenance review. |
+| `user_mode` | [`ServiceUserModeWritten`](#stack-ServiceUserModeWritten) or `null` | no | Who the container runs as. |
+| `without_it` | `string` | yes | The consequence of not running it. |
+
+### `ServiceCertificate` {#stack-ServiceCertificate}
+
+The certificate lemonfiber makes for a service before it first starts.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `certificate` | `string` | yes | Where the certificate is written, relative to the configuration directory. |
+| `key` | `string` | yes | Where its private key is written, relative to the configuration directory. |
+| `names` | array of `string` | yes | The host names it is made out to. |
+
+### `ServiceConstant` {#stack-ServiceConstant}
+
+A value written exactly as declared.
+
+One of these:
+
+- `string`: A string.
+- `integer` (int64): An integer.
+- `boolean`: A boolean.
+
+### `ServiceEgress` {#stack-ServiceEgress}
+
+The hosts outside the machine a service reaches, and the only ones.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `hosts` | array of [`ServiceEgressHost`](#stack-ServiceEgressHost) | yes | The hosts it reaches whenever it runs. |
+| `opens` | array of [`ServiceEgressOpens`](#stack-ServiceEgressOpens) | no | Each set of hosts it reaches only while one setting or the Plex link's mode opens it. |
+| `read_at` | `string` or `null` | no | The version of the service whose source the hosts were read from. |
+
+### `ServiceEgressHost` {#stack-ServiceEgressHost}
+
+One host outside the machine, and where in the service's source it is reached.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `host` | `string` | yes | The host, a lowercase DNS name of at least two labels. |
+| `read_from` | array of `string` | yes | Each `path:line` in the service's source where it is reached. |
+
+### `ServiceEgressOpens` {#stack-ServiceEgressOpens}
+
+Hosts reached only while one condition holds.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `hosts` | array of [`ServiceEgressHost`](#stack-ServiceEgressHost) | yes | The hosts it opens. |
+| `name` | `string` | yes | The feature, in the terms the operator reads. |
+| `plex_link` | `string` or `null` | no | The Plex link mode it is open in. |
+| `settings` | array of `string` | no | The settings of the plugin's own, open where every one is `on`. |
+
+### `ServiceIdVariables` {#stack-ServiceIdVariables}
+
+The two variables an image reads the operator's uid and gid from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `gid_env` | `string` | yes | The variable it reads the operator's gid from. |
+| `uid_env` | `string` | yes | The variable it reads the operator's uid from. |
+
+### `ServiceMount` {#stack-ServiceMount}
+
+A further path mounted from the service's own mount tree.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | The relative path inside the mount tree. |
+| `ro` | `boolean` | no | Whether it is mounted read-only. |
+| `to` | `string` | yes | The absolute path inside the container. |
+
+### `ServiceNetwork` {#stack-ServiceNetwork}
+
+The network a service runs inside instead of its own, its filler's or a fence's, or the sibling it carries out of the machine.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `egress_for` | `string` or `null` | no | The service of its own plugin it carries out of the machine, holding nothing, where it is that service's egress. |
+| `fenced` | `boolean` | no | Whether it fetches whatever address it is handed, and so runs inside a fence that refuses every private address. |
+| `internal` | `boolean` | no | Whether it is held inside the stack, behind a fence passing only what is inside its own networks. |
+| `via` | `string` or `null` | no | The capability whose filler's network it runs inside. |
+
+### `ServicePosture` {#stack-ServicePosture}
+
+How tightly the container is held.
+
+One of these:
+
+- `"standard"`: Six kernel capabilities, no privilege gained, a bounded process count.
+- `"confined"`: A read-only root and no kernel capability at all, besides.
+
+### `ServicePublish` {#stack-ServicePublish}
+
+A further port a service publishes on its tier.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `listens` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | Where it answers inside the container, `port` where absent. |
+| `port` | `integer` (uint16, ≥ 0, ≤ 65535) | yes | Where it is published on the host. |
+
+### `ServiceSecretOf` {#stack-ServiceSecretOf}
+
+A secret the manifest declares.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `secret` | `string` | yes | The declared secret's name. |
+
+### `ServiceSetting` {#stack-ServiceSetting}
+
+An operator setting, with what is written while none is recorded.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `default` | [`ServiceConstant`](#stack-ServiceConstant) | yes | What is written while the operator has recorded no value. |
+| `needs` | map of array of [`ServiceConstant`](#stack-ServiceConstant) | no | The values of other settings under which it is written. |
+| `one_of` | array of [`SettingChoice`](#stack-SettingChoice) or `null` | no | The values its service accepts, where it says. |
+| `recorded_with` | [`RecordedWith`](#stack-RecordedWith) or `null` | no | What a recording gives the service in the operator's place, where only the operator holds the value and the service needs one to start. |
+| `setting` | `string` | yes | The setting's name. |
+| `was` | `string` or `null` | no | The variable an earlier release kept its value under in the stack's environment file. |
+
+### `ServiceUrlOf` {#stack-ServiceUrlOf}
+
+The address of a capability's filler.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `files` | `string` or `null` | no | The medium the filler asked for files. |
+| `native` | `string` or `null` | no | The upstream's own API, where the ask reaches the upstream an adapter fronts. |
+| `url_of` | `string` | yes | The capability asked for. |
+
+### `ServiceUserMode` {#stack-ServiceUserMode}
+
+A user mode a manifest writes by name.
+
+One of these:
+
+- `"image"`: No user: the image decides.
+- `"puid-env"`: `PUID` and `PGID` set to the operator's.
+- `"uid"`: The operator's uid and gid as the container's user.
+
+### `ServiceUserModeWritten` {#stack-ServiceUserModeWritten}
+
+How a manifest writes `UserMode`: a mode by name, or the variables an image reads the operator's ids from.
+
+One of these:
+
+- [`ServiceUserMode`](#stack-ServiceUserMode): A mode by name.
+- [`ServiceIdVariables`](#stack-ServiceIdVariables): The variables its image reads the operator's uid and gid from.
+
+### `ServiceValue` {#stack-ServiceValue}
+
+One environment variable's value.
+
+One of these:
+
+- [`ServiceConstant`](#stack-ServiceConstant): A constant.
+- [`ServiceSetting`](#stack-ServiceSetting): An operator setting.
+- [`ServiceUrlOf`](#stack-ServiceUrlOf): A capability's filler's address.
+- [`ServiceSecretOf`](#stack-ServiceSecretOf): A declared secret.
+
+### `SettingChoice` {#stack-SettingChoice}
+
+One value a setting accepts.
+
+One of these:
+
+- [`ServiceConstant`](#stack-ServiceConstant): A value that is always a choice.
+- [`SettingChoiceNeeding`](#stack-SettingChoiceNeeding): Values that are choices only where `needs` is met.
+
+### `SettingChoiceNeeding` {#stack-SettingChoiceNeeding}
+
+Values that are choices only where the other settings `needs` names hold one of the values it lists.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | map of array of [`ServiceConstant`](#stack-ServiceConstant) | yes | What they are choices under. |
+| `values` | array of [`ServiceConstant`](#stack-ServiceConstant) | yes | The values. |
+
+### `StackClaim` {#stack-StackClaim}
+
+The published file says nothing more about it.
+
+It is [`Claim`](#stack-Claim).
+
+### `StackProtocol` {#stack-StackProtocol}
+
+A download provider a profile can depend on.
+
+Serialisable as well as readable, for the same reason `Criticality` is: it reaches an operator. A profile left out of a closure is only half reported without the provider it wanted.
+
+One of these:
+
+- `"usenet"`: Needs a Usenet provider.
+- `"torrent"`: Needs a VPN and a torrent client.
+
+### `Wiring` {#stack-Wiring}
+
+One link between two of the stack's services, and which of the two it names.
+
+A link asks for a capability or it names a service, and the difference is the whole subject. An ask is written against what the far end does, so anything that stands in for it is reached by everything that asked and nothing else changes; a name is written against what the far end is, which is sometimes the honest answer and is always the exception.
+
+Both halves of the pair are optional in the type and exactly one of them is required by validation. Making it an enum in the parser would report a link that carried both as a shape failure, and this has two ends where it should have one is a sentence a parse error cannot say.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `asks` | `string` or `null` | no | The capability asked for, where this is an ask. |
+| `by` | `string` | yes | The service the link runs from — what asked.<br>The name a report uses when nothing fills what was asked for. Without it an unfilled capability is a fact about the stack with nobody to tell, which is the failure at the point of use this exists instead of. |
+| `each` | `boolean` | no | Whether the link reaches every service that fills it rather than the one.<br>Some asks are for the one service that does a thing and some are for all of them, and how many claimants happen to exist today does not say which this is. A stack where one capability is declared four times over and another once would have both reported as the same answer, and only one of the two would be a link that worked. |
+| `filled_by` | `string` or `null` | no | Which claimant fills it, where the stack's own services contest it.<br>A default the operator substitutes, not a rule: install order, precedence and recency are each a way of being right most of the time, and a choice written down with its reason beside it is what is done instead of them. |
+| `to` | `string` or `null` | no | The service named, where this link is by name. |
+| `why` | `string` or `null` | no | Why it is by name, or why that claimant was chosen.<br>Required of both, because an exception with no reason beside it reads as an oversight and a choice with no reason beside it reads as a rule. |
+
+{/* end of list */}
 
 ## Where to go next
 

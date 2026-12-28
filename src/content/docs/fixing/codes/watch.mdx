@@ -6,10 +6,26 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber watch`, which stops the forms you name if the data location disappears under them.
 
-<CodeTable family="WATCH" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes WATCH */}
+
+## `WATCH-1`
+
+**Error.** A run that raises it exits with `1`.
+
+No data location is configured, so there is nothing for a watch to guard.
+
+**What to do:** Run lemonfiber setup to choose a data location, then start the watch again.
+
+## `WATCH-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The data location is already gone when the watch was asked to start. A watch can only guard a location that is present when it begins.
+
+**What to do:** Connect the drive or mount holding the data location, then start the watch.
+
+{/* end of list */}

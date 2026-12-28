@@ -6,10 +6,58 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised while reading or setting what the stack may take of your connection, and by `lemonfiber downloads`, which pauses and resumes every download client.
 
-<CodeTable family="RATE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes RATE */}
+
+## `RATE-1`
+
+**Error.** A run that raises it exits with `1`.
+
+A limit was expressed as a share of a line nothing has measured, so the share is not a limit.
+
+**What to do:** Say what the line carries, or give a figure instead of a share.
+
+## `RATE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+A schedule was asked for and nothing says which zone the download clients would read it in.
+
+**What to do:** Set the zone, then ask again.
+
+## `RATE-3`
+
+**Error.** A run that raises it exits with `1`.
+
+What was asked for could not be read as a limit, a window or a cap. A cap has to be told what happens when it is reached.
+
+**What to do:** Say what happens at the cap: --when-exceeded pause, throttle or continue.
+
+## `RATE-4`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no download client on this stack to hold to a limit.
+
+**What to do:** Start a form that has a download client in it.
+
+## `RATE-5`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no download client on this stack to pause or resume. A pause is asked of the download clients themselves, and this stack declares none, so nothing is taking the line either.
+
+**What to do:** Start a form that has a download client in it, as in lemonfiber up tv.
+
+## `RATE-6`
+
+**Warning.** A run that raises it exits with `1`.
+
+What was agreed to is not what pausing or resuming would change now. A download client was added or removed, or one changed by itself, since this was rehearsed, so no client was told anything.
+
+**What to do:** Rehearse it again, and answer the offer it gives now.
+
+{/* end of list */}

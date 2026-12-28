@@ -6,10 +6,122 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber household search` and `lemonfiber household ask`, and by the web API's `GET /api/askable` and `POST /api/actions/ask`, where a member searches for a title the house does not hold yet and asks for it under their own limits. See [the envelope](../../api/the-envelope.mdx).
 
-<CodeTable family="WISH" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes WISH */}
+
+## `WISH-1`
+
+**Error.** A run that raises it exits with `1`.
+
+A search needs at least two letters, and takes at most a hundred.
+
+**What to do:** Type at least two letters of the title, and no more than a hundred.
+
+## `WISH-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The search was asked to go on from a place no page of it gave.
+
+**What to do:** Search again from the start.
+
+## `WISH-3`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no such title to ask for. A title nobody knows and a title this member may not ask for are answered alike.
+
+**What to do:** Search for it, and ask for a title the search shows.
+
+## `WISH-4`
+
+**Error.** A run that raises it exits with `1`.
+
+The house cannot fetch that kind of title right now.
+
+**What to do:** Ask whoever runs the house about it.
+
+## `WISH-5`
+
+**Error.** A run that raises it exits with `1`.
+
+It is already in the house, so there is nothing to ask for.
+
+**What to do:** Play it from the house.
+
+## `WISH-6`
+
+**Error.** A run that raises it exits with `1`.
+
+This member has asked for all they can for now. Their allowance frees up as earlier asks drop out of the count.
+
+**What to do:** Ask again once the allowance frees up.
+
+## `WISH-7`
+
+**Error.** A run that raises it exits with `1`.
+
+The house has no room for new things right now. That is the house, not anybody's allowance.
+
+**What to do:** Whoever runs the house has been told. Ask again later.
+
+## `WISH-8`
+
+**Error.** A run that raises it exits with `1`.
+
+Asking isn't working right now, so nothing was searched or asked for.
+
+**What to do:** Whoever runs the house has been told. Try again later.
+
+## `WISH-9`
+
+**Error.** A run that raises it exits with `1`.
+
+This house isn't set up for asking for new things.
+
+**What to do:** Ask whoever runs the house about it.
+
+## `WISH-10`
+
+**Error.** A run that raises it exits with `1`.
+
+That is not a season this title has. A film has none to choose.
+
+**What to do:** Choose from the seasons the title shows.
+
+## `WISH-11`
+
+**Error.** A run that raises it exits with `1`.
+
+Nobody was named. A search and an ask are a member's own, so they are made for somebody in the household.
+
+**What to do:** Name the member, as the household lists them.
+
+## `WISH-12`
+
+**Error.** A run that raises it exits with `1`.
+
+Nobody in this household is known by that.
+
+**What to do:** Name somebody the household lists, by their name or their id.
+
+## `WISH-13`
+
+**Error.** A run that raises it exits with `1`.
+
+That title has no picture to show.
+
+**What to do:** The title can still be asked for by its name.
+
+## `WISH-15`
+
+**Error.** A run that raises it exits with `1`.
+
+A title this member's own search just found could not be looked up again, so nothing was asked for. Whoever looks it up was slow to answer, which is not a fault in the house.
+
+**What to do:** Try again in a moment.
+
+{/* end of list */}

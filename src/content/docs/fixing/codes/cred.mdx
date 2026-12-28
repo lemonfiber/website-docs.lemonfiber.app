@@ -6,10 +6,66 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised when a service or an indexer rejects a key it should accept.
 
-<CodeTable family="CRED" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes CRED */}
+
+## `CRED-1`
+
+**Error.** A run that raises it exits with `1`.
+
+A service answered and refused the credential it generated itself. The key in its configuration no longer matches the one the running service expects, usually because the configuration was regenerated after the service last started.
+
+**What to do:** Restart the service so it reloads its configuration, then check again: lemonfiber restart.
+
+## `CRED-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The indexer answered and rejected the API key configured for it. The key is wrong, expired, or for a different indexer — searches through it come back empty.
+
+**What to do:** Correct the indexer's API key in configuration, then check again.
+
+## `CRED-3`
+
+**Warning.** A run that raises it exits with `1`.
+
+The indexer accepted the key and would not serve the request — usually a rate or quota limit that lifts on its own. The key is not wrong.
+
+**What to do:** Leave it a while and check again.
+
+## `CRED-4`
+
+**Warning.** A run that raises it exits with `1`.
+
+What was agreed to is not what replacing the certificate would do now: the certificate in force, who is handed the new one, or the media server has changed since it was read, so nothing was replaced.
+
+**What to do:** Read the replacement again, and answer the offer it gives now.
+
+## `CRED-5`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server holds a key or account under the name of one of the stack's own services, and lemonfiber did not make it or no longer knows it. lemonfiber leaves it alone: it uses and removes only what it made, so one it does not know stays until somebody removes it. The message names the media server, what it holds and where in the media server it is removed.
+
+**What to do:** If nobody here made it, remove it in the media server where the message says.
+
+## `CRED-6`
+
+**Error.** A run that raises it exits with `1`.
+
+The service answered and refused the credential given, so it was not kept. A credential is kept only once it is proven, and whatever was in force before is still in force.
+
+**What to do:** Correct the credential, then try it again.
+
+## `CRED-7`
+
+**Error.** A run that raises it exits with `1`.
+
+Nothing answered for the service, so the credential given could not be proven and was not kept. A credential is kept only once it is proven, and whatever was in force before is still in force.
+
+**What to do:** Check the service is reachable, then try again once it answers.
+
+{/* end of list */}

@@ -6,11 +6,19 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber doctor`, where the media server's own records of what it
 holds have come apart, so the household sees a title with nothing to play under it.
 
-<CodeTable family="LIBRARY" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes LIBRARY */}
+
+## `LIBRARY-1`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server holds episodes for a series and answers that it has no seasons, so the household sees the title and nothing to play under it. The server's own records of the series have come apart from its seasons.
+
+**What to do:** Have the media server read the series afresh, by running lemonfiber doctor --fix.
+
+{/* end of list */}

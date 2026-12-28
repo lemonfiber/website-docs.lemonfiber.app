@@ -1,0 +1,242 @@
+---
+title: "Payload types, F"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types f */}
+
+### `Facing` {#type-Facing}
+
+What a service published to the local network is to the people in the house.
+
+One of these:
+
+- `"asking"`: Where asking for something begins, and where what was asked for is followed. It links onward to the library, which is what makes it a place to start rather than one more address to be sent.
+- `"watching"`: The library, where what arrived is watched. A place to start only where there is nothing to ask for, because somebody sent there has no way to ask.
+- `"shelf"`: One kind of media and no other, reached from the library rather than instead of it.
+- `"operators"`: An index over every service, including the ones nobody in the house should learn exist.
+- `"carriage"`: How the others are reached, rather than one of them.
+- `"unstated"`: Published to the household, and nothing here says what it is to them.
+
+### `Failed` {#type-Failed}
+
+A service none of whose recordings was written, and why.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `log` | array of `string` | yes | The last lines its container wrote, scrubbed and with nothing a terminal obeys. |
+| `service` | `string` | yes | The service. |
+| `step` | `string` | yes | The step it failed at. |
+| `why` | `string` | yes | Why. |
+
+### `FetchOutcome` {#type-FetchOutcome}
+
+What a fetch came to.
+
+One of these:
+
+- `state: "fetched"`: The finder fetched.
+  - `placed`, array of [`SubtitlePlacement`](./s-2.mdx#type-SubtitlePlacement): Each subtitle placed.
+  - `unfound`, array of [`UnfoundSubtitle`](./u.mdx#type-UnfoundSubtitle): Each wanted language none was found in.
+- `state: "rehearsed"`: A rehearsal: the fetch a real run would ask for.
+- `state: "unanswered"`: The finder did not fetch.
+  - `why`, `string`: Why, in the finder's words.
+
+### `Filenames` {#type-Filenames}
+
+Whether media filenames are shown as they are.
+
+Replaced unless asked otherwise. A library's contents are not a credential, but they are the one thing in a bundle that says something about the person rather than about the machine, and replacing them costs a diagnostic a reader can still follow — the marks keep two mentions of one file recognisable as one file.
+
+Read from the bare flag a surface carries rather than from a name of its own, because that is what both surfaces have: `--filenames` on a command line and a `filenames` in a request body are one word that is there or is not. Which way round it reads is decided here, once — a surface that read it the other way round would put a library's contents in a file people post in public.
+
+It is `boolean`.
+
+### `Filling` {#type-Filling}
+
+What asking for a capability comes to.
+
+Carried as one word and its subject rather than as three shapes, so a reader of the machine-readable form branches on `answer` and finds the rest where the word says.
+
+One of these:
+
+- `answer: "by"`: Exactly one candidate claims it, and it is what a wiring reaches.
+  - `service`, `string`: The service that fills it.
+- `answer: "contested"`: More than one does. Refused until the operator chooses, and every one of them is named — resolving it by install order, precedence or recency is the thing this answer exists instead of.
+  - `claimants`, array of `string`: Every candidate, named.
+- `answer: "unfilled"`: Nothing installed claims it, or everything that does has been refuted or is unproven.
+
+### `Filtered` {#type-Filtered}
+
+A service a closure asked for that the configuration leaves out, and why.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `forms` | array of `string` | yes | The forms that asked for it, in the order the stack declares them. |
+| `id` | `string` | yes | The service's identifier. |
+| `name` | `string` | yes | What it is called in front of an operator. |
+| `needs` | [`StackProtocol`](./s-1.mdx#type-StackProtocol) | yes | The provider it cannot run without. |
+| `profile` | `string` | yes | The profile it belongs to, which is what the configuration leaves out. |
+
+### `Finding` {#type-Finding}
+
+One thing a check established, and how it turned out.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `category` | [`DoctorCategory`](./d.mdx#type-DoctorCategory) | yes | The family this belongs to. |
+| `caused_by` | `string` or `null` | no | The check whose finding explains this one, where another does.<br>Set after the run rather than by the check itself: a check is independent by construction and cannot see what any other found, which is a property worth keeping. |
+| `check` | `string` | yes | A stable identifier for the thing checked, such as `vpn.egress-match`. |
+| `disruptive` | [`Disruptive`](./d.mdx#type-Disruptive) or `null` | no | What checking it disturbs, where the read left it unverified because checking it disturbs something, and how a diagnosis is asked to run it. |
+| `onset` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When the stack first saw this check wrong since it last saw it right, in whole seconds since the epoch.<br>Set after the run from the store of conditions, like `Self::said`, so it is the moment the health summary names for the same check and a restart does not move it. Absent where the finding says nothing is wrong, and where the checks ran for something other than a diagnosis. |
+| `origin` | [`ValueOrigin`](./v.mdx#type-ValueOrigin) | yes | Whose check this is: one this build ships, or one a named plugin contributed.<br>Carried rather than read off the identifier. A contributed check's id is namespaced with the plugin's, and a reader could decode that from the colon — but an origin a reader has to decode is one a reader gets wrong, and the day a bundled id grew a colon every such reader would misattribute it in silence. |
+| `said` | `string` or `null` | no | What the service said for itself, lately.<br>Carried on the finding rather than left for the operator to go and fetch, because the explanation is almost always in it: a check can say a service is not answering, and only the service can say why. Absent where the finding is not about a service, where the service is fine, or where the engine would not say — an empty section would be a promise of evidence that is not there.<br>Set after the run, like `Self::caused_by`, since reading a service's output is not the check's own business and a check that did it would be doing two things. |
+| `service` | `string` or `null` | no | The service this is about, where it is about one.<br>Absent for the checks that are about the machine rather than about something running on it — the environment, the filesystem, the operator's own choices. Carried so that one service's trouble can be attributed to the service underneath it rather than counted as one more independent thing wrong. |
+| `service_name` | `string` or `null` | no | What the stack calls that service in front of an operator.<br>Carried beside the id rather than left for a surface to derive, because the id is a key and not a name: capitalising `qbittorrent` does not arrive at `qBittorrent`, and the stack has already written the name down. Absent where the finding is about no service, and where the stack declares no service by that id — an id standing in for a name would put the key back in front of the operator.<br>Set after the run, like `Self::caused_by`, from the same manifest that says which service depends on which. |
+| `title` | `string` | yes | The one-line summary of what was checked. |
+| `verdict` | [`DoctorVerdict`](./d.mdx#type-DoctorVerdict) | yes | How it turned out. |
+
+### `Findings` {#type-Findings}
+
+What a proposed change comes to on this machine.
+
+Empty on every change that comes to nothing beyond its value, which is most of them: a report full of empty lists about a timezone would teach the operator to skip the one that matters.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `active` | array of [`Active`](./a.mdx#type-Active) | yes | What is still coming down, where a reduction would interrupt it. |
+| `edited` | [`Edited`](./e.mdx#type-Edited) or `null` | no | The hand-edit found in the configuration file, where one was found. |
+| `keeps` | array of `string` | yes | What this change leaves exactly as it is, said in full — because an operator dropping a way of downloading is weighing whether they lose what they built with it. |
+| `library` | array of [`LibraryPath`](./l.mdx#type-LibraryPath) | yes | The library paths the services hold, and what moving the data location does to each. Empty for every change that does not move it. |
+| `opens` | array of [`Opening`](./o.mdx#type-Opening) | yes | What this change newly asks the operator for, in the order they meet it. |
+| `stops` | array of `string` | yes | What this change stops running, by service name. |
+
+### `Footprint` {#type-Footprint}
+
+The memory the stack estimates a set of services needs.
+
+An estimate by name as well as by description, because a figure read as a measurement is one an operator believes and acts on. It is the sum of what each service declares; nothing here has looked at anything running.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `estimated_mib` | `integer` (uint64, ≥ 0) | yes | The sum of the estimates the services declare, in MiB. |
+| `unestimated` | array of `string` | yes | The services that declare no estimate, and so are not in the sum. |
+
+### `Foreign` {#type-Foreign}
+
+Something beneath the data location that the stack did not put there.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | The directory it is in, relative to the data location — or the file itself, where it sits directly in the data location. |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | What they occupy. |
+| `files` | `integer` (uint64, ≥ 0) | yes | How many files were found under it. |
+
+### `FormatContribution` {#type-FormatContribution}
+
+One custom format a release matches, and what the profile gives it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `format` | `string` | yes | The custom format, by name. |
+| `score` | `integer` (int32) | yes | What the profile gives it; zero where it gives it nothing. |
+
+### `FormReport` {#type-FormReport}
+
+One form the stack declares, as a listing shows it.
+
+The manifest's own words rather than lemonfiber's: forms come from the stack, so a stack of somebody's own names and describes them however it likes, and a listing that paraphrased would be describing a different stack from the one being run.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `composable` | `boolean` | yes | Whether it can be started alongside another form.<br>Worth saying in the listing rather than only when a combination is refused: an operator choosing between two forms is exactly who needs to know they are a choice. |
+| `description` | `string` | yes | What it is for, in one line. |
+| `id` | `string` | yes | What to type to start it. |
+| `name` | `string` | yes | What it is called. |
+
+### `FormsReport` {#type-FormsReport}
+
+Every form this stack declares.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `forms` | array of [`FormReport`](./f.mdx#type-FormReport) | yes | The forms, in the order the stack declares them. |
+
+### `Forwarded` {#type-Forwarded}
+
+The VPN's forwarded port across a start.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `now` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port the guard forwards now, where it forwards one. |
+| `pushed` | `boolean` | yes | Whether every client inside the guard takes peers on it. |
+| `was` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port every client last took, where they took one. |
+
+### `Freshness` {#type-Freshness}
+
+How much a reading can be relied on.
+
+One of these:
+
+- `as: "live"`: Read off a local disk, so it is true as of now.
+- `as: "as_of"`: Read across a network share, which answers with what it was last told — carrying the moment it was taken, so a figure nobody can refresh is at least dated.
+  - `at`, [`Instant`](./i.mdx#type-Instant)
+
+### `FrontDoorBeside` {#type-FrontDoorBeside}
+
+A service the household can reach that is not the front door, and why it is not.
+
+Carried rather than left out, because the decision is the useful part: an operator who can see that the index over every service was considered and refused has been told something, where one shown a single name has only been given an answer.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `address` | [`Address`](./a.mdx#type-Address) or `null` | no | The address to hand somebody for this service, read from this machine at the moment of asking rather than remembered.<br>Carried because not-the-door is not nowhere. A household member wanting to watch something, or to ask for something, wants the service that faces them — and which of the two happens to be the front door is an operator's arrangement, not an answer to their question. Without this a surface can hand them only whichever one the door turned out to be, and say nothing at all about the other.<br>Absent where the stack declares no port for it, for the reason the door's own address is absent then: an address with no port on it is one a browser answers with a refusal, and the manifest is where a port is declared. |
+| `because` | `string` | yes | Why it is not somewhere to begin, or for a household member what it is to them. |
+| `facing` | [`Facing`](./f.mdx#type-Facing) | yes | What it is to the household. |
+| `reaches` | [`FrontDoorReaches`](./f.mdx#type-FrontDoorReaches) | yes | Whether the address answers from where the asking came from. |
+| `service` | `string` | yes | The service, by the name it shows itself under, or for a household member by what it is to them. |
+| `unaddressed` | `string` or `null` | no | Why there is no address, where there is none. |
+
+### `FrontDoorReaches` {#type-FrontDoorReaches}
+
+Whether an address answers from the network a request came from.
+
+One of these:
+
+- `"here"`: It answers from there.
+- `"not-here"`: It does not answer from there.
+- `"unknown"`: Nothing here can tell.
+
+### `FrontDoorReport` {#type-FrontDoorReport}
+
+The household's one front door: which service it is, where it stands, and what else they can reach that is not it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `address` | [`Address`](./a.mdx#type-Address) or `null` | no | The address to hand them, read from this machine at the moment of asking rather than remembered. Absent where there is no door, and where there is one on a machine that will say neither what it is called nor where it is. |
+| `beside` | array of [`FrontDoorBeside`](./f.mdx#type-FrontDoorBeside) | yes | Everything else the household can reach, and why none of it is the door. |
+| `chosen` | [`Chosen`](./c.mdx#type-Chosen) or `null` | no | How this came to be the door: worked out from what the stack declares, named by the operator, or named by them and refused.<br>Carried as a state rather than left to the sentence beneath it, for the reason the standing is: an operator whose setting was refused reads the sentence, and a browser, a script or a dashboard reads this.<br>Absent for a household member. |
+| `facing` | [`Facing`](./f.mdx#type-Facing) or `null` | no | What that service is to them. Absent for the same reason. |
+| `meaning` | `string` | yes | What this comes to, in the words an operator would say it in, or a household member's for one — including, where there is no door, that there is none. |
+| `reaches` | [`FrontDoorReaches`](./f.mdx#type-FrontDoorReaches) | yes | Whether the address answers from where the asking came from. |
+| `service` | `string` or `null` | no | The service the household begins at, by the name it shows itself under, or for a household member by what it is to them. Absent where this stack publishes nothing they could begin at. |
+| `standing` | [`FrontDoorStanding`](./f.mdx#type-FrontDoorStanding) | yes | Where the front door stands. |
+| `unaddressed` | `string` or `null` | no | Why there is no address, where there is a door and none. |
+
+### `FrontDoorStanding` {#type-FrontDoorStanding}
+
+Where the household's one front door stands.
+
+One of these:
+
+- `"established"`: The door is the request surface, and it is running.
+- `"library-only"`: This stack has no request surface, so the library is the door — there is nothing here to ask for.
+- `"unreachable"`: There is a door and it is not answering. The service's own state. What fixes it is starting the service.
+- `"stranded"`: There is a door, it is answering, and nothing here can say where another device would reach it. The other way a door is unreachable, and a different thing to do about it: the service is fine and the way to it is what is missing. Told apart from `Standing::Unreachable` because the two are fixed at opposite ends — one by starting a service, the other by giving this machine an address the household's devices can use — and a household member who cannot arrive needs to know which of the two they are looking at before they start blaming their own device.
+- `"none"`: Nothing at all is published to the household: an operator-only configuration.
+
+{/* end of list */}

@@ -1,0 +1,299 @@
+---
+title: "Payload types, L"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types l */}
+
+### `Leaving` {#type-Leaving}
+
+Everything that leaves this machine: lemonfiber's own requests, those it makes on an installed plugin's behalf, and the stack's.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `on_behalf` | array of [`OnBehalf`](./o.mdx#type-OnBehalf) | yes | Every request lemonfiber makes on an installed plugin's behalf. |
+| `ours` | array of [`Outbound`](./o.mdx#type-Outbound) | yes | Every request lemonfiber makes on its own account, in a fixed order. |
+| `theirs` | array of [`Elsewhere`](./e.mdx#type-Elsewhere) | yes | The requests made by services this stack runs, attributed to them. |
+
+### `LeftAfter` {#type-LeftAfter}
+
+What is left of a member's allowance once an ask is counted, for each kind a limit holds them to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `books` | `integer` or `null` (uint32, ≥ 0) | no | Books, authors and series still to ask for, absent where nothing limits them. |
+| `films` | `integer` or `null` (uint32, ≥ 0) | no | Films still to ask for, absent where nothing limits them. |
+| `music` | `integer` or `null` (uint32, ≥ 0) | no | Albums and artists still to ask for, absent where nothing limits them. |
+| `television` | `integer` or `null` (uint32, ≥ 0) | no | Seasons of television still to ask for, absent where nothing limits them. |
+
+### `LeftBehind` {#type-LeftBehind}
+
+One kind of thing the part a substitution stops holds, and the replacement does not receive.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capability` | `string` | yes | The capability whose contract declares it held. |
+| `kind` | `string` | yes | The kind, by its stable id. |
+| `said` | `string` | yes | The words the rehearsal names it in. |
+
+### `Letting` {#type-Letting}
+
+One completed download, what letting it go would cost, and what became of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `agreement` | `string` | yes | What this offer names itself, so an answer to it can say which offer it answered. |
+| `download` | [`Candidate`](./c.mdx#type-Candidate) | yes | The download, in the same words the account names it in: where it stands, what it occupies, and what removing it costs. |
+| `goes` | `string` | yes | What goes with it, carried rather than left for a surface to remember. |
+| `gone` | [`Gone`](./g.mdx#type-Gone) or `null` | no | What became of an answered offer, and nothing where the offer is all this is. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+
+### `Level` {#type-Level}
+
+Where a volume stands.
+
+One of these:
+
+- `"unknown"`: Usage cannot be determined. Ordered first so that it never wins a comparison against a level that was actually measured: a volume nobody could read must not make a stack that is visibly full read as merely unknown.
+- `"ample"`: Comfortable headroom.
+- `"advisory"`: Below comfortable, not urgent.
+- `"warning"`: Projected to exhaust within the horizon.
+- `"critical"`: Nearly exhausted.
+- `"exhausted"`: Full; acquisitions halted.
+
+### `LibraryPath` {#type-LibraryPath}
+
+One library path a service files into, and what moving the data location does to it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `because` | `string` | yes | Why it does or does not, in the operator's terms. |
+| `carried` | `boolean` | yes | Whether the library at this path survives the move. |
+| `host` | `string` or `null` | no | The host directory it would resolve to after the move, where the move can resolve it at all. |
+| `path` | `string` | yes | The path as that service holds it, which is a path inside its container. |
+| `service` | `string` | yes | The service holding it. |
+
+### `LifecycleReport` {#type-LifecycleReport}
+
+What a lifecycle command did, or would have done.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `string` | yes | The Compose subcommand that was run. |
+| `command` | array of `string` | yes | The exact command, so what happened is never a matter of trust. |
+| `condition` | [`Condition`](./c.mdx#type-Condition) or `null` | no | What those services amount to, as one word. |
+| `fencing` | `string` or `null` | no | Why the addresses of the engine's host were not asked or not kept for a fence, where a service is fenced and they were not. Absent for every other action. |
+| `forwarded` | [`Forwarded`](./f.mdx#type-Forwarded) or `null` | no | The VPN's forwarded port before the start and after it, and whether every client takes it, where the guard forwards one or the clients took one before. |
+| `forwarding` | `string` or `null` | no | What starting the stack did about the VPN's forwarded port, where it did anything. Absent in the ordinary case — the client was already on it, or there is no tunnel to forward through — and a sentence where the client was moved, or could not be. |
+| `guards` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this act moved onto its plugin, or on a rehearsal would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
+| `held` | `string` or `null` | no | Why nothing was run, where a start declined to run anything.<br>Absent for every ordinary command, which is what makes it readable: a lifecycle report with an empty plan and a status of nothing is a report of something that did not happen, and without this there is nowhere to say whether that was a fault or the correct answer. A start at a login declines for three reasons the operator would each act on differently — the stack was stopped on purpose, autostart was never asked for, or this machine is on its battery and nobody said to start anyway — and a run nobody is watching has to leave the reason somewhere a reader finds later. |
+| `installing` | array of [`UpInstallOffered`](./u.mdx#type-UpInstallOffered) | no | Each part this build carries that the forms hold and this machine has never run, offered as an install from the build, offline, before anything of the forms is written or started; answered by `Self::offer`. |
+| `moves` | array of [`MoveOffered`](./m.mdx#type-MoveOffered) | no | Each part this release installs as a plugin that the stack still runs as its own service: a move in place on offer, named by every start and taken by none. |
+| `networks_created` | array of `string` | no | Every network of the project the engine held none of, by the engine's name: created before a start, or named and left uncreated by a rehearsal. Empty for every other action. |
+| `networks_recreated` | array of `string` | no | Every network of the project the engine held in another shape than the project gives it, by the engine's name: taken away and created again before a start, with every service on it, or named and left by a rehearsal. Empty for every other action. |
+| `offer` | `string` or `null` | no | The offer a restart answers: the services it would restart, named so that a restart carrying it back is carried out against those services or refused. Absent for every other action. |
+| `passing` | `string` or `null` | no | Why the pass service is left out of the project a start writes, where the stream guard is filled and it is. Absent for every other action. |
+| `plan` | [`Plan`](./p-1.mdx#type-Plan) | yes | What the named forms came to: the profiles, the services they hold, and what the configuration left out.<br>The resolved plan itself rather than a copy of its parts, because it is stated to the operator before the command runs and read out of the report afterwards — two accounts of one run, and a second shape for it would be a way for them to differ. |
+| `port_conflicts` | array of [`ConflictReport`](./c.mdx#type-ConflictReport) | no | Host ports this start wants that another Compose project on this machine already answers on, each named on both sides.<br>Empty for every action that starts nothing, and empty on a machine running one stack. Reported rather than refused: a port somebody deliberately shares is their business, and the start goes ahead — what this changes is whether an operator meeting a bind failure knows who is holding the port. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal. |
+| `rendering` | `string` or `null` | no | Why the group owning the render devices of the engine's host was not asked or not kept, where a service takes `render` and it was not. Absent for every other action. |
+| `secured` | `string` or `null` | no | What asking the egress guard to hold its control server to the credential its adapter was handed came to, where it was more than held at once: the guard restarted to take it up, or why it did not. Absent where it held it at once or no guard speaks its contract. |
+| `services` | array of [`Service`](./s-1.mdx#type-Service) | yes | What each service ended up doing, where the action waited to find out, or where a start did not complete, read once when it ended.<br>Empty for actions that do not wait. Stopping is finished when Compose says it is, and surveying afterwards would only report the absence it was asked to produce. A start that failed is not waited on, and names every service it addressed and those they depend on as the engine had them then. |
+| `stack_edits` | array of [`StackEdit`](./s-1.mdx#type-StackEdit) | yes | Stack files the operator has edited, left as they set them rather than overwritten with lemonfiber's own. Empty in the ordinary case; a named entry warns that an upgrade would change a file they changed, and shows the diff. |
+| `status` | `integer` or `null` (int32) | no | The exit status, absent for a rehearsal or a signalled process. |
+| `swept` | array of `string` | no | Every network the engine holds for the project that the project no longer declares, by the engine's name: disconnected and taken away before a start, or named and left by a rehearsal. Empty for every other action. |
+| `switched` | [`Switched`](./s-2.mdx#type-Switched) or `null` | no | What narrowing moved, where the command was a switch. Absent for every other action, which is what tells a reader that nothing was left running on purpose. |
+| `unegressed` | array of `string` | no | Each service declaring egress a start holds back because no egress can be written for it, in words naming it and why. Empty for every other action. |
+| `unfenced` | array of `string` | no | Each fenced service a start holds back because no fence can be written for it, in words naming it and why. Empty for every other action. |
+| `unrendered` | array of `string` | no | Each service taking `render` a start writes without the host's render devices, in words naming it. Empty for every other action. |
+| `unvetted` | [`Unvetted`](./u.mdx#type-Unvetted) or `null` | no | The operator's overlay and every service it changes, where there is one: merged over the project this run starts, and held to nothing lemonfiber vets. |
+| `watched` | `string` or `null` | no | What holding the outside watcher to the stack's monitors came to, where it was more than held already: given them, or why not. Absent where it already held them or nothing fills `status.watch`. |
+
+### `Limit` {#type-Limit}
+
+How much of the line something may take.
+
+One of these:
+
+- `as: "unlimited"`: Nothing holds it back.
+- `as: "share"`: A proportion of what the line was measured to carry, in whole per cent.
+  - `at`, `integer` (uint8, ≥ 0, ≤ 255)
+- `as: "absolute"`: A figure in bytes a second, as it was given.
+  - `at`, `integer` (uint64, ≥ 0)
+
+### `LimitChange` {#type-LimitChange}
+
+One quality profile limit a diff changes.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `integer` (int32) | yes | What the curator holds now. |
+| `limit` | [`ProfileLimit`](./p-2.mdx#type-ProfileLimit) | yes | Which limit. |
+| `profile` | `string` | yes | The quality profile, by name. |
+| `to` | `integer` (int32) | yes | What the catalogue gives. |
+
+### `Line` {#type-Line}
+
+One narrated line: a step, and what was specifically true of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `detail` | `string` | yes | What was specifically true — the evidence that makes the line worth reading rather than a spinner. Empty where there is nothing particular to say. |
+| `said` | `string` | yes | What it is doing, in plain language. |
+| `step` | [`WalkthroughStep`](./w.mdx#type-WalkthroughStep) | yes | The step being narrated. |
+
+### `Link` {#type-Link}
+
+What the import did with the finished download — the difference between one copy of a file and two.
+
+One of these:
+
+- `"hardlinked"`: The library entry and the download are the same file under two names, which is what a correctly-shared volume allows and what costs no extra disk.
+- `"copied"`: The file was copied, so it now exists twice. Works, but every import costs its own size again and seeding a torrent holds the second copy for as long as it seeds.
+
+### `Linked` {#type-Linked}
+
+Whether the request service has been given an account for the household yet.
+
+The account somebody watches with is made on the media server, and it stands on its own from that moment — nothing has to be running for them to claim it. Being able to ask for something is a second account, on a second service, and that service can be down while the first is not.
+
+So this is reported rather than made a condition of the invitation: an operator who invites somebody during an outage has still invited them, and what they cannot do yet is worth one line rather than a refusal.
+
+One of these:
+
+- `"made"`: It holds an account for everybody the media server does.
+- `"not-yet"`: It could not be told. The media-server account stands, and the next run tells it — the service skips anybody it already knows, so nothing has to be remembered in between.
+- `"not-tried"`: Nothing was tried: a rehearsal, or a stack with no request service at all. Not a failure either way, and nothing a later run would put right — which is what separates it from `NotYet`.
+
+### `LinkingReport` {#type-LinkingReport}
+
+What an existing layout costs, where it cannot hold a hardlink.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `because` | `string` | yes | Why they cannot, naming the filesystems it is about. |
+| `cost` | `string` | yes | What that costs, in room rather than in adjectives. |
+| `filesystems` | array of `string` | yes | The filesystems the existing setup keeps its data on. |
+| `forced` | `boolean` | yes | Whether lemonfiber will do it. Always false: the layout and the library in it are the operator's, and correctness does not outrank their data. |
+| `links` | `boolean` | yes | Whether imports can be hardlinks across this layout. False whenever this is reported at all, since a layout that links is not reported. |
+| `remedy` | `string` | yes | What would fix it, offered. |
+
+### `ListedDeviceKey` {#type-ListedDeviceKey}
+
+One device key as the listing shows it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `app` | `string` | yes | The app that made it. |
+| `backing` | [`DeviceKeyBacking`](./d.mdx#type-DeviceKeyBacking) | yes | Where it lives, as its attestation said. |
+| `fingerprint` | `string` | yes | The SHA-256 of its public half's `SubjectPublicKeyInfo`, in lower-case hex. |
+| `name` | `string` | yes | The name it was registered under. |
+| `registered` | [`Instant`](./i.mdx#type-Instant) | yes | When it was registered. |
+| `revoked` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it was revoked, where it has been. |
+| `used` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it last proved a mint, where it has. |
+
+### `ListedKey` {#type-ListedKey}
+
+One key as the listing shows it, without its secret.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `member_minted` | `boolean` | yes | Whether a household member minted it for themselves. |
+| `minted` | [`Instant`](./i.mdx#type-Instant) | yes | When it was minted. |
+| `name` | `string` | yes | The name it was minted under. |
+| `proved_by` | `string` or `null` | no | The device key whose signature proved its mint, absent where none did. |
+| `purpose` | [`KeyPurpose`](./k.mdx#type-KeyPurpose) | yes | What the minter said it is for. A declaration, not something the core verified. |
+| `revoked` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it was revoked, where it has been. |
+| `scope` | `string` | yes | What it admits: `read`, `act` or `member:<name>`. |
+| `state` | [`KeyState`](./k.mdx#type-KeyState) | yes | Where it stands. |
+| `used` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it was last admitted, where it has been. |
+
+### `ListedPushEndpoint` {#type-ListedPushEndpoint}
+
+One push endpoint as the listing shows it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fingerprint` | `string` | yes | The first sixteen lower-case hexadecimal digits of the SHA-256 of that address. |
+| `host` | `string` | yes | The host the address its distributor gave reaches. |
+| `name` | `string` | yes | The name it was registered under. |
+| `registered` | [`Instant`](./i.mdx#type-Instant) | yes | When it was registered. |
+
+### `Listing` {#type-Listing}
+
+The archives this machine has kept.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `archives` | array of `string` | yes | Each one by the name it was written under, newest first.<br>The name is the whole of what another surface needs: it is what a restore asks for, and it carries the moment the archive was taken and what it covers, because that is how a capture names one. |
+
+### `Locale` {#type-Locale}
+
+The published file says nothing more about it.
+
+It is `string`.
+
+### `Location` {#type-Location}
+
+Where something a service keeps is on this machine, or why that is not said.
+
+One of these:
+
+- The host path it is mounted from.
+  - `at`, `string`
+- It could not be read, and why, in the operator's words.
+  - `unread`, `string`
+- The service keeps none, and why, in the operator's words.
+  - `none`, `string`
+
+### `LogLevel` {#type-LogLevel}
+
+How bad a line says it is.
+
+Ordered, so a filter can ask for "warnings and worse" without a table of which level outranks which. Deliberately coarse: these six are what services agree on, and a seventh that only one of them writes would be a level nobody could filter by across the stack.
+
+One of these:
+
+- `"trace"`: Detail a developer asked for.
+- `"debug"`: Detail beyond the ordinary account of what happened.
+- `"info"`: The ordinary account of what happened.
+- `"warn"`: Something the operator may want to know about, that did not stop the service.
+- `"error"`: Something that failed.
+- `"fatal"`: Something that failed and stopped the service.
+
+### `LogLine` {#type-LogLine}
+
+One line of output from one service, and how bad it says it is.
+
+What a machine-readable surface hands on, rather than the engine's line alone, so a consumer can mark the lines that say they failed, or find the first of them, without reading the text for itself — a second reading of severity would be a second answer, and the two would disagree about some service's spelling.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `level` | [`LogLevel`](./l.mdx#type-LogLevel) or `null` | no | How bad the line says it is, in one lowercase word.<br>Absent where the line says nothing about itself. It is never guessed from the stream the line arrived on or from the words in it: most of this stack writes ordinary progress to standard error, and a line saying it could not find something is often a routine miss. |
+| `line` | `string` | yes | The line, without its trailing newline. |
+| `service` | `string` | yes | The Compose service it came from. |
+| `stamped` | `string` or `null` | no | The container's own text stamped on the line, where it stamped one: not one of lemonfiber's instants.<br>Kept verbatim and unparsed. Containers disagree with the host clock and with each other, and the only defensible ordering is each container's own account of itself — which a reader can only apply if it is carried rather than replaced by an arrival time. |
+| `stream` | [`Stream`](./s-2.mdx#type-Stream) | yes | Which stream it arrived on. |
+
+### `LogsExported` {#type-LogsExported}
+
+Where an export went, or would have gone.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `path` | `string` | yes | The file, named relative to the directory the viewer was run in. |
+| `rehearsed` | `boolean` | yes | Whether it only said where it would have written. |
+
+### `LogsReport` {#type-LogsReport}
+
+What reading the logs came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `lines` | `integer` (uint64, ≥ 0) | yes | How many lines were read. |
+
+{/* end of list */}

@@ -1,0 +1,165 @@
+---
+title: "Payload types, E"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types e */}
+
+### `Edited` {#type-Edited}
+
+A setting changed outside lemonfiber since it last wrote one.
+
+Both sides, so the operator chooses between them rather than being told one of them lost. Values a listing withholds are withheld here too — a report a script can log must not be the one place a password is printed.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `found` | `string` | yes | What the file holds now. |
+| `secret` | `boolean` | yes | Whether either value was withheld rather than shown. |
+| `wrote` | `string` | yes | What lemonfiber last wrote there. |
+
+### `Elsewhere` {#type-Elsewhere}
+
+A request one of the stack's services makes, which is not lemonfiber's.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `destination` | `string` | yes | Where its requests go, in the terms an operator would recognise.<br>Empty means it reaches nothing, which is an answer. It never means and we do not know: that is `Self::recorded`, and the two must not be read as one — an unknown service rendered as an empty destination would be this product claiming nothing leaves the machine on the strength of having no idea. |
+| `origin` | [`ValueOrigin`](./v.mdx#type-ValueOrigin) | yes | Whose request it is: the stack's own, or an installed plugin's, named.<br>A column in this account rather than an account of its own, because what leaves this machine is one question however many parties are asking it. |
+| `purpose` | `string` | yes | What it asks for. |
+| `recorded` | `boolean` | yes | Whether lemonfiber ships a record of what this service reaches.<br>False for a service that arrived in the stack after this build was made, or from an operator's own fork. It is listed anyway, because the alternative — leaving it out — is a privacy inventory that is complete-looking and short, and a reader counting the services on their machine against the ones on this list is the reader this surface exists for. |
+| `service` | `string` | yes | The service, by the id the stack declares it under. |
+
+### `Ended` {#type-Ended}
+
+Work that ended before it finished: its name, what it was, and why it ended.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `string` | yes | The action that was asked for, as it was named. |
+| `ended` | [`JobEnding`](./j.mdx#type-JobEnding) | yes | Why it ended. |
+| `job` | `string` | yes | The name the work was answered with. |
+
+### `Ending` {#type-Ending}
+
+How one service's update ended.
+
+One of these:
+
+- `"updated"`: Updated, and answering again afterwards.
+- `"not-fetched"`: The newer image was never fetched, so nothing about this service changed.
+- `"not-started"`: It was started on the newer image and did not come back.
+- `"not-reached"`: The run halted before reaching it, so it is standing where it was.
+
+### `Entry` {#type-Entry}
+
+One change, as a reader meets it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `reference` | `string` or `null` | no | Where it was reviewed, where it was reviewed anywhere. |
+| `requirements` | array of `string` | yes | The requirements it served, which are the link rather than the headline. |
+| `summary` | `string` | yes | What changed, in the words it was written in. |
+
+### `Episode` {#type-Episode}
+
+One episode, with where it is served.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backdrop` | `string` or `null` | no | Where its backdrop is served, where it has one. |
+| `door` | [`Pinned`](./p-1.mdx#type-Pinned) or `null` | no | The certificate the door presents, which a client pins, beside any location. |
+| `id` | `string` | yes | The identifier the server tells it apart by, which is what asking to play one of them names. |
+| `medium` | [`Medium`](./m.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. |
+| `minutes` | `integer` or `null` (uint32, ≥ 0) | no | How long it runs, in whole minutes, where the server knows. |
+| `number` | `integer` or `null` (uint32, ≥ 0) | no | Its number in the season, where it has one. |
+| `overview` | `string` or `null` | no | What happens in it, where the server holds a description. |
+| `poster` | `string` or `null` | no | Where its poster is served, where it has one. |
+| `stream_from` | `string` or `null` | no | Where it streams from, where it plays. |
+| `title` | `string` | yes | What it is called, in the words the server holds it under. |
+| `unlocated` | [`Obstacle`](./o.mdx#type-Obstacle) or `null` | no | Why no location is stated, where none is, by the code that names it. |
+| `year` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The year it came out, where the server knows one. Absent rather than guessed: two films share a title far more often than they share a title and a year. |
+
+### `EpisodeNumbers` {#type-EpisodeNumbers}
+
+Where one episode falls in its series.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `number` | `integer` (uint32, ≥ 0) | yes | Its number in that season. |
+| `season` | `integer` (uint32, ≥ 0) | yes | The season it is in. |
+
+### `Estimate` {#type-Estimate}
+
+About how much room one request will want.
+
+Carried as a number and a word rather than as a rendered string, so a surface can put it in a column and still say what it is. The word is not decoration: a figure with nothing hedging it is a promise, and this cannot keep one.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | About how many bytes it will take. |
+| `measured` | `boolean` | yes | Whether this was measured. Always false — nothing here has measured anything, and the field is present so that a surface rendering it cannot forget to say so. |
+
+### `ExceptionReport` {#type-ExceptionReport}
+
+One event kind the operator set apart from the preset.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | `string` | yes | The kind of event, by the name a finding gives it. |
+| `wanted` | `boolean` | yes | Whether it is heard about, whatever the preset would say. |
+
+### `Expect` {#type-Expect}
+
+What the answer has to be.
+
+A status is a claim about the network path rather than about the service: Docker publishes a port by putting a proxy in front of it, and that proxy accepts a connection before knowing whether anything inside is listening. So a status alone is not evidence — except for a refusal or a redirect to HTTPS, answers no port proxy produces.
+
+A key of the four key-wise constraints is a place rather than a name. A plain name is a top-level member, and one beginning with `/` is a JSON Pointer, extended with a step that picks an entry of a list by a field it holds. A flat name was enough while every service answered a flat object, and the only thing it could say about a service that nests its payload was that the envelope was there — which is a probe that passes by observing that something replied.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `body_starts_with` | `string` or `null` | no | What the body must begin with, where it is not JSON. |
+| `content_type` | `string` or `null` | no | A substring of the content type the answer was served as. |
+| `exit` | `integer` or `null` (int64) | no | The exit status a run must end with. Not sufficient alone. |
+| `json` | map of [`Expected`](./e.mdx#type-Expected) or `null` | no | Places the answer must carry, each with the exact value it must hold. |
+| `json_array_min` | `integer` or `null` (uint64, ≥ 0) | no | The answer read as an array, with at least this many entries.<br>A catalogue is very often a list rather than an object, and none of the object-shaped constraints can say anything about one. |
+| `json_at_least` | map of `integer` (int64) or `null` | no | Places the answer must carry, each with a number it must not be below. |
+| `json_has_keys` | array of `string` or `null` | no | Places the answer must carry, whatever they hold. |
+| `json_is_absent` | `boolean` or `null` | no | The answer did not parse as JSON at all.<br>Which is what a service that serves its application shell for every path it does not implement answers — and the reason a status alone proves nothing against one: the shell comes back `200` whether the API behind it exists or not, so what has to be said is that the body was not a document. |
+| `json_types` | map of [`ExpectedKind`](./e.mdx#type-ExpectedKind) or `null` | no | Places the answer must carry, each with the kind of value it must be. |
+| `status` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The status the answer must carry. |
+| `stdout_starts_with` | `string` or `null` | no | What a run's standard output must begin with. |
+
+### `Expected` {#type-Expected}
+
+Exactly what a place must hold.
+
+Three kinds and no nesting: a flag that must be set, a number that must match, or a word. A value deeper than this is asking about a document rather than about a claim — and where the thing worth asserting is deeper in the answer, the key reaches it rather than the value growing to match.
+
+One of these:
+
+- `boolean`: A true or a false.
+- `integer` (int64): A whole number.
+- `string`: A word.
+
+### `ExpectedKind` {#type-ExpectedKind}
+
+The kind of value a key must hold.
+
+Five, and closed. A name outside them is one no runner could evaluate, and an assertion nothing evaluates is a proof that silently checks less than it says — which is worse than one that fails.
+
+Named for what it is the kind of, rather than `Kind`, because this is published and whoever generates from it flattens every definition into one scope. `Kind` is the one name there a generator is certain to want for itself: every envelope this contract describes is keyed by its `kind`, so the union of them is a `Kind` too, and two of them in one module is a definition nothing can be compiled against.
+
+One of these:
+
+- `"bool"`: A true or a false.
+- `"int"`: A whole number.
+- `"str"`: A string.
+- `"list"`: An array.
+- `"dict"`: An object.
+
+{/* end of list */}

@@ -6,10 +6,18 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber stored` and `lemonfiber forget`, which list what lemonfiber keeps on this machine and remove it.
 
-<CodeTable family="KEPT" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes KEPT */}
+
+## `KEPT-1`
+
+**Error.** A run that raises it exits with `1`.
+
+This run cannot say where lemonfiber keeps its own files. The configuration and data directories are worked out from this machine's own conventions, and that did not work here, so there is nothing to list and nothing safe to remove. Guessing at the usual place would risk naming a directory that is somebody else's.
+
+**What to do:** Run this as the account that installed lemonfiber, on a machine with a home directory it can read.
+
+{/* end of list */}

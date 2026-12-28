@@ -1,0 +1,195 @@
+---
+title: "Payload types, B"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types b */}
+
+### `BackupManifest` {#type-BackupManifest}
+
+The record written inside an archive, and read back to decide a restore.
+
+Everything a restore needs to know before it overwrites anything: what made the archive, when, what data root it was taken against, what it covers, whether it is sensitive, and the contents to list. Round-trips through JSON so the same value the capture wrote is the value the restore reads.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `created_at` | [`Instant`](./i.mdx#type-Instant) | yes | When it was taken. |
+| `data_root` | `string` | yes | The data root it was taken against, to notice a restore to a different one. |
+| `members` | array of [`Member`](./m.mdx#type-Member) | yes | What is inside, for a listing shown before anything is overwritten. |
+| `product_version` | `string` | yes | The lemonfiber version that wrote it, checked against the one restoring. |
+| `schema` | `integer` (uint32, ≥ 0) | yes | The archive format, checked before anything inside is trusted. |
+| `scope` | [`Scope`](./s-1.mdx#type-Scope) | yes | What it covers. |
+| `sensitive` | `boolean` | yes | Whether it carries credentials, and so must be handled as sensitive. |
+
+### `BackupReport` {#type-BackupReport}
+
+What a capture produced.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `pace` | [`Pace`](./p-1.mdx#type-Pace) | yes | What the capture moved, against what a capture is meant to stay inside.<br>Read off the room check that already ran, so saying it costs nothing: the trees were walked to decide whether the archive would fit, and this is the same number put to a second use. |
+| `path` | `string` | yes | Where the archive was written, or — on a run that only said what it would capture — where it would have gone. |
+| `pruned` | array of `string` | yes | The older backups retention pruned, oldest first — or would prune. |
+| `rehearsed` | `boolean` | yes | Whether this run only said what it would capture.<br>A flag rather than a second shape, because every other field means the same thing either way: a capture is settled before it is written — the room is measured, the manifest described, the name and the path derived, and retention worked out — so what a rehearsal reports is what a real run would report, with the one write left out. What changes is the tense a surface says it in. |
+| `scope` | [`Scope`](./s-1.mdx#type-Scope) | yes | What the backup covers. |
+| `sensitive` | `boolean` | yes | Whether it carries credentials, and so must be handled as sensitive. |
+
+### `BandwidthHeld` {#type-BandwidthHeld}
+
+One direction on one client: what it was asked for, took, and is doing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `accepted` | `integer` or `null` (uint64, ≥ 0) | no | What it reports as in force. |
+| `asked` | `integer` or `null` (uint64, ≥ 0) | no | What it was asked to hold to, in bytes a second, where anything was. |
+| `moving` | `integer` or `null` (uint64, ≥ 0) | no | What it is moving right now, where it reported a figure. |
+| `verdict` | [`BandwidthVerdict`](./b.mdx#type-BandwidthVerdict) | yes | What that adds up to. |
+
+### `BandwidthReading` {#type-BandwidthReading}
+
+One direction's limit, as declared and as it comes to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `limit` | [`Limit`](./l.mdx#type-Limit) | yes | The limit as it was expressed. |
+| `resolved` | [`Resolved`](./r.mdx#type-Resolved) | yes | What it comes to against the measured line. |
+| `says` | `string` | yes | The limit and the line it was measured against, in one sentence.<br>Carried rather than left to each surface, so the rule that a share is never shown without the figure it is a share of is kept in one place instead of three. |
+
+### `BandwidthVerdict` {#type-BandwidthVerdict}
+
+What became of one limit, in one direction, on one client.
+
+One of these:
+
+- `"unasked"`: Nothing was asked for, so there is nothing to hold to.
+- `"nothing-to-limit"`: This client has no such direction to limit at all. Apart from a limit that was ignored, and deliberately: a Usenet client does not upload, so an upload limit on one is not a setting it refused.
+- `"holding"`: It took the limit and is inside it.
+- `"ignored"`: It reports a figure other than the one it was given.
+- `"overrunning"`: It reports the right figure and is moving faster than it.
+
+### `Based` {#type-Based}
+
+What a service says its image is built on, and what this build makes of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `image` | `string` | yes | The upstream image, as the manifest names it. |
+| `release` | `string` | yes | The upstream's release, as the manifest names it. |
+
+With it, one of these:
+
+- `basis: "recorded"`: The build of every platform's image is recorded as starting from it.
+  - `digests`, array of `string`: The digest of the upstream image each build is recorded as starting from.
+- `basis: "unproven"`: The build provenance could not be asked for.
+  - `why`, `string`: What stopped it being asked for.
+- `basis: "refused"`: The build of some platform's image is not recorded as starting from it.
+  - `why`, `string`: What each such build is recorded as starting from.
+
+### `Became` {#type-Became}
+
+What asking for a title came to.
+
+One of these:
+
+- `"asked"`: Asked for, and on its way without anybody saying yes first.
+- `"waiting"`: Asked for, and waiting for whoever runs the house to say yes.
+- `"on-its-way"`: Somebody already asked for it, so nothing new was asked for.
+
+### `BesideReport` {#type-BesideReport}
+
+What standing lemonfiber beside an existing setup came to, or would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ports` | array of [`MovedReport`](./m.mdx#type-MovedReport) | yes | Where each service would listen instead, lowest original port first. |
+| `refusal` | `string` or `null` | no | Why nothing was written, where nothing was. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `stance` | [`Stance`](./s-1.mdx#type-Stance) | yes | Where the act stands. |
+| `written` | `string` or `null` | no | The settings file the moves were recorded in. |
+
+### `Beyond` {#type-Beyond}
+
+A repair that has run out of chances, and where to go instead.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `check` | `string` | yes | The check whose fault has outlasted every attempt at it. |
+| `remedy` | [`Remedy`](./r.mdx#type-Remedy) | yes | What to do about it now that lemonfiber has stopped offering to. |
+
+### `BookUnit` {#type-BookUnit}
+
+What a member asks a curator of books for.
+
+One of these:
+
+- `"book"`: One book: a work.
+- `"author"`: A whole author: every book, and those that come later.
+- `"series"`: A series: every book of it, and those that come later.
+
+### `BootOutcome` {#type-BootOutcome}
+
+What a run at boot came to.
+
+One of these:
+
+- `"passed"`: The stack came back, tunnel and forwarded port included.
+- `"failed"`: The stack, or its tunnel, did not come back.
+- `"waiting-for-install"`: The rest came back, and a part waits for its install from this build.
+
+### `BootReport` {#type-BootReport}
+
+When this machine last started, what the run after it came to, and how long the stack has failed to come back.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `booted_at` | `integer` or `null` (uint64, ≥ 0) | no | When this machine last started, in seconds since the Unix epoch, where it says. |
+| `declined` | `string` or `null` | no | Why a run after that start started nothing, where one did. |
+| `failed_boots` | `integer` or `null` (uint32, ≥ 0) | no | How many starts it has failed to come back after since then. |
+| `failing_since` | `integer` or `null` (uint64, ≥ 0) | no | Since when the stack has failed to come back, in seconds since the Unix epoch. |
+| `last_verified` | [`BootVerification`](./b.mdx#type-BootVerification) or `null` | no | The newest verification kept against any start. |
+| `verified` | [`BootVerification`](./b.mdx#type-BootVerification) or `null` | no | The verification kept against that start, where one ran after it. |
+
+### `BootTunnel` {#type-BootTunnel}
+
+Whether the tunnel came back with the stack.
+
+One of these:
+
+- `state: "held"`: Its checks passed.
+- `state: "not-established"`: A check of it failed.
+  - `said`, `string`: Which, in the stack's words.
+- `state: "not-checked"`: Nothing checked it: the stack runs no tunnel, did not come up, or could not be read.
+
+### `BootVerification` {#type-BootVerification}
+
+What one run at boot that reached the stack came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `against` | `integer` or `null` (uint64, ≥ 0) | no | When the machine started that the run came after, where it said. |
+| `at` | `integer` (uint64, ≥ 0) | yes | When the run finished. |
+| `not_back` | array of `string` | no | Each service that did not come back. |
+| `outcome` | [`BootOutcome`](./b.mdx#type-BootOutcome) | yes | What it came to. |
+| `port` | [`Forwarded`](./f.mdx#type-Forwarded) or `null` | no | The forwarded port before the start and after it, where the stack forwards one. |
+| `said` | `string` or `null` | no | The sentence the run raised, where it raised one. |
+| `tunnel` | [`BootTunnel`](./b.mdx#type-BootTunnel) | yes | Whether the tunnel came back with the stack. |
+
+### `Bundle` {#type-Bundle}
+
+What a support request said: what a bundle holds, and where it is if it exists.
+
+One record with an absent path rather than two shapes, because the two answers are the same answer at two moments: both list what goes in the file and say how large it is, and only one of them has a file to point at. A caller reads whether there is a path to know which it has.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | How large the file is, or would be. |
+| `contents` | [`Contents`](./c.mdx#type-Contents) | yes | Everything it holds, gathered, redacted and read back. |
+| `path` | `string` or `null` | no | Where it was written, or nothing where a run that writes nothing described it. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `would_go` | `string` or `null` | no | Where it would be written, on the run that only describes one.<br>The other half of what a description is for. What goes in the file and how large it is answer whether to make it; where it lands answers where to find it, and an operator deciding at a shell needs both at the one moment the answer can still change what they do. Resolved by the same function the run that writes resolves it with, so the path shown and the path written are one.<br>Absent on a run that wrote one — `path` is then where it went — and absent on a machine that would not say where lemonfiber keeps its own files, which is the one destination of the three that needs that answer. |
+
+{/* end of list */}

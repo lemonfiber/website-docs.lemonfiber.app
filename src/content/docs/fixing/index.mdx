@@ -24,7 +24,7 @@ If that leaves you no wiser, work down the questions below.
 2. [Something started, and it is not working](#something-started-and-it-is-not-working)
 3. [Downloads are not arriving](#downloads-are-not-arriving)
 4. [I am not sure my VPN is hiding me](#i-am-not-sure-my-vpn-is-hiding-me)
-5. [Imports are slow, or the disk is filling twice as fast as it should](#imports-are-slow-or-the-disk-is-filling-twice-as-fast-as-it-should)
+5. [Imports are slow, or the disk is filling twice as fast as it should](#slow-imports)
 6. [My terminal printed a code](#my-terminal-printed-a-code)
 7. [I need help from a person](#i-need-help-from-a-person)
 
@@ -77,7 +77,7 @@ $ lemonfiber doctor --only vpn
 
 [Is my VPN hiding me?](./is-my-vpn-hiding-me.md) explains what that check actually establishes, what it deliberately will not claim, and how to test the killswitch.
 
-### Imports are slow, or the disk is filling twice as fast as it should
+### Imports are slow, or the disk is filling twice as fast as it should {#slow-imports}
 
 Both are the same fault: the data location has stopped hardlinking, so every import is copying.
 
@@ -93,7 +93,7 @@ Every refusal lemonfiber prints carries a code like `VPN-1` or `STORAGE-5`. Sear
 
 ### I need help from a person
 
-Collect a bundle first. It gathers what someone helping you would ask for and replaces every value not known to be safe, so you can attach it to a public thread.
+Collect a bundle first. It gathers what someone helping you would ask for. Settings are replaced unless they are known to be safe, and in the logs whatever looks like a password or a key is replaced. Titles, the names of people and devices, and addresses can stay in, so read `logs.txt` and `diagnosis.txt` before you share it, and send it to the person helping you rather than posting it in public.
 
 ```sh
 $ lemonfiber support
