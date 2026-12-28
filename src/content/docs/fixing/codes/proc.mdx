@@ -6,10 +6,26 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised when the program lemonfiber shells out to is absent or will not run.
 
-<CodeTable family="PROC" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes PROC */}
+
+## `PROC-1`
+
+**Error.** A run that raises it exits with `3`.
+
+The program lemonfiber drives the engine through is not installed, so nothing can be started or stopped.
+
+**What to do:** Install Docker Desktop, or Docker Engine on Linux.
+
+## `PROC-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The program is installed and would not start. Usually a permission or daemon problem rather than a missing install.
+
+**What to do:** Check the container engine is running, then try again.
+
+{/* end of list */}

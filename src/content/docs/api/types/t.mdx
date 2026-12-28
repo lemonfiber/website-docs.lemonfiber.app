@@ -1,0 +1,306 @@
+---
+title: "Payload types, T"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types t */}
+
+### `Taken` {#type-Taken}
+
+What a reader needs to know before reading a word of the bundle.
+
+An operator pasting last week's bundle into this week's thread is the commonest way one of those threads goes wrong, and nothing in the contents tells either of them.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | [`Instant`](./i.mdx#type-Instant) | yes | When it was written. |
+| `lemonfiber` | `string` | yes | The lemonfiber that wrote it. |
+| `stack` | `string` | yes | The stack it was written from. |
+
+### `TakesAway` {#type-TakesAway}
+
+How long one way of acting on the stack takes something away for.
+
+Two cases rather than a length and a flag, because no bound is not a long bound and a surface offered a number plus a "really, though?" beside it will show the number. A reader that handles both arms has said both things; one that handles only the first does not compile.
+
+One of these:
+
+- `bound: "bounded"`: It ends, and this is the longest the run is held to.
+  - `seconds`, `integer` (uint64, ≥ 0): The length, in seconds. Seconds rather than the engine's own duration shape, because every caller of this turns it into a sentence and none of them wants nanoseconds to do it.
+- `bound: "open-ended"`: Nothing bounds it, and this is what it is waiting for.
+  - `until`, [`Awaiting`](./a.mdx#type-Awaiting): What has to happen before it ends.
+
+### `Tally` {#type-Tally}
+
+What a set of files occupies, counted both ways.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `files` | `integer` (uint, ≥ 0) | yes | How many names were counted. |
+| `logical` | `integer` (uint64, ≥ 0) | yes | The bytes the names add up to — what this would take with nothing shared. |
+| `physical` | `integer` (uint64, ≥ 0) | yes | The bytes the underlying files add up to — what the volume has actually lost to them. |
+| `shared` | `integer` (uint, ≥ 0) | yes | How many of those names pointed at a file already counted. |
+
+### `Telemetry` {#type-Telemetry}
+
+How the screen itself is doing, which is a different question from how the stack is doing.
+
+The stack's own verdict is `crate::health::Standing`; this is only whether the picture can be trusted to be current. Kept apart because they disagree in both directions: a healthy stack can be shown through half-failing telemetry, and a perfectly refreshing screen can be reporting a stack that is on fire.
+
+One of these:
+
+- `"live"`: Telemetry is current and refreshing normally.
+- `"degraded"`: Some sources are unavailable; their panels are marked.
+- `"disconnected"`: The engine cannot be reached, though the CLI path may still work.
+- `"no-stack"`: Configured, but nothing is running.
+- `"unconfigured"`: No configuration; setup is offered instead.
+
+### `Term` {#type-Term}
+
+A word this product uses, and what somebody meeting it needs to know.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `also_called` | array of `string` | yes | What other services in this stack call the same thing.<br>A curator and a Usenet client do not agree on words, and an operator moving between their screens should not have to work out that two of them are one. |
+| `deep` | `string` or `null` | no | More, for somebody who asks — never needed in order to act. |
+| `forms` | array of `string` | yes | The other forms this product itself writes the word in, where a state or a stage is named by one — `grabbed` for `grab`, `seeding` for `seed`.<br>Apart from `Self::also_called`, which is another service's word and one this product must never write as its own. These are this product's own words, and a surface explaining a word it was sent looks for the word it was sent here, so that nothing on the far side has to guess which term an inflection belongs to. |
+| `short` | `string` | yes | One sentence: what it is for and what it costs or gains.<br>Enough to act on. Somebody who reads only this should not be stuck. |
+| `word` | `string` | yes | The word as it appears in the interface. |
+
+### `Terms` {#type-Terms}
+
+How a bundle was made: what was bounded, what was replaced, and what its operator asked to have shown as it is.
+
+Carried in the bundle rather than known only to the command that wrote it, because the person who reads one is usually not the person who chose any of this.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `filenames` | [`Filenames`](./f.mdx#type-Filenames) | yes | Whether media filenames were shown. |
+| `revealed` | array of `string` | yes | The settings the operator asked to have shown as they are. |
+| `window` | `string` | yes | How much of the logs was taken, said as it would be said aloud. |
+
+### `Tier` {#type-Tier}
+
+Which of the four removals was asked for.
+
+One of these:
+
+- `"stop"`: Nothing removed. The services are stopped and everything stays where it is.
+- `"services"`: The containers, the networks between them, and the images that were pulled.
+- `"configuration"`: Each service's own configuration, lemonfiber's own state, and the credentials in both.
+- `"media"`: The library and the downloads.
+
+### `Title` {#type-Title}
+
+What one title is, as a member's own account reads it.
+
+What a person deciding whether to watch it wants, and nothing about how it is stored: no file, no container, no bitrate.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backdrop` | `string` or `null` | no | Where its backdrop is served, where it has one. |
+| `certificate` | `string` or `null` | no | The certificate it carries where the operator lives, where it carries one. |
+| `door` | [`Pinned`](./p-1.mdx#type-Pinned) or `null` | no | The certificate the door presents, which a client pins, beside any location. |
+| `genres` | array of `string` | yes | The genres the server files it under. |
+| `id` | `string` | yes | The identifier the server tells it apart by, which is what asking to play one of them names. |
+| `medium` | [`Medium`](./m.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. |
+| `minutes` | `integer` or `null` (uint32, ≥ 0) | no | How long it runs, in whole minutes, where the server knows. |
+| `overview` | `string` or `null` | no | What it is about, where the server holds a description. |
+| `poster` | `string` or `null` | no | Where its poster is served, where it has one. |
+| `released` | `string` or `null` | no | When it came out, as a calendar date, where the server knows. |
+| `seasons` | array of [`Season`](./s-1.mdx#type-Season) | yes | A series' seasons, each with its episodes, in order. Empty for anything else. |
+| `stream_from` | `string` or `null` | no | Where it streams from, where it plays. |
+| `title` | `string` | yes | What it is called, in the words the server holds it under. |
+| `unlocated` | [`Obstacle`](./o.mdx#type-Obstacle) or `null` | no | Why no location is stated, where none is, by the code that names it. |
+| `year` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The year it came out, where the server knows one. Absent rather than guessed: two films share a title far more often than they share a title and a year. |
+
+### `TitleKind` {#type-TitleKind}
+
+What kind of title a curator files, a member asks for and a media server holds: a series, a film, music, books, a comic, an audiobook or a podcast.
+
+One of these:
+
+- `"tv"`: A series.
+- `"movies"`: A film.
+- `"music"`: An album, or a whole artist asked for.
+- `"books"`: A book, or a whole author or series of books asked for.
+- `"comics"`: A comic, or a whole series of comics.
+- `"audiobooks"`: An audiobook.
+- `"podcasts"`: A podcast.
+
+### `TitleReport` {#type-TitleReport}
+
+One title, as the member it was asked for may see it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The identifier the media server files them under. |
+| `member` | `string` | yes | The member this was asked for, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+| `title` | [`Title`](./t.mdx#type-Title) or `null` | no | The title, with where it and each of its episodes is served. |
+
+### `TitleUnit` {#type-TitleUnit}
+
+What one title of music or books is, within its kind.
+
+One of these:
+
+- `"album"`: One album.
+- `"artist"`: A whole artist.
+- `"book"`: One book.
+- `"author"`: A whole author.
+- `"series"`: A series of books.
+
+### `Took` {#type-Took}
+
+What taking one recording came to.
+
+One of these:
+
+- `outcome: "written"`: The recording was written.
+- `outcome: "unnoted"`: The recording was written with an empty note, which its author has to write.
+- `outcome: "reproduced"`: The recording already held what was taken, byte for byte.
+- `outcome: "unreproduced"`: The recording holds another result for the same image and arguments, so it is refused and left as it was.
+  - `why`, `string`: What differs.
+- `outcome: "overran"`: The run was still going at its limit, so there is nothing to record.
+  - `seconds`, `integer` (uint32, ≥ 0): The limit, in seconds.
+- `outcome: "unrecorded"`: Nothing was taken, or there is nowhere to write what was.
+  - `why`, `string`: Why.
+- `outcome: "removed"`: The recording answers no case that was asked, so it was removed.
+- `outcome: "unasked"`: The recording answers no case that was asked, and is left as it was because the run writes nothing.
+- `outcome: "left"`: The recording is of a case reaching a host outside the stack, which a run holding recordings to what it takes again leaves as recorded rather than reaching.
+  - `host`, `string`: The host the case reaches.
+
+### `Total` {#type-Total}
+
+What upgrading one kind of media costs in total, or why that could not be worked out.
+
+One of these:
+
+- The bytes re-fetching what its curator holds below the cutoff would take.
+  - `bytes`, `integer` (uint64, ≥ 0)
+- Why the total could not be worked out, in the operator's words.
+  - `unknown`, `string`
+
+### `TraceConfidence` {#type-TraceConfidence}
+
+How sure the correlation behind a trace is — a release renamed between services can only be matched fuzzily, and a guess presented as fact is worse than a marked one.
+
+One of these:
+
+- `"certain"`: Joined on identifiers the services agree on.
+- `"uncertain"`: Joined by fuzzy matching; the trace may not be the item asked for.
+
+### `TraceMoment` {#type-TraceMoment}
+
+One moment in a traced item's history: what happened and when. Where `TraceStage` is the linear progress, this is the log a curator kept — the grabs, the failed downloads, the import and any later removal — so a repeated attempt is seen as the pattern it is rather than flattened to a single furthest stage.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it happened, where the service reported it. |
+| `outcome` | [`TraceOutcome`](./t.mdx#type-TraceOutcome) | yes | What happened. |
+
+### `TraceOutcome` {#type-TraceOutcome}
+
+A notable thing that happened to an item, as an \\\*arr's history records it. Where the furthest stage answers "how far did it get?", the sequence of outcomes answers "what has been tried?" — a release grabbed more than once, a download that failed and was tried again, a file imported and later removed. Repeated failed grabs are a pattern worth seeing, not something a single furthest-stage reading can show.
+
+One of these:
+
+- `"grabbed"`: A release was sent to the download client.
+- `"download-failed"`: The download client failed the release it was handed.
+- `"imported"`: The item was imported to the library on disk.
+- `"removed"`: The item's file was removed.
+
+### `TraceReport` {#type-TraceReport}
+
+Where one item is in the pipeline: how far it got, why it stopped if it did, and the stages it passed through — the answer to "where is my show?".
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `confidence` | [`TraceConfidence`](./t.mdx#type-TraceConfidence) | yes | How sure the trace is of the item it followed. |
+| `coverage` | [`Coverage`](./c.mdx#type-Coverage) or `null` | no | How much of the item is actually here, season by season — present for an item made of parts, absent for a film, which is the whole item and has none.<br>The furthest stage alone cannot answer this: a series is "imported" the moment one episode lands, which reads as done while the rest are missing. |
+| `findings` | array of `string` | yes | Disagreements between the services about this item, each in plain language — a media server holding what no service is monitoring, and the like. Orthogonal to the linear pipeline: not where the item got to, but where two services' views of it contradict, surfaced rather than silently reconciled. |
+| `furthest` | [`Stage`](./s-1.mdx#type-Stage) | yes | The furthest stage the item reached. |
+| `history` | array of [`TraceMoment`](./t.mdx#type-TraceMoment) | yes | The notable events in its history, oldest first — the grabs, failed downloads, imports and removals. Repeated attempts show here as the pattern they are, which the single furthest stage cannot. |
+| `item` | `string` | yes | The term the item was searched for by. |
+| `matched` | `boolean` | yes | Whether a monitored item matched the term at all — a false here is itself the answer: nobody asked for it. |
+| `searchable` | [`Searchable`](./s-1.mdx#type-Searchable) or `null` | no | What a search would spend to tell nothing at the quality from nothing at all, where the trace stopped at `monitored` with that open and a search would spend something. |
+| `stages` | array of [`TraceStage`](./t.mdx#type-TraceStage) | yes | The stages it passed through, in order. |
+| `stall` | `string` or `null` | no | Why it stopped, where it plainly has — or absent where it is progressing or done. |
+
+### `TraceStage` {#type-TraceStage}
+
+One stage a traced item reached, named as the operator would read it: the stage, the service that recorded it, and when.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it happened, as the service reported it — absent for a stage inferred rather than timed, such as being monitored. |
+| `service` | `string` | yes | The service that recorded it. |
+| `stage` | [`Stage`](./s-1.mdx#type-Stage) | yes | The stage reached. |
+
+### `Transfer` {#type-Transfer}
+
+One active download, as the dashboard shows it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `eta` | [`Duration`](./d.mdx#type-Duration) or `null` | no | The time left, or `None` where it is stalled and there is none to give. |
+| `name` | `string` | yes | What is being downloaded. |
+| `progress` | `integer` (uint8, ≥ 0, ≤ 255) | yes | How far along, as a percentage from zero to a hundred. |
+| `protocol` | [`DashboardProtocol`](./d.mdx#type-DashboardProtocol) | yes | How it is being downloaded. |
+| `speed` | [`DashboardReading`](./d.mdx#type-DashboardReading) | yes | The current speed in bytes per second — a `Reading`, because a genuine zero (stalled) and a source that has gone quiet mean opposite things here, and this is the very figure that difference is about. |
+
+### `Tree` {#type-Tree}
+
+One host tree captured from a setup lemonfiber does not manage.
+
+Both halves are needed to find it again: the archive path says where it sits inside the archive, and the host path says where it was read from. Nothing derives the second from the first, because a tree outside lemonfiber's layout has no layout to derive it from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `archive_path` | `string` | yes | Where it sits inside the archive. |
+| `host_path` | `string` | yes | Where it was read from, on the machine whose setup was taken over. |
+
+### `Triggered` {#type-Triggered}
+
+What became of asking one service to re-search its existing content.
+
+One of these:
+
+- `state: "started"`: The re-search was accepted and now runs in the service's background.
+- `state: "not-started"`: The service had not finished starting — no key yet — so nothing was asked of it; running the upgrade again once it is up will reach it.
+- `state: "failed"`: The service refused the command or could not be reached.
+  - `detail`, `string`: The service's own account of why.
+
+### `Trouble` {#type-Trouble}
+
+Something somebody reports, and what is likely behind it.
+
+Keyed by the symptom rather than the cause: the person asking has the symptom, and which cause it is is the thing they cannot yet say.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `causes` | array of [`Cause`](./c.mdx#type-Cause) | yes | What is likely behind it, most likely first. |
+| `symptom` | `string` | yes | What somebody says is happening, in their words. |
+
+### `TunedReport` {#type-TunedReport}
+
+A channel's live stream opened for a member, where its bytes are served at the guarded front door, each on a pass for that live stream and that member.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `channel` | `string` | yes | The channel, by the identifier the channels list gives it. |
+| `direct` | `string` or `null` | no | Where the tuner's own stream is served, carrying its pass. |
+| `fingerprint` | `string` or `null` | no | SHA-256 over the certificate the door presents, lower-case hex, which a client pins. |
+| `lapses` | `integer` or `null` (uint64, ≥ 0) | no | When the passes lapse, in whole seconds since the Unix epoch. A client asks for new ones before then. |
+| `member` | `string` | yes | The member it is opened for, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+| `stream` | `string` or `null` | no | The live stream a renewal or a stop names. |
+| `transcoded` | `string` or `null` | no | Where a transcoded playlist of it is served, carrying its pass. |
+| `unlocated` | [`Obstacle`](./o.mdx#type-Obstacle) or `null` | no | Why nothing is located, where nothing is. |
+
+{/* end of list */}

@@ -1,0 +1,98 @@
+---
+title: "Payload types, G"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types g */}
+
+### `Gone` {#type-Gone}
+
+What became of a download the client was asked to let go.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | What it occupied, as the client reported it. |
+| `name` | `string` | yes | What the client is no longer holding. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal, which asks the client for nothing. |
+
+### `GrantReport` {#type-GrantReport}
+
+A grant to play on a member's own account, the token the device plays with, and how long it lasts.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `granted` | `boolean` | yes | Whether a session was opened for the device. A rehearsal opens none. |
+| `lasts_until` | `string` | yes | The last day the grant holds unless the member's client speaks to the core before then, as `YYYY-MM-DD`. |
+| `member` | `string` | yes | The member the device now plays as, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+| `token` | `string` or `null` | no | The token the device presents at the guarded front door, as `Authorization: Bearer <token>`. Answered once, here, and kept by nothing in the core; absent where nothing was granted. |
+
+### `Group` {#type-Group}
+
+The entries of one kind, under the name an operator reads them by.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `entries` | array of [`Entry`](./e.mdx#type-Entry) | yes | The changes, in the order they were made. |
+| `title` | `string` | yes | What this group of changes is: new, fixed, faster, or maintenance. |
+
+### `GuardQuestion` {#type-GuardQuestion}
+
+One question the VPN step asks of the service filling `network.egress-guard`.
+
+Asked in order. A choice offers only the values whose needs the answers before it meet, and a value or a secret is asked only where its own needs are met.
+
+One of these:
+
+- `asks: "choice"`: One of a setting's values.
+  - `choices`, array of [`Choosable`](./c.mdx#type-Choosable): Every value it accepts, each with what it is a choice under.
+  - `default`, `string` or `null`, optional: What it holds where it is left unanswered.
+  - `setting`, `string`: The setting.
+- `asks: "value"`: A setting's value, which only the operator holds.
+  - `needs`, map of array of `string`: The values of other settings under which it is asked.
+  - `setting`, `string`: The setting.
+- `asks: "secret"`: A secret, entered without being shown.
+  - `needs`, map of array of `string`: The values of settings under which it is asked.
+  - `secret`, `string`: The name the secret store holds it under.
+  - `why`, `string`: What holding it is for.
+
+### `Guidance` {#type-Guidance}
+
+The guidance in full, for a surface that shows all of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `devices` | array of [`Device`](./d.mdx#type-Device) | yes | Every device, in the order somebody is likely to be holding one. |
+| `nothing_is_installed` | `string` | yes | What this will not do for them. |
+| `only_at_home` | `string` | yes | True of every device, said once. |
+| `straining` | [`Straining`](./s-2.mdx#type-Straining) or `null` | no | Why playback here is likely to struggle before any app is chosen, or `None` where the preset in force asks for nothing this platform cannot serve.<br>Absent far more often than present, and it must be: a caution shown to everybody says nothing about anybody's machine, and a reader who meets one every time stops reading it. |
+| `trouble` | array of [`Trouble`](./t.mdx#type-Trouble) | yes | What to do when it does not work, keyed by the symptom. |
+
+### `Guided` {#type-Guided}
+
+One channel in a member's guide.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `guide_until` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When the last programme the media server's guide holds on it inside the window ends; none where it holds none. |
+| `id` | `string` | yes | The identifier the server tells it apart by. |
+| `name` | `string` | yes | What it is called. |
+| `number` | `string` or `null` | no | Its number, where it has one. |
+| `programmes` | array of [`Airing`](./a.mdx#type-Airing) | yes | Each programme on it from now across the guide window, in the order they air, the one on now first; one outside the member's limits is left out, a gap. |
+
+### `GuideReport` {#type-GuideReport}
+
+The live TV guide one member may watch: each channel with its programmes from now across the guide window.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `channels` | array of [`Guided`](./g.mdx#type-Guided) | yes | Each channel their own account may watch whose programme now is within their limits. Empty where their account may not watch live TV. |
+| `id` | `string` | yes | The identifier the media server files them under. |
+| `member` | `string` | yes | The member this was asked for, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+
+{/* end of list */}

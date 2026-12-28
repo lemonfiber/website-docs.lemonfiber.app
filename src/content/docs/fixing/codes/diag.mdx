@@ -6,10 +6,18 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber doctor --only`, which runs one category of check, or one check by the name a finding gives it.
 
-<CodeTable family="DIAG" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes DIAG */}
+
+## `DIAG-1`
+
+**Error.** A run that raises it exits with `1`.
+
+Nothing on this stack reports under the name you narrowed the run to. A check is named by the identifier its finding carries, and no finding here carries that one. Answering with an empty report would read as nothing being wrong.
+
+**What to do:** Run the checks with lemonfiber doctor, and narrow to a name this stack reports.
+
+{/* end of list */}

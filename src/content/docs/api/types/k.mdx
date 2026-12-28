@@ -1,0 +1,70 @@
+---
+title: "Payload types, K"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types k */}
+
+### `Kept` {#type-Kept}
+
+One thing lemonfiber keeps on this machine.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | Where it is, in full. |
+| `secret` | `boolean` | yes | Whether it holds a credential, which is what decides how carefully a copy of it has to be treated. |
+| `what` | `string` | yes | What it is, in the operator's words. |
+| `why` | `string` | yes | Why it is kept. |
+
+### `KeyClaim` {#type-KeyClaim}
+
+A key minted as a claim: the link that collects it, and no secret.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `lapses` | [`Instant`](./i.mdx#type-Instant) | yes | When the claim stops collecting the key. |
+| `link` | `string` | yes | The key link: `lemonfiber://key` with the address, the certificate fingerprint, the stack, when the claim lapses and the claim. Shown once, and drawn as a code. |
+| `name` | `string` | yes | The name it was minted under. |
+| `purpose` | [`KeyPurpose`](./k.mdx#type-KeyPurpose) | yes | What the minter said it is for. |
+| `scope` | `string` | yes | What it admits: `read`, `act` or `member:<name>`. |
+
+### `KeyListing` {#type-KeyListing}
+
+Every key this machine has minted, and what became of a revoke.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `keys` | array of [`ListedKey`](./l.mdx#type-ListedKey) | yes | In the order they were minted. |
+| `purposes` | `string` | yes | What a purpose in the listing is worth, said with it. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what revoking would come to, with nothing revoked. |
+| `revoked` | `string` or `null` | no | The key this run revoked, where it revoked one. |
+
+### `KeyPurpose` {#type-KeyPurpose}
+
+What the minter said a key is for.
+
+A label and nothing more. The core cannot tell what a program does with a key, so the listing shows this as the minter's own declaration rather than as anything verified.
+
+One of these:
+
+- `"home-assistant"`: Home Assistant.
+- `"mcp"`: An assistant reaching the stack through the Model Context Protocol.
+- `"other"`: Anything else.
+
+### `KeyState` {#type-KeyState}
+
+Where a key stands.
+
+One of these:
+
+- `"active"`: Admitted within its scope.
+- `"waiting"`: Minted as a claim and not collected yet: it has no secret, admits nothing, and is revoked when its claim lapses.
+- `"revoked"`: Refused as a wrong token is, and kept in the listing with when it was revoked.
+- `"orphaned"`: A member's key whose account has left the household: refused, and listed so it can be revoked.
+- `"unconfirmed"`: A member's key whose account the media server could not be asked about just now.
+
+{/* end of list */}

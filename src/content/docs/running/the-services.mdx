@@ -5,10 +5,6 @@ description: All twenty-three services in the stack, what each one does, what yo
 sidebar: { order: 2 }
 ---
 
-import Grades from "../../../components/Grades.astro";
-import Listening from "../../../components/Listening.astro";
-import Services from "../../../components/Services.astro";
-
 The stack is twenty-three services. You will rarely run all of them at once —
 [forms](./forms-and-slices.mdx) exist precisely so you do not have to — but
 it is worth knowing what each one is for, because every diagnostic and every
@@ -24,7 +20,35 @@ The last column names the smallest form that starts each service. Broader forms
 include it as well: anything in `search` is also started by `hunt`, `tv`,
 `movies`, `music`, `books`, `auto` and `full`.
 
-<Services />
+{/* list: services */}
+
+| Service | What it does | Without it | Smallest form |
+| --- | --- | --- | --- |
+| Audiobookshelf | Listening to audiobooks, with progress synced | No audiobook player | `library` |
+| Bazarr | Finds and downloads subtitles | No automatic subtitles | `tv` |
+| Bindery | Watches for books and audiobooks and fetches them | No book automation (Readarr is discontinued) | `books` |
+| Caddy | Friendly hostnames instead of ports | Use localhost:8989 and friends | `proxy` |
+| Calibre-Web-Automated | Reading and organising your ebook library | No ebook reader | `library` |
+| Decline service | Lets somebody you invited turn the invitation down, and switches the account off the moment they do | An invitation carries no way to refuse it, and stays claimable until it lapses | `library` |
+| Door | Lets the household reach the media server, and lets an item's stream or picture out only to someone allowed to see it | The media server answers on this machine only, and nothing else in the house can play from it | `library` |
+| FlareSolverr | Gets past bot-protection on some indexers | Those indexers return nothing | `search` |
+| Gluetun | Routes torrent traffic through your VPN and blocks it if the VPN drops | Your home IP is visible to every peer | `dl` |
+| Homepage | One page linking everything, with live status | Remember a dozen URLs and ports | `full` |
+| Jellyfin | Plays your library on TVs, phones and browsers | Files on disk, no way to watch them | `library` |
+| Lidarr | Watches for music and fetches it | Find and download music yourself | `music` |
+| Navidrome | Plays your music library in a browser, on a phone, and in any Subsonic client | Music arrives and only the thing that fetched it ever looks at it | `library` |
+| NZBHydra2 | A search box across all your Usenet indexers at once | Search one indexer at a time | `search` |
+| Prowlarr | Holds your indexer accounts in one place and shares them with everything else | Every app needs indexers configured separately | `search` |
+| qBittorrent | Downloads the torrents everything else asks for | No torrent downloads | `dl` |
+| Radarr | Watches for films and fetches them | Find and download films yourself | `movies` |
+| Recyclarr | Keeps quality settings in line with community guidance | Tune quality profiles by hand | `auto` |
+| Request gate | Stands between Seerr and the curators and the media server, so Seerr holds none of their keys | Seerr cannot reach the curators or the media server: requests are not sent, and members cannot sign in to Seerr | `library` |
+| SABnzbd | Downloads from Usenet | No Usenet downloads | `dl` |
+| Seerr | Where the household asks for things | Requests come to you in person | `library` |
+| Sonarr | Watches for new episodes and fetches them | Find and download episodes yourself | `tv` |
+| Unpackerr | Extracts archived releases so they can be imported | Some downloads never import | `auto` |
+
+{/* end of list */}
 
 Bazarr is reached by `movies` as well as `tv`; both forms include the `subs`
 profile.
@@ -41,7 +65,35 @@ them, since a dashboard nobody else can open is not much of a dashboard, and so
 does the decline service, whose address is the one an invitation gives for
 turning it down.
 
-<Listening />
+{/* list: listening */}
+
+| Service | Port | Reached from |
+| --- | --- | --- |
+| Audiobookshelf | `13378` | The household's network |
+| Bazarr | `6767` | This machine only |
+| Bindery | `8787` | This machine only |
+| Caddy | `80` | The household's network |
+| Calibre-Web-Automated | `8083` | The household's network |
+| Decline service | `5056` | The household's network |
+| Door | `8096` | The household's network |
+| FlareSolverr |  | Publishes no port |
+| Gluetun |  | Publishes no port |
+| Homepage | `3000` | The household's network |
+| Jellyfin | `8095` | This machine only |
+| Lidarr | `8686` | This machine only |
+| Navidrome | `4533` | The household's network |
+| NZBHydra2 | `5076` | This machine only |
+| Prowlarr | `9696` | This machine only |
+| qBittorrent | `8081` | This machine only |
+| Radarr | `7878` | This machine only |
+| Recyclarr |  | Publishes no port |
+| Request gate |  | Publishes no port |
+| SABnzbd | `8085` | This machine only |
+| Seerr | `5055` | The household's network |
+| Sonarr | `8989` | This machine only |
+| Unpackerr |  | Publishes no port |
+
+{/* end of list */}
 
 Nothing binds to every interface. Reaching any of this from outside the house is
 [Remote access](../advanced/remote-access.md), which is a deliberate decision rather
@@ -69,7 +121,17 @@ cover it, so it consumes indexer endpoints directly.
 The manifest grades each service, and lemonfiber's health summary uses that
 grading rather than counting containers:
 
-<Grades />
+{/* list: grades */}
+
+| Grade | Meaning | Services |
+| --- | --- | --- |
+| Critical | Failure has consequences outside the machine | Gluetun |
+| Core | The stack cannot do its job without it | Bindery, Lidarr, Prowlarr, qBittorrent, Radarr, SABnzbd, Sonarr |
+| Important | The household notices immediately | Door, Jellyfin, Request gate, Seerr |
+| Enhancing | Something works less well | Audiobookshelf, Bazarr, Calibre-Web-Automated, Decline service, FlareSolverr, Homepage, Navidrome, NZBHydra2, Recyclarr, Unpackerr |
+| Optional | Convenience only | Caddy |
+
+{/* end of list */}
 
 This is why a stack with every container running and a leaking VPN does not
 report that everything is fine.

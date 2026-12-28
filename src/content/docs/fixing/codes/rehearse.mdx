@@ -6,8 +6,6 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised when `--dry-run` is given to a command that cannot answer it. Both refuse
 rather than going ahead, which is the point of them: the flag used to be accepted and
 ignored, so a command that changed things did so and reported a rehearsal.
@@ -16,6 +14,24 @@ The two are separate facts and an operator can act on the difference. `REHEARSE-
 permanent — finding out what the command would do means doing it. `REHEARSE-2` is a gap
 somebody is closing.
 
-<CodeTable family="REHEARSE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes REHEARSE */}
+
+## `REHEARSE-1`
+
+**Error.** A run that raises it exits with `1`.
+
+This command cannot be rehearsed and never will be: what it would find out is only knowable by doing it, so a rehearsal would be a report with nothing in it. Nothing was done. The message says which command and why.
+
+**What to do:** Run the command without --dry-run when you mean it.
+
+## `REHEARSE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+This command changes things and has not been taught to say what it would change, so it refuses the flag rather than accepting it and going ahead. Nothing was done.
+
+**What to do:** Run the command without --dry-run when you mean it, or wait for it.
+
+{/* end of list */}

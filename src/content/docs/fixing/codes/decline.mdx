@@ -6,10 +6,18 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by the doctor. The decline service's key administers the whole media server, and the service uses it for three things only: declining an invitation, taking back one whose window has closed, and the one proof after the key changes. It records the first two, and the media server dates the key's last use, so a use later than anything the service recorded is one nothing explains.
 
-<CodeTable family="DECLINE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes DECLINE */}
+
+## `DECLINE-1`
+
+**Warning.** A run that raises it exits with `1`.
+
+The decline service's key was used later than anything the service recorded doing with it. That is either the service doing something it should not, or the key in somebody else's hands. The message gives when it was used, and when the service last recorded something, if it ever did.
+
+**What to do:** If nobody declined an invitation or had one run out then, rotate the key with lemonfiber credentials rotate, and check what the decline service is running.
+
+{/* end of list */}

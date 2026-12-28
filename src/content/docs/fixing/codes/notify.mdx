@@ -6,10 +6,90 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised when a back-end the stack delivers its alerts to is added, proven, changed or removed, through `lemonfiber notify` or the web interface.
 
-<CodeTable family="NOTIFY" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes NOTIFY */}
+
+## `NOTIFY-1`
+
+**Error.** A run that raises it exits with `1`.
+
+That word cannot name a back-end. Its name travels in an address and the journal, so it is lower-case letters, digits, dots, dashes and underscores, beginning with a letter or a digit, and at most 64 characters.
+
+**What to do:** Name it after where it delivers, as in home-ntfy.
+
+## `NOTIFY-2`
+
+**Error.** A run that raises it exits with `1`.
+
+A back-end by that name is already added, and the message names it.
+
+**What to do:** Remove that one, or add this one under another name.
+
+## `NOTIFY-3`
+
+**Error.** A run that raises it exits with `1`.
+
+No back-end holds that name, so nothing was changed.
+
+**What to do:** List the back-ends, and name one of them.
+
+## `NOTIFY-4`
+
+**Error.** A run that raises it exits with `1`.
+
+That address is a hosted service rather than one the household runs, so what is delivered to it leaves the self-hosted posture. Nothing was added.
+
+**What to do:** Add it again with --hosted to accept that, or point it at a server the household runs.
+
+## `NOTIFY-5`
+
+**Error.** A run that raises it exits with `1`.
+
+A back-end is reached at an http or https address with no login, query or fragment in it, and the message names the one that is not. A token is given apart from the address.
+
+**What to do:** Give the server's address, and its token with --token-env.
+
+## `NOTIFY-6`
+
+**Error.** A run that raises it exits with `1`.
+
+An ntfy back-end needs a topic and a gotify back-end needs its application token, and the message names what is missing. The household's own ntfy lets lemonfiber post only to topics whose names start with lemonfiber-. Nothing was added.
+
+**What to do:** Add it again with what the message names.
+
+## `NOTIFY-7`
+
+**Error.** A run that raises it exits with `1`.
+
+A delivery is given between one and ten attempts, and every attempt after the first waits a number of minutes given in --delays, one for each. Nothing was changed.
+
+**What to do:** Give as many delays as there are attempts after the first, as in --attempts 3 --delays 1,10.
+
+## `NOTIFY-8`
+
+**Error.** A run that raises it exits with `1`.
+
+Only a way to be told that whoever runs the house offered to everybody can be chosen, and that one was not. Nothing was changed.
+
+**What to do:** Choose from the ones offered.
+
+## `NOTIFY-9`
+
+**Error.** A run that raises it exits with `1`.
+
+No wake by that id was sent to that endpoint, so there was nothing to confirm.
+
+**What to do:** Confirm the id the wake carried, from the phone it woke.
+
+## `NOTIFY-10`
+
+**Error.** A run that raises it exits with `1`.
+
+Events are taken only from a curator or the media server, with the key the core gave it when it wired the stack. Nothing was taken.
+
+**What to do:** Wire the stack again, so the service is handed its key.
+
+{/* end of list */}

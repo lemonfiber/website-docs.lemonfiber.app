@@ -1,0 +1,55 @@
+# Moves the lists on the pages to lemonfiber's newest release, in one pull request that is
+# rebuilt in place for each release (REPO-R123).
+#
+# The release is read from GitHub and its tag's commit from git. The published files are
+# read as data at that commit, and nothing of lemonfiber's is run. The release App's token
+# is made after the lists are written, for this repository alone, because a pull request
+# opened with this workflow's own token would start none of the checks it has to pass.
+name: newest-release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: newest-release
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Whether a release is ahead of the pin
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 scripts/propose_newest.py released)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Write its lists
+        if: steps.newest.outputs.version != ''
+        env:
+          VERSION: ${{ steps.newest.outputs.version }}
+        run: python3 scripts/lists.py newest "$VERSION"
+      - name: Mint the release App's token
+        id: token
+        if: steps.newest.outputs.version != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: website-docs.lemonfiber.app
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Propose them
+        if: steps.newest.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: python3 scripts/propose_newest.py propose

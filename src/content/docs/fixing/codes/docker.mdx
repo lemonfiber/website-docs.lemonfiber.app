@@ -6,10 +6,90 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by the engine adapter itself, wherever a command reaches it.
 
-<CodeTable family="DOCKER" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes DOCKER */}
+
+## `DOCKER-1`
+
+**Error.** A run that raises it exits with `3`.
+
+The container engine is not running. Nothing about your stack can be read or changed while it is down.
+
+**What to do:** Start Docker Desktop, or the docker service on Linux. This is the first thing to fix.
+
+## `DOCKER-2`
+
+**Warning.** A run that raises it exits with `1`.
+
+A container that should be up is not. It may have stopped on its own, or never been started.
+
+**What to do:** Start the form that includes it. lemonfiber ps shows what is running.
+
+## `DOCKER-3`
+
+**Error.** A run that raises it exits with `1`.
+
+The host an endpoint names could not be found on the network. The name was looked up and nothing answered to it, so no connection was attempted — the daemon may be running perfectly on a machine this one cannot name.
+
+**What to do:** Check the host name, and that this machine can resolve it. Trying the host's address in place of its name tells the two apart.
+
+## `DOCKER-4`
+
+**Error.** A run that raises it exits with `1`.
+
+The host was found and refused the connection. The name is right and something about the endpoint is not: either Docker is not running over there, or it is not listening where the endpoint says.
+
+**What to do:** Check Docker is running on that machine, and on the port the endpoint names.
+
+## `DOCKER-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The host was reached and would not accept the SSH login. This is about keys and accounts rather than about Docker — lemonfiber uses the SSH configuration you already have and makes no keys of its own.
+
+**What to do:** Connect to the host with ssh and read what it says, then try again.
+
+## `DOCKER-6`
+
+**Error.** A run that raises it exits with `1`.
+
+The endpoint names a transport lemonfiber cannot drive. Nothing was read and nothing was changed, because reading one machine while writing to another is worse than reaching neither.
+
+**What to do:** Point DOCKER\_HOST at an ssh:// or tcp:// endpoint, or at a local socket.
+
+## `DOCKER-7`
+
+**Error.** A run that raises it exits with `1`.
+
+A Docker context was named and this machine records no endpoint under that name. Nothing was read and nothing was changed, because falling back to the local daemon would answer about this machine while you were asking about another.
+
+**What to do:** List the contexts this machine has with docker context ls, and name one of those.
+
+## `DOCKER-8`
+
+**Error.** A run that raises it exits with `1`.
+
+A remote host did not answer, for a reason nothing here recognises. What the transport said is quoted beside it; it names that machine rather than this one.
+
+**What to do:** Read what the transport said. It is the most specific thing known about this.
+
+## `DOCKER-9`
+
+**Error.** A run that raises it exits with `1`.
+
+An ssh:// endpoint carries a password, a path, a query or a fragment, or a user, host or port no ssh destination may be. Nothing was run, read or changed.
+
+**What to do:** Write the endpoint as `ssh://user@host` or `ssh://user@host:port`.
+
+## `DOCKER-10`
+
+**Error.** A run that raises it exits with `1`.
+
+An ssh:// engine is reached through the system ssh client, and no ssh program was found where this machine looks for programs. Nothing was read or changed.
+
+**What to do:** Install the OpenSSH client, so that ssh runs when typed in a terminal.
+
+{/* end of list */}

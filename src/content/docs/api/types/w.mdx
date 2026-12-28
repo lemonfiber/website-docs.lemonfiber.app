@@ -1,0 +1,309 @@
+---
+title: "Payload types, W"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types w */}
+
+### `Waiting` {#type-Waiting}
+
+A service held back until the operator gives what it needs to start.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `service` | `string` | yes | The service. |
+| `wants` | array of [`Wanted`](./w.mdx#type-Wanted) | yes | Everything it waits for. |
+
+### `WalkthroughReport` {#type-WalkthroughReport}
+
+What a first-content walkthrough did — the whole of it, narrated line by line as it happened and gathered here so the ending can be rendered, serialised and exited on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `already_here` | `boolean` | yes | Whether what was asked for was already here, and so was not acquired again. |
+| `handover` | [`Handover`](./h.mdx#type-Handover) or `null` | no | Where it leaves the operator, where it worked. |
+| `in_background` | `boolean` | yes | Whether the download was handed to the background rather than waited out. |
+| `item` | `string` or `null` | no | What it walked, where it got as far as choosing something. |
+| `lines` | array of [`Line`](./l.mdx#type-Line) | yes | Every line it said, in order — the same lines the operator watched arrive, kept so a machine-readable run is not a silent one. |
+| `link` | [`Link`](./l.mdx#type-Link) or `null` | no | What the import did with the file, where it got that far. |
+| `proves` | `string` | yes | What it set out to prove, said so the operator knows what they watched. |
+| `shape` | [`Shape`](./s-1.mdx#type-Shape) | yes | Which walk this was. |
+| `state` | [`WalkthroughState`](./w.mdx#type-WalkthroughState) | yes | Where it ended up. |
+| `stopped` | [`Stopped`](./s-2.mdx#type-Stopped) or `null` | no | Where and why it stopped, where it did. |
+| `suggestions` | array of `string` | yes | What could have been walked instead, where nothing was chosen — the safe first attempts, so an operator with an empty library is not left guessing. |
+
+### `WalkthroughState` {#type-WalkthroughState}
+
+What has become of a walkthrough.
+
+One of these:
+
+- `"offered"`: Presented at the end of setup, not yet answered.
+- `"skipped"`: Declined. Available later, and carrying no penalty — a stack that was set up is set up whether or not anyone watched it fetch something.
+- `"searching"`: Looking for releases.
+- `"grabbing"`: Sending a release to the download client.
+- `"downloading"`: The download is running.
+- `"importing"`: Moving the finished download into the library.
+- `"complete"`: It is in the library and playable.
+- `"failed"`: Stopped at a named step, with a diagnosis.
+- `"abandoned"`: The operator left part-way. Whatever was in flight stays in flight.
+
+### `WalkthroughStep` {#type-WalkthroughStep}
+
+One step of the walk, ordered from picking something to watching it play.
+
+One of these:
+
+- `"choosing"`: Picking something to add, and confirming it is not already here.
+- `"searching"`: The indexers are being searched for releases.
+- `"grabbing"`: A release is being sent to the download client.
+- `"downloading"`: The download is running.
+- `"importing"`: The curator is moving the finished download into the library.
+- `"scanning"`: The media server is being told to look at what arrived.
+- `"available"`: It is in the library and playable.
+
+### `Wanted` {#type-Wanted}
+
+One thing a service waits for, never with its value.
+
+One of these:
+
+- `kind: "setting"`: A setting only the operator holds, or one holding a value outside its choices.
+  - `choices`, array of `string` or `null`, optional: The values it accepts, where it declares choices.
+  - `setting`, `string`: The setting.
+- `kind: "secret"`: A secret nobody has entered.
+  - `secret`, `string`: The secret, by its name in the secret store.
+- `kind: "service"`: The service it runs through, which is held back itself.
+  - `service`, `string`: That service.
+
+### `WatchedReport` {#type-WatchedReport}
+
+A player's report of how far a member got, as the media server now holds it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ended` | `boolean` | yes | Whether it was recorded as finished. |
+| `id` | `string` | yes | The title or episode, by the identifier the shelf lists it under. |
+| `position` | `integer` (uint64, ≥ 0) | yes | How far in, in whole seconds, as recorded. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+
+### `WatchedTarget` {#type-WatchedTarget}
+
+One monitor, and what it covers where lemonfiber made it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `active` | `boolean` | yes | Whether it is checking, rather than only defined. |
+| `covers` | [`Covers`](./c.mdx#type-Covers) or `null` | no | What it covers, by the record of what lemonfiber provisioned; absent for a monitor lemonfiber did not make. |
+| `heartbeat` | [`Heartbeat`](./h.mdx#type-Heartbeat) or `null` | no | A heartbeat's interval, grace and last check-in. |
+| `kind` | [`MonitorKind`](./m.mdx#type-MonitorKind) | yes | How it checks. |
+| `last_reading` | `integer` or `null` (uint64, ≥ 0) | no | When it last took a reading, in seconds since the Unix epoch, where it ever has. |
+| `name` | `string` | yes | Its own name in the watcher. |
+| `path` | [`WatchPath`](./w.mdx#type-WatchPath) or `null` | no | Which path an entry point's monitor watches. |
+| `since` | `integer` (uint64, ≥ 0) | yes | Since when, in seconds since the Unix epoch. |
+| `state` | [`WatchState`](./w.mdx#type-WatchState) | yes | What it sees. |
+| `unconfigured` | [`Unconfigured`](./u.mdx#type-Unconfigured) or `null` | no | What it was asked to watch and what it watches instead, where it does not watch what it should. |
+
+### `WatcherReport` {#type-WatcherReport}
+
+Which part watches the stack from outside it, whether it answers, and what each of its monitors sees beside what it covers.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `monitors` | array of [`WatchedTarget`](./w.mdx#type-WatchedTarget) | no | Every monitor it holds, the operator's and lemonfiber's. |
+| `reachable` | `boolean` | yes | Whether the watcher answers. False is coverage nobody can see, never all clear. |
+| `read_at` | `integer` (uint64, ≥ 0) | yes | When it was asked, in seconds since the Unix epoch. |
+| `uncovered` | array of [`Covers`](./c.mdx#type-Covers) | no | Every critical service and household entry point no active monitor covers. |
+| `unreachable_because` | `string` or `null` | no | Why it does not answer, where it does not. |
+| `watcher` | `string` or `null` | no | The plugin filling `status.watch`, where one does. |
+
+### `WatchPath` {#type-WatchPath}
+
+Which path an entry point's monitor watches.
+
+One of these:
+
+- `"household"`: The address the household is handed.
+- `"internal"`: The address the stack's own network reaches it at.
+
+### `WatchState` {#type-WatchState}
+
+What a monitor sees.
+
+One of these:
+
+- `"up"`: What it watches answered.
+- `"down"`: What it watches failed as many checks as it alarms after.
+- `"pending"`: What it watches failed a check, and fewer than it alarms after.
+- `"paused"`: It is not checking.
+- `"expected-down"`: What it covers is stopped on purpose.
+- `"not-reporting"`: It holds no reading newer than its interval and grace.
+
+### `Wedge` {#type-Wedge}
+
+Why a download is unhealthy.
+
+One of these:
+
+- `"stalled"`: Connected, with nothing moving and no source to move it.
+- `"slow"`: Moving, but so slowly its estimate runs past what is allowed.
+- `"failed"`: The client or the curator gave up on it.
+- `"stuck-on-metadata"`: A torrent that has not resolved what it is.
+- `"orphaned"`: In a client under a curator's category, and in no curator's queue.
+
+### `Wedged` {#type-Wedged}
+
+One unhealthy item, as the latest pass found it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `added_at` | `integer` or `null` (uint64, ≥ 0) | no | When it was added, in seconds since the Unix epoch, where anything says. |
+| `class` | [`Wedge`](./w.mdx#type-Wedge) | yes | Why it is unhealthy. |
+| `in_grace_until` | `integer` or `null` (uint64, ≥ 0) | no | Until when it is left alone as newly added, where it still is. |
+| `next` | array of [`Act`](./a.mdx#type-Act) or `null` | no | What the next run would do to it, where healing is on. |
+| `release` | `string` | yes | The release, by its name in the client. |
+| `service` | `string` | yes | The curator it is queued with, or the client holding it where none is. |
+| `strikes` | `integer` (uint32, ≥ 0) | yes | How many consecutive passes have flagged it for this reason. |
+| `title` | `string` or `null` | no | The title it is for, where a curator holds it. |
+| `why` | `string` | yes | Why, in words. |
+
+### `WhenExceeded` {#type-WhenExceeded}
+
+What to do when a declared cap is reached.
+
+One of these:
+
+- `"pause"`: Stop fetching until the month turns over.
+- `"throttle"`: Keep going, slowly, so what is half-finished can finish.
+- `"continue"`: Carry on. Some caps cost money and some only cost speed.
+
+### `Whose` {#type-Whose}
+
+Who settled a contest between claimants.
+
+One of these:
+
+- `"stack"`: The stack shipped the choice, in the file the operator can read.
+- `"operator"`: The operator chose, and the change is in the journal.
+
+### `Why` {#type-Why}
+
+Whether a walkthrough is worth offering to this stack, and which one.
+
+One of these:
+
+- Offer this shape of walk.
+  - `offer`, [`Shape`](./s-1.mdx#type-Shape)
+- Do not offer. What is missing first, said as the reason it would have stopped at.
+  - `not`, [`Reason`](./r.mdx#type-Reason)
+
+### `Wired` {#type-Wired}
+
+One of the stack's links, answered.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `by` | `string` | yes | The service the link runs from — what asked — or `lemonfiber` where the core asks a capability over its contract that nothing the stack carries asks. |
+| `origin` | [`ValueOrigin`](./v.mdx#type-ValueOrigin) | yes | Where the service that asked came from: this build's stack, or a named plugin. |
+| `reaches` | [`Reaches`](./r.mdx#type-Reaches) | yes | What it reaches. |
+
+### `Wiring` {#type-Wiring}
+
+One connection, and how it turned out.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `connection` | `string` | yes | What was being connected, such as `SABnzbd into Sonarr`. |
+| `severity` | [`SeedSeverity`](./s-1.mdx#type-SeedSeverity) | yes | How serious the outcome is — information by default, a warning where the connection breaks the stack. |
+| `state` | [`SeedState`](./s-1.mdx#type-SeedState) | yes | How it turned out. |
+
+### `WiringContest` {#type-WiringContest}
+
+An ask several services claim and nothing has chosen between, so it reaches nothing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `by` | `string` | yes | The service that asked. |
+| `capability` | `string` | yes | What it asked for. |
+| `claimants` | array of `string` | yes | Every claimant, named — a plugin's with the plugin beside it. |
+
+### `WiringReport` {#type-WiringReport}
+
+What this stack wires to what.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `unfilled` | array of [`Unfilled`](./u.mdx#type-Unfilled) | yes | Every capability something asks for and nothing fills, naming what asked.<br>Repeated out of the links above rather than left to be found among them: a stack with one unfilled ask among twenty working ones is a stack whose one problem is a line in a list, and a consumer that had to notice it would be the reason nobody did. |
+| `wired` | array of [`Wired`](./w.mdx#type-Wired) | yes | Every link, in the order the stack declares them. |
+
+### `WiringSettled` {#type-WiringSettled}
+
+How an ask was settled.
+
+One of these:
+
+- `settled: "outright"`: One claimant, and nothing to settle.
+- `settled: "each"`: Every claimant, because the link asked for all of them rather than one.
+- `settled: "contested"`: Several claimants and the link asked for one. Refused until somebody chooses: install order, precedence and recency are each a way of being right most of the time, and the times they are wrong are somebody's stack answering to the wrong software.
+  - `claimants`, array of `string`: Every candidate, named, so a choice is made from a list.
+- `settled: "chosen"`: Several claimants, and a choice is recorded.
+  - `over`, array of `string`: The ones not chosen, so the choice reads as a choice.
+  - `whose`, [`Whose`](./w.mdx#type-Whose): Who chose.
+  - `why`, `string` or `null`, optional: Why, where the chooser said.
+- `settled: "unfilled"`: Nothing claims it. What asked is named beside this, which is the point.
+- `settled: "declined"`: The operator chose that nothing fills it.
+  - `over`, array of `string`: Every claimant passed over.
+
+### `WizardReport` {#type-WizardReport}
+
+Where a setup run stands, and what it is still asking for.
+
+The answer to every step of setup driven from outside this process: a surface asks where the walk is, submits one answer, and is told where the walk is now. Nothing here is a copy of the wizard's own state — it is read off the wizard each time, so a surface cannot hold a stale one and act on it.
+
+The answers themselves are never in it. Setup gathers an indexer key and a provider password, and this report is one a script can log, so it says what was decided and never what was entered — the same line `SetupReport` holds. What will be written is in `plan`, with every credential withheld exactly as `config show` withholds one.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `asks` | `boolean` | yes | Whether that step asks a question, as opposed to only informing. |
+| `at` | [`WizardStep`](./w.mdx#type-WizardStep) | yes | The step the operator is on. |
+| `guard` | array of [`GuardQuestion`](./g.mdx#type-GuardQuestion) | yes | What the VPN step asks of the egress guard where one carries the torrents, in the order it asks it: empty where nothing fills the guard or it asks nothing. |
+| `house` | [`SetupHouse`](./s-1.mdx#type-SetupHouse) | yes | The house's zone and locale: the ones the operator confirmed or gave, or the ones proposed from the host's where none are yet. |
+| `offered` | `boolean` | yes | Whether this machine has setup left to do. False once configuration exists and nothing is part-way through, which is when a surface directs the operator to reconfiguration instead of asking the first question again. |
+| `phase` | [`Phase`](./p-1.mdx#type-Phase) | yes | Where this run stands in its lifecycle. `applying` read back here means an apply stopped part-way, because an apply that is still running is one this answer is waiting on. |
+| `plan` | array of [`SettingReport`](./s-1.mdx#type-SettingReport) | yes | What applying will write, in the order it will be written, with any value nobody has argued for showing withheld. |
+| `proof` | [`Validation`](./v.mdx#type-Validation) or `null` | no | What proving the credential just given came to, where one was given.<br>Setup tests an indexer key and a Usenet login against their live services as they are entered, and this is what the service answered — never what was entered. One the service refused, or that nothing answered for, is refused rather than kept, so a kept one was accepted. Absent for every other answer, and for a step that gave none. |
+| `ready_for_review` | `boolean` | yes | Whether every applicable question is answered, so the plan can be applied. |
+| `rehearsed` | [`Ran`](./r.mdx#type-Ran) | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `setup` | [`SetUp`](./s-1.mdx#type-SetUp) | yes | Whether this stack is set up: a previous run left setup part-way, nothing is configured and no setup has begun, or it is configured. |
+| `storage` | [`StorageFinding`](./s-2.mdx#type-StorageFinding) or `null` | no | What testing the data location just given found, where one was given.<br>Absent for every other answer. A location that does not hardlink is still kept, because whether to use it anyway is the operator's to decide once they have read this. |
+| `unanswered` | array of [`WizardStep`](./w.mdx#type-WizardStep) | yes | Every question that applies on this machine and has no answer yet, in the order they are put. |
+| `written` | array of `string` | yes | What an apply that stopped part-way had already written, each said plainly.<br>The partial state a recovery is chosen about, so whoever chooses has seen it. Empty for every other phase, and empty too for an apply that stopped before it wrote anything. |
+
+### `WizardStep` {#type-WizardStep}
+
+A step of setup, in the order the operator meets it.
+
+Some steps only inform (they detect and state, and the operator acknowledges); others ask a question whose answer the wizard records. The apply-and-onward steps — writing config, pulling images, wiring services — are not modelled here yet: they arrive with the features they drive, and this machine covers the read-only phase that precedes them.
+
+One of these:
+
+- `"welcome"`: States what is about to happen and roughly how long it takes. Informs.
+- `"preflight"`: Detects the environment: OS, Docker, Compose, daemon reachability; and proposes the house's zone and locale from the host's, for the operator to confirm or change.
+- `"prerequisites"`: The account checklist derived from the protocol choice. Informs.
+- `"protocols"`: Usenet, torrents, both, or neither.
+- `"vpn"`: Whether a VPN carries the torrent traffic. Asked only where torrents were chosen, and after the checklist has explained what one is for.
+- `"data-location"`: Where downloads and the library are kept.
+- `"credentials"`: The indexer credential, tested against the live service. Asked only where a download protocol was chosen.
+- `"provider"`: The Usenet provider login, tested over NNTP. Asked only where Usenet was chosen.
+- `"service-user"`: The user and group the containers run as. Asked only where it is visible.
+- `"library"`: Whether to run the media server, and if so how.
+- `"household"`: Whether others in the home will use it.
+- `"notifications"`: How much the operator wants to be told about — one question, three presets.
+- `"autostart"`: Whether to start on boot.
+- `"review"`: The complete summary, before anything is written. Informs.
+
+{/* end of list */}

@@ -6,10 +6,74 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised while handing a long-running command to this machine's service manager, or reading what it already holds.
 
-<CodeTable family="HOST" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes HOST */}
+
+## `HOST-1`
+
+**Warning.** A run that raises it exits with `1`.
+
+This machine has no service manager lemonfiber can configure. The command can still be run, and it will still stop when the terminal running it closes.
+
+**What to do:** Keep the command running yourself, or arrange it with whatever this system uses to start things at login.
+
+## `HOST-2`
+
+**Error.** A run that raises it exits with `1`.
+
+A service definition could not be written. Nothing was installed, so nothing is running and nothing was left behind.
+
+**What to do:** Check that the directory exists and belongs to you, then try again.
+
+## `HOST-3`
+
+**Error.** A run that raises it exits with `1`.
+
+The service manager refused what it was asked. The definition that had been written was removed again, so nothing is half-installed.
+
+**What to do:** Read what it said below, then try again once that is dealt with.
+
+## `HOST-4`
+
+**Error.** A run that raises it exits with `1`.
+
+This machine will not say where lemonfiber keeps its own files.
+
+**What to do:** Set a home directory for this account, then install it again.
+
+## `HOST-5`
+
+**Error.** A run that raises it exits with `1`.
+
+This run cannot say where its own program is, so there is nothing to name in a service definition.
+
+**What to do:** Run this again from an installed copy of lemonfiber rather than a piped one.
+
+## `HOST-6`
+
+**Error.** A run that raises it exits with `1`.
+
+The guard is to be hosted against nothing — it was not told what to guard.
+
+**What to do:** Name the forms to guard, as you would when running the guard yourself.
+
+## `HOST-7`
+
+**Error.** A run that raises it exits with `1`.
+
+The service named is no installed run-and-exit service, so it has no times to run at.
+
+**What to do:** Name a service an installed plugin declares a schedule for.
+
+## `HOST-8`
+
+**Warning.** A run that raises it exits with `1`.
+
+What a run-and-exit service runs to do was not done: its last run did not exit zero, or its schedule setting names no time it runs at.
+
+**What to do:** Read what its last run wrote, deal with it, then run it again.
+
+{/* end of list */}

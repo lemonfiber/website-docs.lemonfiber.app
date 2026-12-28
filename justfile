@@ -19,6 +19,15 @@ hooks:
 #                                   taken
 #   CodeQL, gitleaks, osv-scanner,  forge-side
 #   sonar, label
-ci: hooks
+ci: hooks check
     npx --yes markdownlint-cli2 "**/*.md"
     typos
+
+# The check `lists`: the generator's own tests, then every page as the site shows it.
+check:
+    python3 -m unittest discover --start-directory scripts --pattern 'test_*.py'
+    python3 scripts/lists.py check
+
+# Write every list on the pages from the release `scripts/lemonfiber.toml` names.
+lists:
+    python3 scripts/lists.py write

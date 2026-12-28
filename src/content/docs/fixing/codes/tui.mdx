@@ -6,10 +6,18 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by the interactive surface. See [the TUI](../../commands/the-tui.md).
 
-<CodeTable family="TUI" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes TUI */}
+
+## `TUI-1`
+
+**Error.** A run that raises it exits with `1`.
+
+A screen could not be drawn. The terminal stopped accepting output, which usually means it was closed or resized out from under the process.
+
+**What to do:** Run it again in a terminal that stays open.
+
+{/* end of list */}

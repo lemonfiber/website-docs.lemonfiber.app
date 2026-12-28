@@ -6,10 +6,42 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised where the chosen quality preset and the world disagree. See [quality presets](../../running/quality-presets.md).
 
-<CodeTable family="QUAL" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes QUAL */}
+
+## `QUAL-1`
+
+**Warning.** A run that raises it exits with `1`.
+
+The free space is thin for the chosen preset — it holds only a few hours of content at that quality. Nothing is broken and nothing already downloaded is affected; new acquisitions will simply fill the disk quickly.
+
+**What to do:** Free space, move the data location to a larger volume, or choose a lighter preset for the media that does not need it.
+
+## `QUAL-2`
+
+**Warning.** A run that raises it exits with `1`.
+
+Releases exist for wanted content and the chosen preset wants none of them. The indexer is working; the preset is stricter than what can be found.
+
+**What to do:** Choose a less demanding preset for that media, or wait for a matching release. The content stays wanted either way.
+
+## `QUAL-3`
+
+**Warning.** A run that raises it exits with `1`.
+
+A clean search turned up nothing at all for wanted content. The indexer answered — this is not an indexer failure — there is simply nothing to grab yet.
+
+**What to do:** Check the indexer carries this content, or wait. No action is needed if it is merely not out yet.
+
+## `QUAL-4`
+
+**Error.** A run that raises it exits with `1`.
+
+The quality sync did not show or put back the preset over the hand-edited configuration, so the edit stands as it was.
+
+**What to do:** Check the quality sync is running with lemonfiber status, then ask again.
+
+{/* end of list */}

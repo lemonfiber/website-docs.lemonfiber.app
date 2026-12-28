@@ -6,8 +6,6 @@ sidebar:
   order: 4
 ---
 
-import ExtensionPoints from "../../../components/ExtensionPoints.astro";
-
 Most of what a plugin declares is about its own service. An **extension point**
 is different: a published place where a plugin may add a row to lemonfiber
 itself. At the revision this site pins there are two extension points, and both
@@ -44,4 +42,32 @@ Read out of `contract/extension-points.json` at the revision this site pins,
 which is also what `lemonfiber plugin extension-points` prints. The fields a row
 carries are defined in [the manifest](./the-manifest.mdx#manifest-Contribution).
 
-<ExtensionPoints />
+{/* list: extension-points */}
+
+### `doctor.check`
+
+A check the doctor runs, alongside the bundled ones.
+
+- **A plugin declares:** `doctor.contribute`
+- **It lands in:** the diagnostics register
+- **It is run by:** the check engine — independent, bounded, four verdicts, a remedy on anything that does not pass
+- **Every row carries:** `id`, `title`, `category`, `request`, `expect`, `why`, `fixture`
+- **A row may carry:** `timeout_s`, `service`, `expected`
+- `timeout_s` runs from 1 to 30, and is 10 when a row leaves it out
+- `category` is one of `environment`, `storage`, `network`, `vpn`, `credentials`, `services`, `providers`, `queue`, `config`
+
+Ids the bundled rows already hold: `config.claimed`, `config.claimed.`, `config.compose-retired`, `config.credential-permissions`, `config.download-client`, `config.household-telling`, `config.overlay`, `config.overlay-retired`, `credentials.`, `credentials.indexer`, `environment.api`, `environment.autostart`, `environment.compose`, `environment.engine`, `environment.network-bridge`, `network.bindings`, `network.proxy-names`, `providers.indexer.`, `providers.indexers`, `providers.usenet`, `providers.usenet.`, `services.astray`, `services.astray.`, `services.decline-key`, `services.egress`, `services.household-asking`, `services.move-offered`, `services.plex-link`, `services.quality-guides`, `services.releases`, `services.releases.`, `services.request-gate-record`, `services.seasons`, `services.seasons.`, `services.waiting`, `storage.hardlinks`, `storage.mode`, `storage.permissions`, `storage.quality-headroom`, `storage.single-mount`, `storage.space`, `vpn.egress-match`, `vpn.egress-sources`, `vpn.killswitch`, `vpn.port-forward`, `vpn.port-forward-client`, `vpn.tunnel`, `vpn.tunnel-restored`, `vpn.unprotected`. One that ends in a point holds every id under it.
+
+### `doctor.remedy`
+
+What to do about a contributed check that did not pass.
+
+- **A plugin declares:** `doctor.contribute`
+- **It lands in:** the remedies a finding carries
+- **It is run by:** the error renderer — rendered, never executed
+- **Every row carries:** `id`, `for`, `action`, `why`
+- **A row may carry:** `detail`
+
+No bundled row holds an id here.
+
+{/* end of list */}

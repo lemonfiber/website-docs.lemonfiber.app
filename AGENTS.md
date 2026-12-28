@@ -23,11 +23,14 @@ pages link to each other; the spec page for this repo is
 lists come from the repository that holds what they describe; a copy here would
 be a second answer to the same question.
 
+**A list is written by the generator.** What stands between `{/* list: … */}` and
+`{/* end of list */}` comes from lemonfiber's published files; `just lists` writes it.
+
 ## Before you push
 
 ```sh
 just ci
 ```
 
-It runs markdownlint and typos, as the shared `gates` workflow does on every pull
-request, and turns this clone's git hooks on.
+It checks every list on the pages, runs markdownlint and typos as the shared `gates`
+workflow does on every pull request, and turns this clone's git hooks on.
