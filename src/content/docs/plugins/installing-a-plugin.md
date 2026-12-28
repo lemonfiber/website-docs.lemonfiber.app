@@ -109,9 +109,8 @@ something puts the old version back first.
 
 Before anything is written, the old version is kept: its record, its files, and a
 copy of the data of each service that moves to another image or that the new version
-no longer has. Without room for that
-copy, or where lemonfiber may not read those files, the update is refused and
-nothing changes.
+no longer has. Without room for that copy, or where Docker cannot hand those files
+over, the plugin is not updated, and the old version keeps running as it was.
 
 ## Undo an update
 
