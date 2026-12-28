@@ -82,18 +82,34 @@ $ lemonfiber setup --yes \
 ```
 
 A non-interactive run that is missing a flag it needs is told which flag, rather
-than left waiting on input that will never arrive. `--dry-run` says what would
-happen and changes nothing.
+than left waiting on input that will never arrive. `lemonfiber setup --status`
+says where setup stands and what applying would write, and changes nothing.
+
+`--yes` confirms the review, and installs nothing. The first start installs parts
+this machine has never run, such as the media server, and only your own yes does
+that. So on a new machine setup saves the settings, starts nothing and exits
+with 1. It ends with the two commands that go on, the first one whole, with the
+offer and every approval it asks for:
+
+```sh
+$ lemonfiber up tv --offer <offer> --approve <value@destination>
+$ lemonfiber seed
+```
+
+A script reads the same with `--json`. The last document setup prints is the
+answer `lemonfiber up` gives: `offer`, and `approvals` for each part under
+`installing`. Read what it asks before you pass it on.
 
 The full list of flags is in [Every command](../commands/every-command/).
 
 ## After setup finishes
 
 Setup starts the stack and waits for the services to become healthy, so by the
-time it returns you have something running. It does not connect the services to
-each other, so that comes first.
+time it returns you have something running. It connects the services to each
+other too, and says so where a connection is still to be made. Then, or after an
+unattended setup:
 
-**Wire the services to each other.**
+**Finish the wiring.**
 
 ```sh
 $ lemonfiber seed
