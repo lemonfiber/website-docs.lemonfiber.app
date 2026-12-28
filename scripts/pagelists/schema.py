@@ -140,8 +140,11 @@ def _field_lines(one: Field, link: Link, depth: int) -> list[str]:
     what = markdown.in_item(one.description)
     shown = f"{'  ' * depth}- {markdown.code(one.name)}, {type_of(one.type, link)}"
     shown += "" if one.required else ", optional"
-    beneath = [line for each in fields_of(one.type) for line in _field_lines(each, link, depth + 1)]
-    return [f"{shown}: {what}" if what else shown, *beneath]
+    lines = [f"{shown}: {what}" if what else shown]
+    held = fields_of(one.type)
+    if not held:
+        return lines
+    return lines + [line for each in held for line in _field_lines(each, link, depth + 1)]
 
 
 def _in_cell(one: Field, link: Link) -> str:
@@ -170,10 +173,12 @@ def field_table(fields: list[Field], link: Link) -> str:
 
 
 def _variant_lines(one: Variant, link: Link) -> list[str]:
-    named = json.dumps(one.value, ensure_ascii=False) if one.value is not None else ""
-    head = markdown.code(f"{one.tag}: {named}" if one.tag else named) if named else ""
+    head = ""
     if one.type is not None:
         head = type_of(one.type, link)
+    elif one.value is not None:
+        named = json.dumps(one.value, ensure_ascii=False)
+        head = markdown.code(f"{one.tag}: {named}" if one.tag else named)
     said = markdown.in_item(one.description)
     lines = [f"- {': '.join(part for part in (head, said) if part)}"]
     return lines + [line for each in one.fields for line in _field_lines(each, link, 1)]

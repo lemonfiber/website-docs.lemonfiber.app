@@ -10,7 +10,7 @@ SPECIAL = re.compile(r"([\\`*_{}\[\]<>|~#&$])")
 CODE_SPAN = re.compile(r"(`[^`]+`)")
 LINK = re.compile(r"\[([^\]]{1,200})\]\(([^)\s]{1,500})\)")
 REFERENCE = re.compile(r"\[(`[^`]+`)\](?!\()")
-STRONG = re.compile(r"\*\*(\S(?:.*?\S)?)\*\*", re.DOTALL)
+STRONG = re.compile(r"\*\*(?!\s)((?:(?!\*\*).)+)(?<!\s)\*\*", re.DOTALL)
 EMPHASIS = re.compile(r"\*([^*\s](?:[^*]*[^*\s])?)\*")
 STARTS_A_BLOCK = re.compile(r"^(?:([-+:=!])|(\d{1,9})([.)]))")
 STARTS_CODE = re.compile(r"^(import|export)\b")
@@ -53,12 +53,12 @@ def _line(paragraph: str, *, links: bool, cell: bool) -> str:
 
     def aside(found: re.Match) -> str:
         spans.append(code(found[0][1:-1], cell=cell))
-        return f"\0{len(spans) - 1}\0"
+        return f"\x00{len(spans) - 1}\x00"
 
     words = CODE_SPAN.sub(aside, REFERENCE.sub(r"\1", paragraph))
     for marks in (STRONG, EMPHASIS):
         words = marks.sub(r"\1", words)
-    line = re.sub("\0(\\d+)\0", lambda at: spans[int(at[1])], _words(words, links=links)).strip()
+    line = re.sub("\x00(\\d+)\x00", lambda at: spans[int(at[1])], _words(words, links=links)).strip()
     if STARTS_CODE.match(line):
         raise Unwritable(f"a paragraph starts as code does: {line[:60]!r}")
     start = STARTS_A_BLOCK.match(line)

@@ -76,8 +76,10 @@ def codes_with(asked: Asked) -> str:
 
 
 def _kinds(files: Files) -> dict[str, dict]:
+    """Every payload kind's schema, by its name."""
     index = files.json("contract/web-api/index.json")["kinds"]
-    return {name: files.json(f"contract/web-api/{path}") for name, path in sorted(index.items())}
+    found = _some(sorted(index.items()), "payload kind")
+    return {name: files.json(f"contract/web-api/{path}") for name, path in found}
 
 
 def _definition(files: Files, name: str) -> dict:
@@ -114,7 +116,7 @@ def kinds(asked: Asked) -> str:
         ["Kind", "In one line"],
         [
             [markdown.code(name), _summary(asked.files, kind)]
-            for name, kind in _some(list(_kinds(asked.files).items()), "payload kind")
+            for name, kind in _kinds(asked.files).items()
         ],
     )
 
@@ -159,7 +161,7 @@ def payloads(asked: Asked) -> str:
         ["Kind", "What data holds"],
         [
             [markdown.code(name), schema.type_of(_data(kind), _type_link)]
-            for name, kind in _some(list(_kinds(asked.files).items()), "payload kind")
+            for name, kind in _kinds(asked.files).items()
         ],
     )
 
@@ -183,7 +185,7 @@ def types(asked: Asked) -> str:
 
 def envelope(asked: Asked) -> str:
     """The wrapper every payload arrives in, as every kind declares it."""
-    each = _some([schema.fields_of(kind) for kind in _kinds(asked.files).values()], "payload kind")
+    each = [schema.fields_of(kind) for kind in _kinds(asked.files).values()]
     said = [{(one.name, one.required, one.description) for one in fields} for fields in each]
     shared = [
         one
