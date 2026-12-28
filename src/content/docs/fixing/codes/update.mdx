@@ -13,6 +13,11 @@ cost; `--confirm` takes the steps, behind a backup that is a precondition rather
 Nothing here reaches a registry — what a service would move to ships inside the binary, so the
 only question asked of the machine is which version each service stands on now.
 
+`UPDATE-4`, `UPDATE-6` and `UPDATE-7` are also raised by `lemonfiber plugin update`, which
+keeps the old version and its data before it writes anything. `UPDATE-8` is raised by any
+command that starts or changes something, while an update of a plugin that was cut off
+cannot be put back.
+
 <CodeTable family="UPDATE" />
 
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.

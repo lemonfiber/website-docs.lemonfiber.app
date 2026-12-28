@@ -104,7 +104,51 @@ installed version comes off the way a removal takes it, the new one goes on the
 way an install puts it on — proved, and held against the stack's checks as they
 read before the update began — and the record is written last. If the new
 version does not hold, it is put back and the old version is restored from its
-record. At every moment the machine is on one version or the other.
+record, with the data it had. At every moment the machine is on one version or the
+other. If the machine stops halfway, the next command that starts or changes
+something puts the old version back first.
+
+Before anything is written, the old version is kept: its record, its files, and a
+copy of the data of each service that moves to another image. Without room for that
+copy, or where lemonfiber may not read those files, the update is refused and
+nothing changes.
+
+## Undo an update
+
+```sh
+lemonfiber history
+lemonfiber undo <STAMP> --dry-run
+lemonfiber undo <STAMP>
+```
+
+`history` shows the update with its stamp, and whether it can still be undone. The
+undo puts the old version back on and proves it, as an update does with a new one.
+If it does not hold, the newer version comes back.
+
+**The data goes back too**, to just before the update, for each service that moved
+to another image: a service may have converted its data for the newer version, and
+the older one may not be able to read that. What was stored since is set aside, and
+comes back if you undo the undo. The rehearsal names each service and the moment
+its data goes back to.
+
+- Passwords and keys stay as they are today. If only the old data holds one you
+  replaced since, the undo is refused and names it.
+- Accounts are data. If the plugin holds your household's accounts, changes made
+  since the update go back. People you removed since are removed again before
+  anybody can sign in.
+- Run `lemonfiber seed` afterwards. It gives other services again what they had
+  since the update.
+
+One old version is kept for each plugin: the one its last update replaced. It stays
+for as long as `history` shows the update. To keep it for a number of days instead,
+or not at all with `0`:
+
+```sh
+lemonfiber settings set LEMONFIBER_PLUGIN_UNDO_DAYS=30
+```
+
+It says what changes and prints a name for that offer; answering with
+`--offer <NAME>` records it.
 
 ## Remove it
 
