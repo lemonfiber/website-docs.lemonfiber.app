@@ -46,22 +46,50 @@ $ lemonfiber update stack
 
 A bare run changes nothing. It says which services would move, from which
 version to which, how large each step is, and which of them migrate state and so
-cannot be walked back. To take the steps:
+cannot be walked back. A step that needs an approval of its own, such as a part
+that asks for a device, is listed with it. To take the steps:
 
 ```sh
 $ lemonfiber update stack --confirm
 ```
 
-A backup is taken first, while nothing can be writing to a database. The
-services then move one at a time, in the order the manifest declares them, and
-each is proven to answer before the next is touched. A failure stops the run
-where it is, so one service that would not come back is diagnosable rather than
-twelve at once. `--service` moves one service instead of every one with an
-update, and `--wait` lets anything still downloading finish before the services
-stop.
+Where a step needs an approval, the bare run ends with the whole command to use,
+each `--approve` in it. A part whose approval you leave out is not moved, and an
+approval you gave when you installed a part is not asked for again.
+
+A backup is taken first, while nothing can be writing to a database. The stack is
+stopped while that backup is made, so nobody can watch, listen or ask during it.
+A stack that was stopped before the update stays stopped after it, and the update
+says what starts it.
+
+The services the stack runs itself then move one at a time, in the order the
+manifest declares them, and each is proven to answer before the next is touched.
+A failure there stops the run where it is, so one service that would not come back
+is diagnosable rather than twelve at once. The parts installed as plugins move
+after them, once each of those runs again. One whose new version does not hold is
+put back on the version it had, and the others still move.
+
+`--service` moves one service instead of every one with an update, and `--wait`
+lets anything still downloading finish before the services stop.
 
 The versions it moves to are the ones this build of lemonfiber pins. A newer
 stack arrives with a newer lemonfiber, not on its own.
+
+### Until you update the stack
+
+After lemonfiber itself is updated, every part keeps running as the earlier
+release installed it. `lemonfiber up` and `lemonfiber doctor` name each part that
+is behind.
+
+The request gate and the decline service, the two parts that decide who gets in,
+do not wait for `update stack`. They move with the next start.
+
+### If the backup is not made
+
+Nothing is updated, and what ran is started again. The refusal is
+[`UPDATE-6`](../fixing/codes/update.mdx#update-6) where everything runs again, and
+[`UPDATE-4`](../fixing/codes/update.mdx#update-4), naming what is down, where
+something did not start.
 
 ## By hand
 
@@ -78,6 +106,9 @@ use, recreating the containers whose image changed:
 ```sh
 $ lemonfiber up tv
 ```
+
+A part installed as a plugin stays on the version it was installed at this way.
+Move it with `lemonfiber update stack`.
 
 Done this way, the backup is yours to take first:
 
