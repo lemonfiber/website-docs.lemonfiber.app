@@ -9,8 +9,7 @@ sidebar:
 Raised by `lemonfiber undo`, and `UNDO-3` also by any command that made a change
 and could not record it. A run of changes goes back whole or not at all, so every
 refusal `undo` makes comes before anything is reversed rather than part-way through.
-
-Undoing an update of a plugin can also end in `UNDO-3` after it began: where the older
+Undoing an update of a plugin is the one exception: it can also end in `UNDO-3` after it began: where the older
 version did not hold, the newer one is on again with its data, and the message says so.
 If it says **the household cannot come in**, neither version could be put on safely. The
 message gives the command that starts everything again; it puts the newer version back

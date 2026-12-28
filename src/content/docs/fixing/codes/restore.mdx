@@ -8,6 +8,11 @@ sidebar:
 
 Raised by `lemonfiber restore`. Every one of these refuses before anything is overwritten except `RESTORE-6` and `RESTORE-10`, which are the two that reach you with files already written.
 
+`RESTORE-14` comes from `lemonfiber doctor`, not from a restore. A restore of everything went
+over an update of a plugin that had been cut off, and moved what that update had kept out of
+the way: an earlier version with its data and passwords. The message names the directory.
+Delete it once you need nothing in it.
+
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
 
 {/* list: codes RESTORE */}

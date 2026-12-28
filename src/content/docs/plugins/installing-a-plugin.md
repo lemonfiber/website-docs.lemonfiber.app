@@ -108,7 +108,8 @@ other. If the machine stops halfway, the next command that starts or changes
 something puts the old version back first.
 
 Before anything is written, the old version is kept: its record, its files, and a
-copy of the data of each service that moves to another image. Without room for that
+copy of the data of each service that moves to another image or that the new version
+no longer has. Without room for that
 copy, or where lemonfiber may not read those files, the update is refused and
 nothing changes.
 
@@ -125,16 +126,26 @@ undo puts the old version back on and proves it, as an update does with a new on
 If it does not hold, the newer version comes back.
 
 **The data goes back too**, to just before the update, for each service that moved
-to another image: a service may have converted its data for the newer version, and
+to another image or that the update took off: a service may have converted its data for the newer version, and
 the older one may not be able to read that. What was stored since is set aside, and
 comes back if you undo the undo. The rehearsal names each service and the moment
 its data goes back to.
 
 - Passwords and keys stay as they are today. If only the old data holds one you
-  replaced since, the undo is refused and names it.
+  replaced since, the undo is refused and names it. If nobody can put the older one
+  back, because the service made it itself, the undo goes ahead and says what to do
+  about it.
 - Accounts are data. If the plugin holds your household's accounts, changes made
-  since the update go back. People you removed since are removed again before
-  anybody can sign in.
+  since the update go back. Nobody else can reach the plugin until everybody who
+  should stay out is out: people you removed since are removed again, and anybody
+  else who had left is switched off and named. An account that comes back without the
+  password it has now, or with one you had taken off it, is switched off too. The
+  report gives the command that switches a member on again: `lemonfiber reissue <NAME>`.
+- Somebody has to be able to manage the plugin, so its last administrator stays on,
+  and the report says so. If that account comes back without a password, the undo is
+  turned back.
+- If the accounts are held outside your machine, nobody is kept out and the report
+  says where they are.
 - Run `lemonfiber seed` afterwards. It gives other services again what they had
   since the update.
 

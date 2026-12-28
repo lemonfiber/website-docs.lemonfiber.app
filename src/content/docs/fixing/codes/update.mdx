@@ -14,6 +14,7 @@ only question asked of the machine is which version each service stands on now.
 `UPDATE-4` and `UPDATE-6` are also raised by `lemonfiber plugin update`, which keeps the old
 version and its data before it writes anything. `UPDATE-7` is raised by any command that
 starts or changes something, while an update of a plugin that was cut off cannot be put back.
+Stopping, a backup, uninstalling and restoring a whole backup still go ahead.
 When your machine starts, everything but that plugin starts anyway, and you are told.
 
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
