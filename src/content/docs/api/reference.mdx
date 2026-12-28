@@ -1,18 +1,15 @@
 ---
 title: The payload reference
 topic: build
-description: Every payload kind the pinned binary serves, and every type its data is built from, field by field — rendered from the contract artefact rather than written down.
+description: Every payload kind lemonfiber serves, and every type its data is built from, field by field — written from the contract artefact by a generator.
 sidebar:
   order: 3
 ---
 
-import Payloads from "../../../components/Payloads.astro";
-import Pinned from "../../../components/Pinned.astro";
-
-This page is not written. It is `contract/web-api/`, the contract lemonfiber
-generates from the Rust types that actually serialise each reply,
-read at the revision named at its foot and set out as tables. A field added
-upstream appears here when the pin moves, and nothing on this page can say a
+The lists here and on the pages of types are `contract/web-api/`, the contract
+lemonfiber generates from the Rust types that actually serialise each reply, set
+out by a generator from {/* list: release */}lemonfiber 0.19.2, at [`e51e616`](https://github.com/lemonfiber/lemonfiber/tree/e51e6161c2a6c222ce63e8fa6095fa3b5caaf631){/* end of list */}. A field added after
+that release appears here with the next one, and nothing in the lists can say a
 field exists that the artefact does not.
 
 That is also its limit. The artefact knows shapes and the doc comments written
@@ -23,9 +20,9 @@ the exact shape of a field.
 
 ## How to read it
 
-The first table maps each `kind` to the type its `data` is. Every type is then
-set out once, by name, however many kinds use it, and a type named in a field
-links to its own entry.
+The table maps each `kind` to the type its `data` is. Every type is set out once, by
+name, on one of the pages under [every type](#every-type-by-name), however many
+kinds use it, and a type named in a field links to its own entry.
 
 - A **required** field is always present. One that is not may be absent, and a
   type that includes `null` may also be present and empty — the two are
@@ -37,6 +34,168 @@ links to its own entry.
 - Numbers carry the width the Rust type has, such as `uint16`, and the bounds
   that follow from it.
 
-<Payloads />
+## Every kind, and the type its data is
 
-<Pinned />
+{/* list: payloads */}
+
+| Kind | What data holds |
+| --- | --- |
+| `admission` | [`Admitted`](./types/a.mdx#type-Admitted) |
+| `adoption` | [`AdoptReport`](./types/a.mdx#type-AdoptReport) |
+| `alert` | [`Alert`](./types/a.mdx#type-Alert) |
+| `alerts` | [`AlertReport`](./types/a.mdx#type-AlertReport) |
+| `approval` | [`ApprovalReport`](./types/a.mdx#type-ApprovalReport) |
+| `archives` | [`Listing`](./types/l.mdx#type-Listing) |
+| `askable` | [`AskableReport`](./types/a.mdx#type-AskableReport) |
+| `askable-kinds` | [`AskableKindsReport`](./types/a.mdx#type-AskableKindsReport) |
+| `asked` | [`AskedReport`](./types/a.mdx#type-AskedReport) |
+| `automations` | [`AutomationsReport`](./types/a.mdx#type-AutomationsReport) |
+| `backup` | [`BackupReport`](./types/b.mdx#type-BackupReport) |
+| `bandwidth` | [`Sharing`](./types/s-1.mdx#type-Sharing) |
+| `beside` | [`BesideReport`](./types/b.mdx#type-BesideReport) |
+| `boot` | [`BootReport`](./types/b.mdx#type-BootReport) |
+| `bundle` | [`Bundle`](./types/b.mdx#type-Bundle) |
+| `caller` | [`Calling`](./types/c.mdx#type-Calling) |
+| `capabilities` | [`Capabilities`](./types/c.mdx#type-Capabilities) |
+| `catalogue` | [`CatalogueReport`](./types/c.mdx#type-CatalogueReport) |
+| `certificate` | [`CertificateReport`](./types/c.mdx#type-CertificateReport) |
+| `channels` | [`ChannelsReport`](./types/c.mdx#type-ChannelsReport) |
+| `clients` | [`Guidance`](./types/g.mdx#type-Guidance) |
+| `config` | [`ConfigReport`](./types/c.mdx#type-ConfigReport) |
+| `copying` | [`CopyingReport`](./types/c.mdx#type-CopyingReport) |
+| `credentials` | [`Inventory`](./types/i.mdx#type-Inventory) |
+| `dashboard` | [`Snapshot`](./types/s-1.mdx#type-Snapshot) |
+| `device-challenge` | [`DeviceChallenge`](./types/d.mdx#type-DeviceChallenge) |
+| `device-key` | [`RegisteredDeviceKey`](./types/r.mdx#type-RegisteredDeviceKey) |
+| `device-keys` | [`DeviceKeyListing`](./types/d.mdx#type-DeviceKeyListing) |
+| `doctor` | [`DoctorReport`](./types/d.mdx#type-DoctorReport) |
+| `ended` | [`Ended`](./types/e.mdx#type-Ended) |
+| `error` | [`Problem`](./types/p-2.mdx#type-Problem) |
+| `forms` | [`FormsReport`](./types/f.mdx#type-FormsReport) |
+| `front-door` | [`FrontDoorReport`](./types/f.mdx#type-FrontDoorReport) |
+| `glossary` | [`Vocabulary`](./types/v.mdx#type-Vocabulary) |
+| `grant` | [`GrantReport`](./types/g.mdx#type-GrantReport) |
+| `guide` | [`GuideReport`](./types/g.mdx#type-GuideReport) |
+| `handoff` | [`HandoffReport`](./types/h.mdx#type-HandoffReport) |
+| `held` | [`HeldReport`](./types/h.mdx#type-HeldReport) |
+| `history` | [`HistoryReport`](./types/h.mdx#type-HistoryReport) |
+| `hosting` | [`HostingReport`](./types/h.mdx#type-HostingReport) |
+| `household` | [`HouseholdReport`](./types/h.mdx#type-HouseholdReport) |
+| `import` | [`ImportReport`](./types/i.mdx#type-ImportReport) |
+| `in-flight` | [`InFlightReport`](./types/i.mdx#type-InFlightReport) |
+| `invitation` | [`Invitation`](./types/i.mdx#type-Invitation) |
+| `job` | [`Started`](./types/s-1.mdx#type-Started) |
+| `key-claim` | [`KeyClaim`](./types/k.mdx#type-KeyClaim) |
+| `keys` | [`KeyListing`](./types/k.mdx#type-KeyListing) |
+| `lifecycle` | [`LifecycleReport`](./types/l.mdx#type-LifecycleReport) |
+| `log` | [`LogLine`](./types/l.mdx#type-LogLine) |
+| `logs` | [`LogsReport`](./types/l.mdx#type-LogsReport) |
+| `logs-exported` | [`LogsExported`](./types/l.mdx#type-LogsExported) |
+| `migration` | [`MigrationReport`](./types/m.mdx#type-MigrationReport) |
+| `minted-key` | [`MintedKey`](./types/m.mdx#type-MintedKey) |
+| `music` | [`MusicReport`](./types/m.mdx#type-MusicReport) |
+| `news` | [`Newest`](./types/n.mdx#type-Newest) |
+| `news-items` | [`News`](./types/n.mdx#type-News) |
+| `notify` | [`NotifyReport`](./types/n.mdx#type-NotifyReport) |
+| `notify-heard` | [`Heard`](./types/h.mdx#type-Heard) |
+| `notify-mine` | [`NotifyMineReport`](./types/n.mdx#type-NotifyMineReport) |
+| `outbound` | [`Leaving`](./types/l.mdx#type-Leaving) |
+| `pairing` | [`Pairing`](./types/p-1.mdx#type-Pairing) |
+| `part-way` | [`PartWayReport`](./types/p-1.mdx#type-PartWayReport) |
+| `password` | [`PasswordReport`](./types/p-1.mdx#type-PasswordReport) |
+| `pausing` | [`PausingReport`](./types/p-1.mdx#type-PausingReport) |
+| `play` | [`PlayReport`](./types/p-1.mdx#type-PlayReport) |
+| `playing` | [`PlayingReport`](./types/p-1.mdx#type-PlayingReport) |
+| `plugin-catalogue` | [`PluginCatalogueReport`](./types/p-1.mdx#type-PluginCatalogueReport) |
+| `plugin-claims` | [`Claimed`](./types/c.mdx#type-Claimed) |
+| `plugin-conformance` | [`Conformed`](./types/c.mdx#type-Conformed) |
+| `plugin-provenance` | [`Vouched`](./types/v.mdx#type-Vouched) |
+| `plugin-recording` | [`Recorded`](./types/r.mdx#type-Recorded) |
+| `plugins` | [`PluginInstalls`](./types/p-1.mdx#type-PluginInstalls) |
+| `preview` | [`Plan`](./types/p-1.mdx#type-Plan) |
+| `provenance` | [`ProvenanceReport`](./types/p-2.mdx#type-ProvenanceReport) |
+| `pull` | `string` |
+| `push-endpoint` | [`RegisteredPushEndpoint`](./types/r.mdx#type-RegisteredPushEndpoint) |
+| `push-endpoints` | [`PushEndpointListing`](./types/p-2.mdx#type-PushEndpointListing) |
+| `quality` | [`QualityReport`](./types/q.mdx#type-QualityReport) |
+| `queue` | [`QueueHealth`](./types/q.mdx#type-QueueHealth) |
+| `ran` | [`RunReport`](./types/r.mdx#type-RunReport) |
+| `removal` | [`HouseholdRemoval`](./types/h.mdx#type-HouseholdRemoval) |
+| `renewed` | [`Renewed`](./types/r.mdx#type-Renewed) |
+| `repair` | [`RepairReport`](./types/r.mdx#type-RepairReport) |
+| `replacement` | [`ReplaceReport`](./types/r.mdx#type-ReplaceReport) |
+| `replay` | [`Replay`](./types/r.mdx#type-Replay) |
+| `reset` | [`ResetReport`](./types/r.mdx#type-ResetReport) |
+| `restore` | [`Restoration`](./types/r.mdx#type-Restoration) |
+| `seed` | [`SeedReport`](./types/s-1.mdx#type-SeedReport) |
+| `self-update` | [`UpdateReport`](./types/u.mdx#type-UpdateReport) |
+| `served` | [`ServedReport`](./types/s-1.mdx#type-ServedReport) |
+| `settings` | [`SettingsReport`](./types/s-1.mdx#type-SettingsReport) |
+| `settled` | [`SettledReport`](./types/s-1.mdx#type-SettledReport) |
+| `setup` | [`SetupReport`](./types/s-1.mdx#type-SetupReport) |
+| `sign-in-code` | [`SignInCode`](./types/s-1.mdx#type-SignInCode) |
+| `space` | [`Reckoning`](./types/r.mdx#type-Reckoning) |
+| `stack` | [`StackReport`](./types/s-1.mdx#type-StackReport) |
+| `standing` | [`StackStanding`](./types/s-1.mdx#type-StackStanding) |
+| `start` | `string` |
+| `status` | [`StatusReport`](./types/s-1.mdx#type-StatusReport) |
+| `step` | [`Line`](./types/l.mdx#type-Line) |
+| `stop-seeding` | [`Letting`](./types/l.mdx#type-Letting) |
+| `stored` | [`Stored`](./types/s-2.mdx#type-Stored) |
+| `stuck` | [`StuckReport`](./types/s-2.mdx#type-StuckReport) |
+| `substitution` | [`SubstitutionReport`](./types/s-2.mdx#type-SubstitutionReport) |
+| `subtitle-flag` | [`SubtitleFlagReport`](./types/s-2.mdx#type-SubtitleFlagReport) |
+| `subtitle-languages` | [`SubtitleLanguagesReport`](./types/s-2.mdx#type-SubtitleLanguagesReport) |
+| `subtitles` | [`SubtitlesReport`](./types/s-2.mdx#type-SubtitlesReport) |
+| `title` | [`TitleReport`](./types/t.mdx#type-TitleReport) |
+| `trace` | [`TraceReport`](./types/t.mdx#type-TraceReport) |
+| `tuned` | [`TunedReport`](./types/t.mdx#type-TunedReport) |
+| `undo` | [`UndoReversal`](./types/u.mdx#type-UndoReversal) |
+| `uninstall` | [`Uninstall`](./types/u.mdx#type-Uninstall) |
+| `untuned` | [`Untuned`](./types/u.mdx#type-Untuned) |
+| `update` | [`StackUpdateReport`](./types/s-1.mdx#type-StackUpdateReport) |
+| `upgrade` | [`UpgradeReport`](./types/u.mdx#type-UpgradeReport) |
+| `version` | [`VersionReport`](./types/v.mdx#type-VersionReport) |
+| `walkthrough` | [`WalkthroughReport`](./types/w.mdx#type-WalkthroughReport) |
+| `walkthrough-offer` | [`Why`](./types/w.mdx#type-Why) |
+| `watch` | [`SupervisionReport`](./types/s-2.mdx#type-SupervisionReport) |
+| `watched` | [`WatchedReport`](./types/w.mdx#type-WatchedReport) |
+| `watcher` | [`WatcherReport`](./types/w.mdx#type-WatcherReport) |
+| `wiring` | [`WiringReport`](./types/w.mdx#type-WiringReport) |
+| `wizard` | [`WizardReport`](./types/w.mdx#type-WizardReport) |
+| `word` | [`Term`](./types/t.mdx#type-Term) |
+
+{/* end of list */}
+
+## Every type, by name
+
+{/* list: type-pages */}
+
+- [A](./types/a.mdx): `Act` to `Awaiting`
+- [B](./types/b.mdx): `BackupManifest` to `Bundle`
+- [C](./types/c.mdx): `Caller` to `Criticality`
+- [D](./types/d.mdx): `DashboardProtocol` to `Duration`
+- [E](./types/e.mdx): `Edited` to `ExpectedKind`
+- [F](./types/f.mdx): `Facing` to `FrontDoorStanding`
+- [G](./types/g.mdx): `Gone` to `GuideReport`
+- [H](./types/h.mdx): `HandoffClient` to `HouseholdReport`
+- [I](./types/i.mdx): `ImportReport` to `ItemFetched`
+- [J](./types/j.mdx): `JobEnding` to `Jump`
+- [K](./types/k.mdx): `Kept` to `KeyState`
+- [L](./types/l.mdx): `Leaving` to `LogsReport`
+- [M](./types/m.mdx): `Manager` to `MusicUnit`
+- [N](./types/n.mdx): `Newest` to `NotifyUnread`
+- [O](./types/o.mdx): `Obstacle` to `Owner`
+- [P, part 1](./types/p-1.mdx): `Pace` to `PluginStepRan`
+- [P, part 2](./types/p-2.mdx): `PluginStopped` to `PushEndpointListing`
+- [Q](./types/q.mdx): `QualityOffered` to `QueueHealth`
+- [R](./types/r.mdx): `Ran` to `RunReport`
+- [S, part 1](./types/s-1.mdx): `Schedule` to `StatusReport`
+- [S, part 2](./types/s-2.mdx): `StepCame` to `SyncState`
+- [T](./types/t.mdx): `Taken` to `TunedReport`
+- [U](./types/u.mdx): `Unconfigured` to `UserFrom`
+- [V](./types/v.mdx): `Validation` to `Vpn`
+- [W](./types/w.mdx): `Waiting` to `WizardStep`
+- [Z](./types/z.mdx): `Zone`
+
+{/* end of list */}

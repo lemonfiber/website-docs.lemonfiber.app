@@ -6,10 +6,42 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised while making an account claimable again, so its holder can choose a password you never see.
 
-<CodeTable family="REISSUE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes REISSUE */}
+
+## `REISSUE-1`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server would not say who holds an account, so nothing was reset. Making an account claimable again starts by finding it, and that read did not answer.
+
+**What to do:** Check the media server is running, then run this again.
+
+## `REISSUE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+Nobody by that name is in this household. Nothing was reset — the name has to match an account the media server holds, though not its capitalisation.
+
+**What to do:** Run lemonfiber household to see who is here.
+
+## `REISSUE-3`
+
+**Error.** A run that raises it exits with `1`.
+
+The account named administers the media server, so its password is not one to reset. This is the account lemonfiber signs in as, and taking its password away would leave nothing to sign in with.
+
+**What to do:** Reset a household member instead. To change the administrator's own password, do it in the media server's settings.
+
+## `REISSUE-4`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server would not reset that password, so nothing changed. Their existing password still works and the account is untouched.
+
+**What to do:** Check the media server is running, then run this again.
+
+{/* end of list */}

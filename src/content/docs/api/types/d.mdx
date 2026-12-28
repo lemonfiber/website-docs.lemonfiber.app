@@ -1,0 +1,280 @@
+---
+title: "Payload types, D"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types d */}
+
+### `DashboardProtocol` {#type-DashboardProtocol}
+
+Which protocol a transfer is moving over, since the same download reads differently on each — a Usenet download has no peers, a torrent has no server.
+
+One of these:
+
+- `"usenet"`: A Usenet download.
+- `"torrent"`: A torrent download.
+
+### `DashboardReading` {#type-DashboardReading}
+
+A figure a source reports, kept apart from the two ways it can be missing.
+
+Zero is a value a source gave; stale is the last value a source that has since gone quiet gave; unknown is a source that never answered at all. Collapsing any two of them sends an operator after the wrong problem — a stalled download and a dashboard that simply stopped polling look identical only if the code lets them.
+
+One of these:
+
+- `reading: "known"`: The source answered this refresh with a value — which may legitimately be zero.
+  - `value`, `integer` (uint64, ≥ 0)
+- `reading: "stale"`: The source did not answer this refresh; this is the last value it gave.
+  - `value`, `integer` (uint64, ≥ 0)
+- `reading: "unknown"`: The source has never answered, so nothing can be said about it.
+
+### `DecisionKey` {#type-DecisionKey}
+
+The setting an answer setup writes is held in.
+
+One of these:
+
+- `"DATA_ROOT"`
+- `"MEDIA_SERVER_MODE"`
+- `"LEMONFIBER_USENET"`
+- `"LEMONFIBER_TORRENT"`
+- `"LEMONFIBER_VPN"`
+- `"PUID"`
+- `"PGID"`
+- `"VPN_PROVIDER"`
+- `"INDEXER_URL"`
+- `"INDEXER_APIKEY"`
+- `"USENET_HOST"`
+- `"USENET_PORT"`
+- `"USENET_USER"`
+- `"USENET_PASS"`
+- `"USENET_TLS"`
+- `"LEMONFIBER_FRONT_DOOR"`
+- `"TZ"`
+- `"LEMONFIBER_LOCALE"`
+
+### `DecisionReport` {#type-DecisionReport}
+
+One answer setup writes, as it can be changed afterwards.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `affects` | `string` | yes | What changing it affects, in the core's words. |
+| `cost` | [`Cost`](./c.mdx#type-Cost) | yes | What changing it costs. |
+| `credential` | `boolean` | yes | Whether its value is withheld as a credential. |
+| `held` | `boolean` | yes | Whether the answer is held, in the configuration or the settings store. |
+| `key` | [`DecisionKey`](./d.mdx#type-DecisionKey) | yes | The setting the answer is kept in. |
+| `setting` | `string` or `null` | no | The name `settings set` takes, where the settings store keeps the answer. Absent where `config set` takes it. |
+
+### `Described` {#type-Described}
+
+What a certificate says about itself.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fingerprint` | `string` | yes | What a phone pins: SHA-256 over the certificate's DER encoding, lower-case hex. |
+| `issuer` | `string` | yes | Who signed it, as an RFC 4514 string, cut where it is too long to show. |
+| `issuer_cut` | `boolean` | yes | Whether the issuer was cut, being too long to show whole. |
+| `names` | array of `string` | yes | The names it is made out to, its subject alternative names, each whole; those too many or too long to show, or not written as text, are left out. |
+| `names_more` | `integer` (uint, ≥ 0) | yes | How many of the names it is made out to are left out, being too many or too long to show, or not written as text. |
+| `self_signed` | `boolean` | yes | Whether it was signed by its own key under its own name. |
+| `subject` | `string` | yes | Who it is made out to, as an RFC 4514 string, cut where it is too long to show. |
+| `subject_cut` | `boolean` | yes | Whether the subject was cut, being too long to show whole. |
+| `valid_from` | [`Instant`](./i.mdx#type-Instant) | yes | When it begins to hold. |
+| `valid_until` | [`Instant`](./i.mdx#type-Instant) | yes | When it stops holding. |
+
+### `Device` {#type-Device}
+
+A kind of device somebody in the house might watch on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `caution` | `string` or `null` | no | What is worth knowing before starting, where anything is. |
+| `client` | `string` | yes | What to use on it. |
+| `deep_link` | `string` or `null` | no | A link that opens the app already pointed at this server, where the app is known to take one, with `{address}` where the server's address goes. Absent otherwise, and a hand-off then carries the address alone as its code, which the app is pointed at by scanning or typing. |
+| `device` | `string` | yes | What somebody would call the device they are holding. |
+| `instead` | `string` or `null` | no | What to do instead where this is a bad device to be stuck with. |
+| `open_source` | `boolean` | yes | Whether the app named is open source. A closed one may be named, with this false beside it, and is never the one recommended. |
+| `support` | [`Support`](./s-2.mdx#type-Support) | yes | How well served it is. |
+
+### `DeviceChallenge` {#type-DeviceChallenge}
+
+A challenge, as the phone is handed it to sign.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `challenge` | `string` | yes | The challenge, in base64url, signed as it is written here. |
+| `expires` | [`Instant`](./i.mdx#type-Instant) | yes | When it stops standing, one minute after it was issued. |
+
+### `DeviceKeyBacking` {#type-DeviceKeyBacking}
+
+Where a device key lives, as its attestation says.
+
+One of these:
+
+- `"strongbox"`: A separate secure chip on an Android phone, as the hardware attested.
+- `"enclave"`: The Secure Enclave of an iPhone: App Attest vouched that the genuine app placed the key there, not that the hardware proved it.
+- `"tee"`: The processor's trusted environment on an Android phone, as the hardware attested; outside the operating system's reach, without a chip of its own.
+
+### `DeviceKeyListing` {#type-DeviceKeyListing}
+
+Every device key this machine has registered, and what became of a revoke.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `keys` | array of [`ListedDeviceKey`](./l.mdx#type-ListedDeviceKey) | yes | In the order they were registered. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what revoking would come to, with nothing revoked. |
+| `revoked` | `string` or `null` | no | The device key this request revoked, where it revoked one. |
+
+### `Disposition` {#type-Disposition}
+
+What a quality command did to the stored choice.
+
+One of these:
+
+- `"shown"`: The choice was only shown; nothing was asked to change.
+- `"recorded"`: The choice was recorded.
+- `"rehearsed"`: The choice would be recorded; this was a rehearsal, so it was not.
+- `"held"`: The choice needs transcoding this host cannot do well, so it was held rather than recorded without explicit confirmation.
+- `"reapplied"`: The recorded preset was re-asserted over the quality sync config, overwriting a hand-edit where an ordinary run would have preserved it.
+- `"would-reapply"`: A re-assert that was a rehearsal: it reports whether it would overwrite a hand-edit, and writes nothing.
+- `"synced"`: Each curator's diff was recorded and applied.
+- `"would-sync"`: A sync that was a rehearsal: each curator's diff is answered, and nothing written.
+
+### `Disruptive` {#type-Disruptive}
+
+What checking a finding disturbs, and the narrowing a diagnosis runs it under.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bounded` | `integer` or `null` (uint64, ≥ 0) | no | The whole seconds the disturbance is bounded to, where the stack bounds it. |
+| `disturbs` | `string` | yes | What checking it disturbs, in the stack's words. |
+| `only` | `string` | yes | The check or group a `diagnose` action takes as `only` to run it. |
+
+### `Disturbances` {#type-Disturbances}
+
+What acting on this stack would take away, one answer per way of acting.
+
+Named by the situation rather than by the verb, because the verb has two spellings: the command line stops named services with `stop` and the HTTP surface spells that same operation `down`. These bytes are what both surfaces answer with, so a table keyed by verb would be right for one caller and wrong for the other. A field each caller maps its own word onto is right for both.
+
+Carried on the status reading because a surface deciding whether to stop something has already read that, and because none of these lengths depends on what the stack is currently doing — they are the clocks the run is held to, which is a property of the configuration. A second read to learn a length is a read a surface would skip, and then it would estimate.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fetching` | [`TakesAway`](./t.mdx#type-TakesAway) | yes | Fetching a form's images. |
+| `restarting` | [`TakesAway`](./t.mdx#type-TakesAway) | yes | Restarting services. |
+| `starting` | [`TakesAway`](./t.mdx#type-TakesAway) | yes | Bringing services up, whether a whole form or named services inside one. |
+| `stopping` | [`TakesAway`](./t.mdx#type-TakesAway) | yes | Taking services down, interrupting anything still arriving. |
+| `stopping_after_downloads` | [`TakesAway`](./t.mdx#type-TakesAway) | yes | Taking the stack down once everything still arriving has landed.<br>Whole forms only: stopping named services has no such wait to ask for, and a caller that asks for both at once is refused. |
+| `switching` | [`TakesAway`](./t.mdx#type-TakesAway) | yes | Changing the running set, which stops whatever falls outside the new one. |
+
+### `DoctorCategory` {#type-DoctorCategory}
+
+The family a check belongs to, so a run can be narrowed to one of them.
+
+These are the diagnostic categories the product recognises; the checks that fill each one arrive over time, so a category may name more than lemonfiber can yet establish.
+
+One of these:
+
+- `"environment"`: Docker present, the daemon reachable, the platform understood.
+- `"storage"`: The data root: reachable, writable, one filesystem, room to grow.
+- `"network"`: Ports free, bindings matching policy, services reachable.
+- `"vpn"`: Torrent traffic genuinely leaves through the tunnel.
+- `"credentials"`: Each credential still valid.
+- `"services"`: Health, crash loops, version skew, the wiring between services.
+- `"providers"`: Provider quota, subscription validity, indexer responsiveness.
+- `"queue"`: Stuck items, repeated import failures, orphaned downloads.
+- `"config"`: Drift from lemonfiber-managed state, permissions, manifest validity.
+
+### `DoctorReport` {#type-DoctorReport}
+
+What a diagnostic run found, and what it amounts to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `findings` | array of [`Finding`](./f.mdx#type-Finding) | yes | Each finding, in the order the checks produced them. |
+| `overall` | [`Overall`](./o.mdx#type-Overall) | yes | What the findings amount to, as one word. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+
+### `DoctorVerdict` {#type-DoctorVerdict}
+
+How a single check turned out.
+
+"Could not check" (`Unverified`) is its own variant rather than a level of severity, so a check that could not run can never be mistaken for one that passed — the dishonesty this whole subsystem exists to prevent.
+
+One of these:
+
+- `outcome: "pass"`: Verified working, with the evidence worth showing.
+  - `note`, `string` or `null`, optional: What was observed, where stating it helps — an address, a port.
+- `outcome: "warn"`: Working, but degraded or risky.
+  - `cause`, [`Problem`](./p-2.mdx#type-Problem) or `null`, optional: The problem that produced this one, where several share a root.
+  - `code`, [`Code`](./c.mdx#type-Code): The stable identifier for this kind of problem.
+  - `detail`, `string` or `null`, optional: The underlying technical detail, available but never leading.
+  - `meaning`, `string`: What it means for the operator.
+  - `remedies`, array of [`Remedy`](./r.mdx#type-Remedy): What to do, most likely first.
+  - `retry_after`, `integer` or `null` (uint64, ≥ 0), optional: How many whole seconds to wait before asking again, where the refusal says.
+  - `severity`, [`ProblemSeverity`](./p-2.mdx#type-ProblemSeverity): How much it matters.
+  - `state`, [`ProblemState`](./p-2.mdx#type-ProblemState): Where it stands with respect to being fixed.
+  - `steps`, array of [`ProblemStep`](./p-2.mdx#type-ProblemStep), optional: Every step a run declares, with what each came to, where the problem ended a run of steps part-way; absent from every other problem. Data beside the detail rather than in it, so a client reads what changed somewhere going back cannot reach without parsing a sentence written for a person.
+  - `summary`, `string`: What happened, in one plain sentence.
+- `outcome: "fail"`: Not working.
+  - `cause`, [`Problem`](./p-2.mdx#type-Problem) or `null`, optional: The problem that produced this one, where several share a root.
+  - `code`, [`Code`](./c.mdx#type-Code): The stable identifier for this kind of problem.
+  - `detail`, `string` or `null`, optional: The underlying technical detail, available but never leading.
+  - `meaning`, `string`: What it means for the operator.
+  - `remedies`, array of [`Remedy`](./r.mdx#type-Remedy): What to do, most likely first.
+  - `retry_after`, `integer` or `null` (uint64, ≥ 0), optional: How many whole seconds to wait before asking again, where the refusal says.
+  - `severity`, [`ProblemSeverity`](./p-2.mdx#type-ProblemSeverity): How much it matters.
+  - `state`, [`ProblemState`](./p-2.mdx#type-ProblemState): Where it stands with respect to being fixed.
+  - `steps`, array of [`ProblemStep`](./p-2.mdx#type-ProblemStep), optional: Every step a run declares, with what each came to, where the problem ended a run of steps part-way; absent from every other problem. Data beside the detail rather than in it, so a client reads what changed somewhere going back cannot reach without parsing a sentence written for a person.
+  - `summary`, `string`: What happened, in one plain sentence.
+- `outcome: "unverified"`: Could not be established. Never a pass.
+  - `reason`, `string`: Why it could not be determined.
+  - `remedy`, [`Remedy`](./r.mdx#type-Remedy): What the operator can do to get an answer.
+- `outcome: "skipped"`: A prerequisite was absent, so the check did not apply.
+  - `reason`, `string`: Why the check did not apply.
+
+### `Downloader` {#type-Downloader}
+
+One download client, and whether it is paused.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `client` | `string` | yes | The client, by the name the stack knows it under. |
+| `state` | [`DownloaderState`](./d.mdx#type-DownloaderState) | yes | Whether it is paused, as the client reads it back. |
+
+### `DownloaderState` {#type-DownloaderState}
+
+Whether a download client is fetching, as it reads it back.
+
+One of these:
+
+- `"paused"`: It said it is paused.
+- `"fetching"`: It said it is fetching.
+- `"unknown"`: It could not be asked, which is a different thing from either.
+
+### `Dropped` {#type-Dropped}
+
+A profile left out of a closure, and what it would have needed.
+
+The provider travels with the profile because a name on its own sends the operator looking for a fault. What they have is a stack not configured for one of the two ways of downloading, which is a sentence rather than a word.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | [`StackProtocol`](./s-1.mdx#type-StackProtocol) | yes | The provider it cannot run without. |
+| `profile` | `string` | yes | The profile that will not run. |
+
+### `Duration` {#type-Duration}
+
+The published file says nothing more about it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `nanos` | `integer` (uint32, ≥ 0) | yes |  |
+| `secs` | `integer` (uint64, ≥ 0) | yes |  |
+
+{/* end of list */}

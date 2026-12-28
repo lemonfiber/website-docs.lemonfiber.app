@@ -6,10 +6,138 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised around the lifecycle of a running stack. See [starting and stopping](../../running/starting-and-stopping.md).
 
-<CodeTable family="LIFE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes LIFE */}
+
+## `LIFE-1`
+
+**Error.** A run that raises it exits with `4`.
+
+A service never reached a state that starting could accept, so the run did not finish starting.
+
+**What to do:** Look at what the service said, then start it again: lemonfiber logs \<service\>.
+
+## `LIFE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+Stopping would take services out from under another form that is still running. Nothing was stopped.
+
+**What to do:** Stop both if neither is wanted, or leave both up. A service two forms reach belongs to whichever you are using.
+
+## `LIFE-3`
+
+**Error.** A run that raises it exits with `1`.
+
+Another lemonfiber run is already working on this stack, so this one stopped before doing anything. Two runs issuing commands about the same containers leave the stack in a state neither asked for.
+
+**What to do:** Wait for the other run to finish, then run this again. If you are sure that run is gone, --force takes the stack from it.
+
+## `LIFE-4`
+
+**Error.** A run that raises it exits with `1`.
+
+Fetching images is switched off, so nothing was fetched. LEMONFIBER\_REACH\_REGISTRY is off, so this machine asks no registry for anything: a start uses the images already here, and a service whose image is missing will not start.
+
+**What to do:** Turn fetching back on with lemonfiber config set LEMONFIBER\_REACH\_REGISTRY on, then run this again.
+
+## `LIFE-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The data location is not there, so nothing was started. Starting over a location that is not mounted does not fail — the engine makes the directory on whatever is underneath the mount point, usually the system disk, and the stack then files a second library into it while the real one is offline.
+
+**What to do:** Connect the drive or mount holding the data location, then start again. If it has moved for good, run setup and choose where it is now.
+
+## `LIFE-6`
+
+**Error.** A run that raises it exits with `1`.
+
+A remote Docker context is in force, and the location the stack mounts is not on that machine. It is on this one, which is why the path looks right. Nothing was started, because Docker would have made an empty directory in its place and the services would have come up with nothing in them.
+
+**What to do:** Make the location on that machine, or point lemonfiber at one that is there: lemonfiber config set DATA\_ROOT \<path on that machine\>.
+
+## `LIFE-7`
+
+**Error.** A run that raises it exits with `1`.
+
+lemonfiber runs in a container, and a path the stack mounts is somewhere else on the machine underneath it, or not on that machine at all. Compose resolves every path the stack mounts on the machine, so the engine would mount whatever the machine keeps there, or make an empty directory in its place. Nothing was started; the message names both paths.
+
+**What to do:** Mount the directory at the same path inside the container as on the machine, and point lemonfiber at that path.
+
+## `LIFE-8`
+
+**Error.** A run that raises it exits with `1`.
+
+lemonfiber runs in a container and cannot reach Docker from inside it. It drives the stack through the host's Docker socket, which the templates mount at /var/run/docker.sock, and nothing answered there. Nothing was started.
+
+**What to do:** Mount the host's Docker socket into the container at /var/run/docker.sock, as the templates do.
+
+## `LIFE-9`
+
+**Error.** A run that raises it exits with `1`.
+
+The Docker lemonfiber reaches from its container is not the one running that container: the engine has no container by its name. Which paths on the machine stand behind the paths the container sees cannot be asked, so Compose would resolve them somewhere nobody checked. Nothing was started.
+
+**What to do:** Mount the socket of the engine running this container at /var/run/docker.sock.
+
+## `LIFE-10`
+
+**Warning.** A run that raises it exits with `1`.
+
+What was agreed to is not what a restart would restart now. A fresh look names other services — one added, removed or renamed since the restart was rehearsed — so nothing was restarted.
+
+**What to do:** Rehearse the restart again, and answer the offer it gives now.
+
+## `LIFE-11`
+
+**Error.** A run that raises it exits with `1`.
+
+A directory the stack mounts into a service is reached through a link beneath the project directory. The engine follows a link wherever it mounts, so the service would be handed whatever the link points at on the machine. A stack lemonfiber wrote has no link there, so nothing was started; the message names the service and the path.
+
+**What to do:** Look at what put a link at the path named, take the link away, and start again.
+
+## `LIFE-12`
+
+**Warning.** A run that raises it exits with `1`.
+
+What was agreed to is not what a start would install now. A fresh look offers another install of a part this build carries — one installed, run or changed since the offer was made — so nothing was installed, written or started.
+
+**What to do:** Rehearse the start again, and answer the offer it gives now.
+
+## `LIFE-13`
+
+**Warning.** A run that raises it exits with `1`.
+
+The form holds a part this build carries that this machine has never run, and starting it installs that part from the build. Nobody agreed to the install, so nothing of the form was written or started; the message names the part.
+
+**What to do:** Rehearse the start, and answer the install it offers.
+
+## `LIFE-14`
+
+**Error.** A run that raises it exits with `1`.
+
+The install of a part this build carries did not hold, so it was put back, and nothing of the form was started; the message names the part.
+
+**What to do:** Run lemonfiber plugin install with the part's name to see what its proofs found, then start the form again.
+
+## `LIFE-15`
+
+**Warning.** A run that raises it exits with `1`.
+
+The form holds a part this build carries that this machine has never run, and its install could not be read, so no offer stands for a yes to answer. Nothing was installed, written or started; the message names the part and why.
+
+**What to do:** Put right what stopped the read, and rehearse the start again.
+
+## `LIFE-16`
+
+**Error.** A run that raises it exits with `1`.
+
+A registry an image comes from refused it for its rate limit, and went on refusing after lemonfiber waited and ran the command again three more times, so what needed the image was not started. The message names the container engine's line.
+
+**What to do:** Wait a few minutes for the registry's limit to pass, then run the same command again.
+
+{/* end of list */}

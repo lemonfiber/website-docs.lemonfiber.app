@@ -6,10 +6,66 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised while removing somebody from both services they hold an account on.
 
-<CodeTable family="REMOVE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes REMOVE */}
+
+## `REMOVE-1`
+
+**Error.** A run that raises it exits with `1`.
+
+No name was given, so there is nobody to remove. Removing somebody takes the name their account is held under.
+
+**What to do:** Name the person, as they appear in lemonfiber household.
+
+## `REMOVE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+This stack has no media server, so there is no household to remove anybody from. A household member is an account on the media server; without one there is nobody to take away.
+
+**What to do:** Add a media server to the stack and run setup.
+
+## `REMOVE-3`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server would not say who holds an account, so nobody was removed. Removing somebody starts by finding their account, and that read did not answer.
+
+**What to do:** Check the media server is running, then run this again.
+
+## `REMOVE-4`
+
+**Error.** A run that raises it exits with `1`.
+
+Nobody by that name is in this household. Nothing was removed — the name has to match an account the media server holds, though not its capitalisation.
+
+**What to do:** Run lemonfiber household to see who is here.
+
+## `REMOVE-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The account named administers the media server, so it is not one to remove. The server refuses to be left without an administrator, and this is also the account lemonfiber signs in as.
+
+**What to do:** Remove a household member instead. To hand the server to somebody else, do it in the media server's own settings first.
+
+## `REMOVE-6`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server would not remove that account, so nothing was removed. Nothing else was touched: the request service is only asked once the media server's account is gone.
+
+**What to do:** Check the media server is running, then run this again.
+
+## `REMOVE-7`
+
+**Error.** A run that raises it exits with `1`.
+
+That agreement was given for a different reading of what removing them costs: since it was read, their account, their requests or the request service's account changed. Agreeing to it now would be agreeing to a cost nobody read, so nobody was removed; the message names what moved.
+
+**What to do:** Read what removing them costs again, and answer the name it prints.
+
+{/* end of list */}

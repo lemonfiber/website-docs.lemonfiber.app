@@ -1,0 +1,1000 @@
+---
+title: "Payload types, S, part 1"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types s-1 */}
+
+### `Schedule` {#type-Schedule}
+
+The setting naming when a run-and-exit service runs, and the times where it holds nothing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `default` | `string` | yes | The times where the setting holds nothing: a five-field cron expression or one of `@hourly`, `@daily`, `@weekly` and `@monthly`. |
+| `setting` | `string` | yes | The setting, as `<namespace>:<name>`: a plugin's id, or a stack service's own id. |
+
+### `ScheduledRun` {#type-ScheduledRun}
+
+One run of a run-and-exit service, as it ended.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ended` | [`Instant`](./i.mdx#type-Instant) | yes | When it ended. |
+| `exit` | `integer` or `null` (int32) | no | How it exited, absent where it never started or a signal ended it. |
+| `log` | array of `string` | yes | The last lines it wrote, oldest first, each with any credential in it withheld; none to a key, a member or the shared stream, none of which is handed them. |
+| `started` | [`Instant`](./i.mdx#type-Instant) | yes | When it started. |
+
+### `ScheduledService` {#type-ScheduledService}
+
+One run-and-exit service, as its runs left it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fired` | `boolean` | yes | Whether this machine's scheduler holds its job, so its times are fired. |
+| `health` | [`RunHealth`](./r.mdx#type-RunHealth) | yes | Its health: how its last run exited. |
+| `id` | `string` | yes | Its id, which is its Compose service name. |
+| `last` | [`ScheduledRun`](./s-1.mdx#type-ScheduledRun) or `null` | no | Its last run, where it has run. |
+| `name` | `string` | yes | What it is called in front of an operator. |
+| `running` | `boolean` | yes | Whether a run of it is going now. |
+| `skipped` | `integer` (uint32, ≥ 0) | yes | How many of its times fell due while a run was still going, each skipped. |
+
+### `Scope` {#type-Scope}
+
+How much of the stack a backup covers.
+
+Whole-stack is the common case, but restoring one service is often what is actually wanted — one curator's configuration mangled while the rest is fine — so the scope is recorded in the archive and honoured on the way back.
+
+One of these:
+
+- `scope: "whole_stack"`: Every service's configuration, plus lemonfiber's own and the stack.
+- `scope: "service"`: One named service's configuration alone.
+  - `name`, `string`: The service whose configuration this covers.
+- `scope: "existing"`: An existing setup's own configuration, at the host paths it keeps it in. The one scope whose sources are not lemonfiber's layout. A capture taken before a takeover has to cover the tree that is already there — lemonfiber's own holds nothing worth protecting until the takeover has happened — so the host path each tree was read from is recorded here, in the manifest, rather than inferred from a layout that does not describe it. Recording those paths is also what makes putting one back an ordinary extraction the operator performs deliberately, rather than something lemonfiber does on their behalf into a tree it does not manage.
+  - `project`, `string`: The Compose project the capture was taken from.
+  - `trees`, array of [`Tree`](./t.mdx#type-Tree): The host trees captured, in the order the survey reported them.
+
+### `ScoreChange` {#type-ScoreChange}
+
+One score a diff changes.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `format` | `string` | yes | The custom format, by name. |
+| `from` | `integer` or `null` (int32) | no | What the curator gives it now; absent where it gives it nothing. |
+| `profile` | `string` | yes | The quality profile, by name. |
+| `to` | `integer` (int32) | yes | What the catalogue gives it. |
+
+### `ScoreExplained` {#type-ScoreExplained}
+
+A release's score explained from the curator's own answers.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `curator` | `string` or `null` | no | The curator that scored it; absent where none files that media type. |
+| `cutoff` | `integer` or `null` (int32) | no | The profile's cutoff score; absent where no profile scores it. |
+| `formats` | array of [`FormatContribution`](./f.mdx#type-FormatContribution) | yes | Each custom format it matches. |
+| `media_type` | `string` | yes | What it was asked of. |
+| `minimum` | `integer` or `null` (int32) | no | The profile's minimum score; absent where no profile scores it. |
+| `profile` | `string` or `null` | no | The quality profile that scores it, by name; absent where none does. |
+| `release` | `string` | yes | The release, by its title. |
+| `standing` | [`ScoreStanding`](./s-1.mdx#type-ScoreStanding) | yes | How the total stands against them. |
+| `total` | `integer` (int32) | yes | What they come to. |
+| `why` | `string` or `null` | no | Why it could not be explained, in the operator's words; absent where it was. |
+
+### `ScoreStanding` {#type-ScoreStanding}
+
+How a release's total stands against the profile it answers.
+
+One of these:
+
+- `"below-minimum"`: Below the profile's minimum: the curator does not take it.
+- `"taken"`: At or past the minimum and short of the cutoff: taken, and upgraded past.
+- `"at-cutoff"`: At or past the cutoff: taken, and nothing upgrades it.
+- `"unprofiled"`: The curator parses it as nothing it holds, so no profile scores it.
+- `"unknown"`: The curator could not be asked.
+
+### `Searchable` {#type-Searchable}
+
+What a search that could tell this trace's stall apart would spend, and what it covers.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `covers` | `string` | yes | What the search covers: the curator's wanted list at the quality in force. |
+| `spends` | `string` | yes | What the search spends, in the stack's words. |
+
+### `Season` {#type-Season}
+
+One season of a series, with its episodes.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `episodes` | array of [`Episode`](./e.mdx#type-Episode) | yes | Its episodes, in order, each with where it is served. |
+| `id` | `string` | yes | What the server tells it apart by. |
+| `name` | `string` | yes | What it is called. |
+| `number` | `integer` or `null` (uint32, ≥ 0) | no | Its number in the series, where it has one. Specials often have none. |
+
+### `SeasonCoverage` {#type-SeasonCoverage}
+
+How much of one season is actually here, and what is outstanding — the season-level answer, which for a series is the one an operator can act on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `have` | `integer` (uint, ≥ 0) | yes | How many of the wanted parts are here. |
+| `outstanding` | array of [`Part`](./p-1.mdx#type-Part) | yes | The wanted parts that are not here yet, each carrying the stage it rests at, so one that stalled is told apart from one still downloading. |
+| `season` | `integer` (uint32, ≥ 0) | yes | The season number. Season zero is where a service files specials. |
+| `unmonitored` | `integer` (uint, ≥ 0) | yes | How many parts nobody asked for — unmonitored and not on disk. |
+| `wanted` | `integer` (uint, ≥ 0) | yes | How many parts were asked for, or are already here — the denominator. Parts nobody asked for are counted separately rather than inflating this, so a season with every wanted episode present reads as complete even where specials are not. |
+
+### `Secret` {#type-Secret}
+
+A key's secret, as it is handed over once.
+
+It has no `Debug` that prints it and no way back from its digest, and nothing here writes it anywhere: the one reply that carries it is the only place it appears.
+
+It is `string`.
+
+### `SecretFrom` {#type-SecretFrom}
+
+Where a secret's value came from.
+
+One of these:
+
+- `"operator"`: The operator entered it.
+- `"recipe"`: A recipe captured it.
+- `"granted"`: It is another service's credential, granted to cross.
+- `"minted"`: lemonfiber made it at install.
+
+### `SecretRead` {#type-SecretRead}
+
+One secret, without its value.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | [`SecretFrom`](./s-1.mdx#type-SecretFrom) or `null` | no | Where its value came from, where one is held or granted. |
+| `held` | `boolean` | yes | Whether a value is held. |
+| `name` | `string` | yes | Its name. |
+| `readers` | array of [`Reader`](./r.mdx#type-Reader) | yes | Each service that reads it. |
+| `whose` | [`Owner`](./o.mdx#type-Owner) | yes | Whose it is. |
+
+### `SeedingStanding` {#type-SeedingStanding}
+
+Where one completed download stands.
+
+One of these:
+
+- `standing: "never_imported"`: Nothing ever linked it into a library: it was never imported, and removing it loses nothing.
+- `standing: "seeding"`: It was imported and is still seeding, so removing it has a consequence outside this machine.
+  - `ratio`, `integer` (uint32, ≥ 0): What it has uploaded against what it downloaded, in hundredths, as the client reports it. A whole number rather than a fraction because every report this product makes is compared for equality somewhere, and a fraction cannot be — two figures a client would call the same would not be. The hundredth is finer than any decision made on a ratio.
+- `standing: "left_alone"`: The operator asked for this one to be left alone.
+
+### `SeedReport` {#type-SeedReport}
+
+What a seed pass amounted to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `assessment` | [`Assessment`](./a.mdx#type-Assessment) | yes | Whether drift could be assessed, or the expected-state record was lost. |
+| `rehearsed` | `boolean` | yes | Whether this pass only said what it would do.<br>A flag rather than a second shape, because every connection above means the same thing either way: what the service holds is what it holds, and what lemonfiber would write is what it would write. What changes is that two of the states are reachable only here, and that the last line of the report is an instruction to run it for real rather than to run it again. |
+| `wirings` | array of [`Wiring`](./w.mdx#type-Wiring) | yes | Every connection attempted, and how each turned out. |
+
+### `SeedSeverity` {#type-SeedSeverity}
+
+How serious a reported connection is.
+
+Drift is normal and usually the operator's own harmless edit, so it is reported as information rather than a failure. It escalates to a warning only when the drift breaks the stack — a root folder pointing where nothing exists, a download client that no longer answers — and a warning that cannot be acted on is noise, so a warning always names both what broke and what to do about it.
+
+One of these:
+
+- `severity: "informational"`: Nothing is broken: the connection is settled, or its drift is the operator's own edit that still works.
+- `severity: "warning"`: The connection breaks the stack. Both the breakage and a remediation are named, because a warning the operator cannot act on is noise.
+  - `breakage`, `string`: What is broken, in the operator's terms.
+  - `remediation`, `string`: What to do about it.
+
+### `SeedState` {#type-SeedState}
+
+How one connection turned out after a seed pass.
+
+One of these:
+
+- `state: "wired"`: Written and read back.
+- `state: "restarted"`: Written, and in force once `service` started again, as the adapter that took it answered.
+  - `service`, `string`: The service started again.
+- `state: "already-wired"`: Present and correct; nothing was done.
+- `state: "drifted"`: Present but operator-changed; preserved.
+- `state: "kept"`: A hand edit to the configuration a preset is held through, left in place: a run holding the curators to their preset does not write over it, and only `lemonfiber quality reapply` puts the preset back.
+  - `path`, `string`: The edited configuration, as its upstream's configuration directory names it.
+- `state: "stale"`: Present and still lemonfiber's own value, but behind lemonfiber's intent — it should be brought up to date. Reported until an update path applies it, and never overwritten in the meantime.
+- `state: "conflicted"`: Both the service's value and lemonfiber's intent moved away from the baseline. The conflict is presented — the value the operator set beside the one lemonfiber would write — and the value left as it is; lemonfiber does not resolve it on its own. Both values are shown in the report and serialized with it, so a secret-bearing field must not report a conflict through this variant: a conflict in a secret is to be reported without either value on show, and wants a masked shape of its own rather than this one.
+  - `ours`, `string`: The value lemonfiber would write in its place.
+  - `yours`, `string` or `null`, optional: The value the service now holds, as the operator set it; `None` where they cleared it.
+- `state: "adopted"`: An operator's edit adopted as the accepted state, kept across seeds and restores. Settled: lemonfiber leaves it as it is.
+- `state: "unmanaged"`: A value the service already held that lemonfiber never wrote — the operator's own, pre-existing. Adopted as the baseline this run rather than reported as drift, so an existing setup is taken on instead of flagged wholesale. Its value is not shown, so a secret among the adopted is never put on display.
+- `state: "would-wire"`: Not there, or not at what lemonfiber would have it be, and this run only said so. The one outcome a pass that writes nothing can reach where a pass that writes would have written. What a real run would leave the service holding sits beside what it holds now, because a report saying a connection would be made without saying what it would be made to is a count rather than an account — and a count is what an operator asking for a rehearsal already has. Both values are serialized, so a secret-bearing field must not report through this variant carrying one. It does not have to: `ours` is absent exactly where a real run would generate the value rather than read it, which is the only place a credential arises — the media server's admin account. A value minted to describe a rehearsal is a secret that exists because somebody asked a question, and it would then have to be kept or thrown away. `yours` is absent where the service holds nothing, and where this run could not ask without writing — reading the household's telling means signing in as the owner, and a session is state on somebody else's service.
+  - `ours`, `string` or `null`, optional: What a real run would leave it holding, or `None` where that value would be generated rather than read.
+  - `yours`, `string` or `null`, optional: What the service holds now, or `None` where it holds nothing or could not be asked.
+- `state: "would-adopt"`: An operator's own value a real run would take on as the accepted state, and this one did not. Apart from `Self::WouldWire` because it is the other direction: nothing would be written to the service at all, and what would move is lemonfiber's record of what it expects. Its value is not shown, exactly as `Self::Unmanaged` does not show one, so a secret among the adopted is never put on display by a question.
+- `state: "taken-back"`: A download client lemonfiber created in a curator, taken back out of it because nothing here answers where it points any more.
+- `state: "would-take-back"`: A download client a real run would take back, and this one did not.
+- `state: "observed"`: An area the operator declared unmanaged. Nothing was read from the service and nothing was written to it, and the reason they gave is carried so a report says whose decision it was. Apart from `Self::Unmanaged`, which lemonfiber infers from a value it has no record of having written, and which it adopts as the baseline so that later runs recognise it. This one is a decision somebody wrote down, and it holds whether or not lemonfiber would have had anything to say — nothing is adopted, because adopting would be the first half of managing it again.
+  - `reason`, `string`: Why the operator said to leave it alone, in their own words.
+- `state: "unmatched"`: Something on this machine fills what a service asks for, and nothing lemonfiber does connects the two — the filler names no API of its own, or one lemonfiber pairs with nothing the asker speaks. Settled, because no run changes it: the stack, or what is installed, has to. Said rather than left out, because a filler nothing reaches and a filler lemonfiber forgot would otherwise read the same, and the operator who installed one to stand in for another is the one who needs to know which.
+  - `reason`, `string`: What fills it, what asked, and why nothing connects them.
+- `state: "skipped"`: Prerequisite unavailable; a later run will complete it.
+  - `reason`, `string`: Why it could not be attempted.
+- `state: "failed"`: Attempted and rejected, carrying the service's own words.
+  - `detail`, `string`: What the service said.
+- `state: "refused"`: Refused by lemonfiber's own policy, carrying the reason a re-run will not resolve — such as two curators pointed at one root folder. Nothing it names was written, whether it was refused before the write or the write itself found nothing to land in.
+  - `reason`, `string`: Why it was refused, in lemonfiber's own words.
+
+### `SelfUpdateStanding` {#type-SelfUpdateStanding}
+
+Where a copy of lemonfiber stands, in the words the specification uses.
+
+Nothing known is the default, and it is the right one: a report built before anything has been read has not established that this copy is current, and a default that said so would be a claim made by an empty value.
+
+One of these:
+
+- `"current"`: The version running is the newest known.
+- `"update-available"`: A newer version exists, and replacing this copy is lemonfiber's own to do.
+- `"managed-externally"`: A newer version exists and a package manager owns this copy, so the update is that tool's to make.
+- `"check-failed"`: Availability could not be determined, which is not a fault and stops nothing.
+
+### `ServedReport` {#type-ServedReport}
+
+What a run serving the surface presents, answers to and wrote down.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `certificate` | [`Described`](./d.mdx#type-Described) or `null` | no | The certificate it presents, as it describes itself, where the run is encrypted. |
+| `encrypted` | `boolean` | yes | Whether it presents a certificate, rather than plain text. |
+| `named` | `string` or `null` | no | The name a request has to carry beyond this machine, where the run is encrypted on a network. |
+| `network` | `boolean` | yes | Whether it is offered to the network, rather than to this machine alone. |
+| `port` | `integer` (uint16, ≥ 0, ≤ 65535) | yes | The port it listens on. |
+| `unrecorded` | `string` or `null` | no | Why where it is served could not be written down, where it could not. |
+
+### `Service` {#type-Service}
+
+One service, as it stands.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `criticality` | [`Criticality`](./c.mdx#type-Criticality) | yes | How much its absence costs, so a summary can weigh it. |
+| `depends_on` | array of `string` | yes | The services it needs before it can work: the one whose network it runs inside. Carried so a failure can be attributed to the thing underneath it rather than counted as one more independent thing wrong. |
+| `describes` | `string` | yes | What it does for the operator, in the stack's own words.<br>Carried on the service rather than looked up where it is shown, because this is the one struct every surface reads: a listing, the machine-readable reply, the web API and the terminal's panel all render this, and a description fetched separately by each of them would be four chances to render three.<br>The stack's words rather than lemonfiber's, for the reason its absence cost is: a stack that adds a service should not need a lemonfiber release before it can say what that service is for. |
+| `exit` | `integer` or `null` (int32) | no | How it exited, where it has exited. |
+| `forms` | array of `string` | yes | Every form it is running for, in the order the stack declares them.<br>All of them rather than one, because a service two forms share is there for both, and stopping one of them leaves it running for the other. Empty where no form it belongs to is up: a service nobody's form holds is not missing from one. |
+| `id` | `string` | yes | The service's identifier, which is also its Compose service name. |
+| `name` | `string` | yes | What it is called in front of an operator. |
+| `profile` | `string` | yes | The profile that declared it. |
+| `state` | [`ServiceState`](./s-1.mdx#type-ServiceState) | yes | What it is doing. |
+
+### `ServiceCertificate` {#type-ServiceCertificate}
+
+The certificate lemonfiber makes for a service before it first starts.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `certificate` | `string` | yes | Where the certificate is written, relative to the configuration directory. |
+| `key` | `string` | yes | Where its private key is written, relative to the configuration directory. |
+| `names` | array of `string` | yes | The host names it is made out to. |
+
+### `ServiceConstant` {#type-ServiceConstant}
+
+A value written exactly as declared.
+
+One of these:
+
+- `string`: A string.
+- `integer` (int64): An integer.
+- `boolean`: A boolean.
+
+### `ServiceEgress` {#type-ServiceEgress}
+
+The hosts outside the machine a service reaches, and the only ones.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `hosts` | array of [`ServiceEgressHost`](./s-1.mdx#type-ServiceEgressHost) | yes | The hosts it reaches whenever it runs. |
+| `opens` | array of [`ServiceEgressOpens`](./s-1.mdx#type-ServiceEgressOpens) | no | Each set of hosts it reaches only while one setting or the Plex link's mode opens it. |
+| `read_at` | `string` or `null` | no | The version of the service whose source the hosts were read from. |
+
+### `ServiceEgressHost` {#type-ServiceEgressHost}
+
+One host outside the machine, and where in the service's source it is reached.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `host` | `string` | yes | The host, a lowercase DNS name of at least two labels. |
+| `read_from` | array of `string` | yes | Each `path:line` in the service's source where it is reached. |
+
+### `ServiceEgressOpens` {#type-ServiceEgressOpens}
+
+Hosts reached only while one condition holds.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `hosts` | array of [`ServiceEgressHost`](./s-1.mdx#type-ServiceEgressHost) | yes | The hosts it opens. |
+| `name` | `string` | yes | The feature, in the terms the operator reads. |
+| `plex_link` | `string` or `null` | no | The Plex link mode it is open in. |
+| `settings` | array of `string` | no | The settings of the plugin's own, open where every one is `on`. |
+
+### `ServiceFields` {#type-ServiceFields}
+
+The container fields an install record keeps for a service, beyond those every record already holds.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `args` | array of `string` | no | The arguments its image's own entrypoint is handed, in order. |
+| `certificate` | [`ServiceCertificate`](./s-1.mdx#type-ServiceCertificate) or `null` | no | The certificate lemonfiber makes for it, where it declares one. |
+| `config_ro` | `boolean` | no | Whether its configuration directory is read-only. |
+| `container_hostname` | `string` or `null` | no | The name its container knows itself by, where it declares one. |
+| `egress` | [`ServiceEgress`](./s-1.mdx#type-ServiceEgress) or `null` | no | The hosts outside the machine it reaches through the egress lemonfiber writes beside it, where it declares them. |
+| `env` | map of [`ServiceValue`](./s-1.mdx#type-ServiceValue) | no | Its environment. |
+| `mem_limit_mib` | `integer` or `null` (uint32, ≥ 0) | no | Its memory ceiling. |
+| `mount` | array of [`ServiceMount`](./s-1.mdx#type-ServiceMount) | no | Its further mounts. |
+| `network` | [`ServiceNetwork`](./s-1.mdx#type-ServiceNetwork) or `null` | no | The network it runs inside. |
+| `posture` | [`ServicePosture`](./s-1.mdx#type-ServicePosture) | no | How tightly it is held. |
+| `publish` | array of [`ServicePublish`](./s-1.mdx#type-ServicePublish) | no | Its further published ports. |
+| `rebuilt` | array of `string` | no | The paths beneath its configuration directory it rebuilds when they are missing. |
+| `schedule` | [`Schedule`](./s-1.mdx#type-Schedule) or `null` | no | When it runs, where it runs to completion on a schedule rather than for good. |
+| `shares_config` | `string` or `null` | no | Where the whole configuration directory of the service it fronts lands in it. |
+| `tmpfs` | array of `string` | no | Its scratch paths in memory. |
+| `user_mode` | [`ServiceUserModeWritten`](./s-1.mdx#type-ServiceUserModeWritten) or `null` | no | Who it runs as, where declared. |
+
+### `ServiceIdVariables` {#type-ServiceIdVariables}
+
+The two variables an image reads the operator's uid and gid from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `gid_env` | `string` | yes | The variable it reads the operator's gid from. |
+| `uid_env` | `string` | yes | The variable it reads the operator's uid from. |
+
+### `ServiceMount` {#type-ServiceMount}
+
+A further path mounted from the service's own mount tree.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | The relative path inside the mount tree. |
+| `ro` | `boolean` | no | Whether it is mounted read-only. |
+| `to` | `string` | yes | The absolute path inside the container. |
+
+### `ServiceNetwork` {#type-ServiceNetwork}
+
+The network a service runs inside instead of its own, its filler's or a fence's, or the sibling it carries out of the machine.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `egress_for` | `string` or `null` | no | The service of its own plugin it carries out of the machine, holding nothing, where it is that service's egress. |
+| `fenced` | `boolean` | no | Whether it fetches whatever address it is handed, and so runs inside a fence that refuses every private address. |
+| `internal` | `boolean` | no | Whether it is held inside the stack, behind a fence passing only what is inside its own networks. |
+| `via` | `string` or `null` | no | The capability whose filler's network it runs inside. |
+
+### `ServicePosture` {#type-ServicePosture}
+
+How tightly the container is held.
+
+One of these:
+
+- `"standard"`: Six kernel capabilities, no privilege gained, a bounded process count.
+- `"confined"`: A read-only root and no kernel capability at all, besides.
+
+### `ServiceProvenance` {#type-ServiceProvenance}
+
+Where one service comes from, as the stack declares it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `digest` | `string` or `null` | no | The digest of the image that runs, where the stack names one.<br>Beside the tag rather than instead of it: the tag is the version somebody reads, and the digest is the one image that version was when it was pinned, which is what is pulled and what somebody verifies against the registry. |
+| `id` | `string` | yes | The service's id, which is also its Compose service name. |
+| `image` | `string` | yes | The image it runs, without a tag. |
+| `license` | `string` | yes | The SPDX identifier of the licence it is published under.<br>Stated rather than summarised as open source, because the identifier is what somebody checks against the project — and because the four in this stack are not interchangeable to anybody deciding what to do with what they run. |
+| `name` | `string` | yes | What it is called in front of an operator. |
+| `pinned` | `string` | yes | The exact tag this stack pins it at.<br>Kept apart from the image rather than written as one reference, so that a caller comparing what is pinned against what a project has released is comparing versions rather than parsing them out of a string. The two are printed together for a person, because a version without the image it belongs to names nothing that can be fetched. |
+| `upstream` | `string` | yes | The project it is built from.<br>The whole point of the entry for anybody verifying: the licence is a string this stack wrote down, and this is where somebody goes to find out whether the project still agrees with it. |
+
+### `ServicePublish` {#type-ServicePublish}
+
+A further port a service publishes on its tier.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `listens` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | Where it answers inside the container, `port` where absent. |
+| `port` | `integer` (uint16, ≥ 0, ≤ 65535) | yes | Where it is published on the host. |
+
+### `ServiceSecretOf` {#type-ServiceSecretOf}
+
+A secret the manifest declares.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `secret` | `string` | yes | The declared secret's name. |
+
+### `ServiceSetting` {#type-ServiceSetting}
+
+An operator setting, with what is written while none is recorded.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `default` | [`ServiceConstant`](./s-1.mdx#type-ServiceConstant) | yes | What is written while the operator has recorded no value. |
+| `needs` | map of array of [`ServiceConstant`](./s-1.mdx#type-ServiceConstant) | no | The values of other settings under which it is written. |
+| `one_of` | array of [`SettingChoice`](./s-1.mdx#type-SettingChoice) or `null` | no | The values its service accepts, where it says. |
+| `recorded_with` | [`RecordedWith`](./r.mdx#type-RecordedWith) or `null` | no | What a recording gives the service in the operator's place, where only the operator holds the value and the service needs one to start. |
+| `setting` | `string` | yes | The setting's name. |
+| `was` | `string` or `null` | no | The variable an earlier release kept its value under in the stack's environment file. |
+
+### `ServiceState` {#type-ServiceState}
+
+What one service is actually doing.
+
+Ordered from worst to best, so a form's condition is the minimum across its services and needs no comparison table. The declaration order is therefore load-bearing.
+
+One of these:
+
+- `"failed"`: Exited without being asked to, and is not coming back on its own.
+- `"crash-looping"`: Exiting and restarting repeatedly.
+- `"unhealthy"`: Running, and its own probe says it is not working.
+- `"absent"`: No container exists.
+- `"stopped"`: A container exists and is not running.
+- `"starting"`: Running, and still inside its probe's start period.
+- `"running"`: Running, and declaring no probe by which to know more. Distinct from healthy on purpose. A service that cannot be asked is not a service that answered, and rendering the two identically is how a dashboard comes to be believed about something it never checked.
+- `"healthy"`: Running and passing its own probe.
+- `"host-managed"`: The operating system owns this one, not lemonfiber.
+
+### `ServiceUrlOf` {#type-ServiceUrlOf}
+
+The address of a capability's filler.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `files` | `string` or `null` | no | The medium the filler asked for files. |
+| `native` | `string` or `null` | no | The upstream's own API, where the ask reaches the upstream an adapter fronts. |
+| `url_of` | `string` | yes | The capability asked for. |
+
+### `ServiceUser` {#type-ServiceUser}
+
+The user and group the stack's services run as.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | [`UserFrom`](./u.mdx#type-UserFrom) | yes | Where the two come from. |
+| `gid` | `integer` (uint32, ≥ 0) | yes | The group id. |
+| `uid` | `integer` (uint32, ≥ 0) | yes | The user id. |
+
+### `ServiceUserMode` {#type-ServiceUserMode}
+
+A user mode a manifest writes by name.
+
+One of these:
+
+- `"image"`: No user: the image decides.
+- `"puid-env"`: `PUID` and `PGID` set to the operator's.
+- `"uid"`: The operator's uid and gid as the container's user.
+
+### `ServiceUserModeWritten` {#type-ServiceUserModeWritten}
+
+How a manifest writes `UserMode`: a mode by name, or the variables an image reads the operator's ids from.
+
+One of these:
+
+- [`ServiceUserMode`](./s-1.mdx#type-ServiceUserMode): A mode by name.
+- [`ServiceIdVariables`](./s-1.mdx#type-ServiceIdVariables): The variables its image reads the operator's uid and gid from.
+
+### `ServiceValue` {#type-ServiceValue}
+
+One environment variable's value.
+
+One of these:
+
+- [`ServiceConstant`](./s-1.mdx#type-ServiceConstant): A constant.
+- [`ServiceSetting`](./s-1.mdx#type-ServiceSetting): An operator setting.
+- [`ServiceUrlOf`](./s-1.mdx#type-ServiceUrlOf): A capability's filler's address.
+- [`ServiceSecretOf`](./s-1.mdx#type-ServiceSecretOf): A declared secret.
+
+### `SettingChange` {#type-SettingChange}
+
+A change to one or more settings, made in one act.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `agreement` | `string` | yes | What this reading names itself, part by part. |
+| `applied` | `boolean` | yes | Whether it was written. |
+| `regenerates` | array of `string` | yes | Every service whose entry the change regenerates. |
+| `restarts` | array of `string` | yes | Every running service the change restarts. |
+| `settings` | array of [`SettingMove`](./s-1.mdx#type-SettingMove) | yes | Each setting the act moves, in name order. |
+| `starts` | array of `string` | yes | Every service held back that the change starts, having given the last thing it waited for. |
+| `unrestarted` | `string` or `null` | no | Why the services it restarts were not restarted, where they were not. |
+| `waiting` | array of [`Waiting`](./w.mdx#type-Waiting) | yes | The services held back once the change is made, each with what it waits for. |
+
+### `SettingChoice` {#type-SettingChoice}
+
+One value a setting accepts.
+
+One of these:
+
+- [`ServiceConstant`](./s-1.mdx#type-ServiceConstant): A value that is always a choice.
+- [`SettingChoiceNeeding`](./s-1.mdx#type-SettingChoiceNeeding): Values that are choices only where `needs` is met.
+
+### `SettingChoiceNeeding` {#type-SettingChoiceNeeding}
+
+Values that are choices only where the other settings `needs` names hold one of the values it lists.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | map of array of [`ServiceConstant`](./s-1.mdx#type-ServiceConstant) | yes | What they are choices under. |
+| `values` | array of [`ServiceConstant`](./s-1.mdx#type-ServiceConstant) | yes | The values. |
+
+### `SettingDefault` {#type-SettingDefault}
+
+What a setting falls back to while it holds no operator value.
+
+One of these:
+
+- `of: "core"`: One of the core's own settings, with what the core reads while none is recorded.
+  - `value`, `string`: The value.
+- `of: "declared"`: The one default every reader whose `needs` are met declares. Empty is empty by default.
+  - `value`, `string`: The value.
+- `of: "per-reader"`: Each reader's own, where the readers whose `needs` are met declare different ones.
+  - `readers`, array of [`ReaderDefault`](./r.mdx#type-ReaderDefault): Every reader, those whose `needs` are unmet included.
+- `of: "none"`: Nothing declares one, so nothing is written for it.
+
+### `SettingMove` {#type-SettingMove}
+
+One setting a change moves.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `consequence` | `string` or `null` | no | What moving it costs, where it costs anything. |
+| `default` | [`SettingDefault`](./s-1.mdx#type-SettingDefault) | yes | What it falls back to while it holds no operator value, read with the change in place. |
+| `setting` | `string` | yes | The setting. |
+| `value` | `string` or `null` | no | What it is to hold, or nothing where it is cleared. |
+| `was` | `string` or `null` | no | What it holds now. |
+
+### `SettingRead` {#type-SettingRead}
+
+One setting.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `choices` | array of [`Choosable`](./c.mdx#type-Choosable) or `null` | no | Every value it accepts, where its manifest declares them. |
+| `default` | `string` or `null` | no | What the core reads while no value is recorded, for one of the core's own settings that holds anything then; a service's setting has its manifest's on each reader. |
+| `environment` | `string` or `null` | no | The environment file's key it is held under, where it is held there. |
+| `name` | `string` | yes | Its name. |
+| `readers` | array of [`Reader`](./r.mdx#type-Reader) | yes | Each service that reads it. |
+| `value` | `string` or `null` | no | The operator's value, where one is recorded. |
+| `whose` | [`Owner`](./o.mdx#type-Owner) | yes | Whose it is. |
+
+### `SettingReport` {#type-SettingReport}
+
+One setting, as it is safe to show.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The setting's name. |
+| `origin` | [`ValueOrigin`](./v.mdx#type-ValueOrigin) | yes | Where the value came from, beside the value rather than behind a second request — reading a setting and reading what put it there are one act. |
+| `secret` | `boolean` | yes | Whether the value was withheld. |
+| `value` | `string` | yes | Its value, or a note that it is set and withheld. |
+
+### `SettingsReport` {#type-SettingsReport}
+
+Every setting and secret the stack's services read, and what changing a setting came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `change` | [`SettingChange`](./s-1.mdx#type-SettingChange) or `null` | no | The change asked for, where one was. |
+| `guards` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this act moved onto its plugin after its own change, or on a reading would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal. |
+| `secrets` | array of [`SecretRead`](./s-1.mdx#type-SecretRead) | yes | Every secret a service's environment names, in name order, never with its value. |
+| `settings` | array of [`SettingRead`](./s-1.mdx#type-SettingRead) | yes | Every setting, in name order. |
+| `unvetted` | [`Unvetted`](./u.mdx#type-Unvetted) or `null` | no | The operator's overlay and every service it changes, where there is one: merged over the project this run would start, and held to nothing lemonfiber vets. |
+| `waiting` | array of [`Waiting`](./w.mdx#type-Waiting) | yes | The services held back until the operator gives what they need to start, each with what it waits for, as status names them. |
+
+### `SettingWrite` {#type-SettingWrite}
+
+The action a setting is written with.
+
+One of these:
+
+- `"config-set"`: `config-set`, which writes the configuration.
+
+### `Settled` {#type-Settled}
+
+What became of a rotation.
+
+One of these:
+
+- `settled: "replaced"`: The replacement was proven and is now the value in force.
+  - `observed`, `string`: What the service did while proving it — an observation, never the value.
+- `settled: "refused"`: The service answered and refused the replacement. Nothing was changed.
+  - `detail`, `string`: What the service said, with any credential in it withheld.
+- `settled: "unproven"`: Nothing usable answered, so the replacement could not be proven. Nothing was changed, because an unproven replacement is not a better one.
+  - `detail`, `string`: Why nothing could be concluded.
+- `settled: "replaced-unproven"`: The replacement is in force, and did not reach everything that reads it: the service replaced the credential itself and the replacement did not answer, or a file that names it could not be written. The one way of not landing that keeps nothing: a service asked to replace its own key drops the old one the moment it makes the new one, and a value already held cannot be called replaced while a copy of it was never written. What is owed is the command that hands the new one out.
+  - `detail`, `string`: What did not answer, and what to run once it does.
+- `settled: "rehearsed"`: Nothing was attempted, because this run only said what a rotation would do. Its own outcome rather than one of the refusals above, because it is not a refusal: nothing went wrong, and what an operator is being told is what would happen if they ran it again meaning it. Carrying its own three fields rather than one sentence, because "it would rotate the administrator's password" is not a report — where the value lives is what would be written over, and what is owed afterwards is the half nobody finds out about until a consumer stops working. No value appears here and none is generated to put here. A replacement minted to describe a rotation is a secret that exists because somebody asked a question, and it would then have to be kept or thrown away — and one thrown away may be one the service has already taken.
+  - `afterwards`, array of `string`: What would still need doing before every consumer held the replacement.
+  - `detail`, `string`: What a real run would do, step by step, in lemonfiber's own words.
+  - `location`, `string`: Where the value that would be replaced is kept.
+- `settled: "unknown"`: Nothing in this stack holds a credential by that name.
+  - `known`, array of `string`: The names that would have been accepted.
+- `settled: "elsewhere"`: A replacement for this one does not come from here. Either the operator's provider issued it, in which case inventing one would produce a credential no service has ever heard of; or the service that holds it offers no way to change it in place. Either way what is owed is a sentence saying where a replacement does come from, not an attempt.
+  - `detail`, `string`: Where a replacement comes from, and what to do once it exists.
+
+### `SettledReport` {#type-SettledReport}
+
+What setup settled, read from the configuration as it stands, and whether this stack is set up.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `data_root` | `string` or `null` | no | Where the library is kept, a path on this machine or an NFS export as `DATA_ROOT` names it, or nothing where no data root is configured. |
+| `protocols` | [`Protocols`](./p-2.mdx#type-Protocols) | yes | Which ways of downloading are configured. |
+| `service_user` | [`ServiceUser`](./s-1.mdx#type-ServiceUser) | yes | The user and group the stack's services run as. |
+| `setup` | [`SetUp`](./s-1.mdx#type-SetUp) | yes | Whether this stack is set up. |
+
+### `SetUp` {#type-SetUp}
+
+Whether this stack is set up.
+
+One of these:
+
+- `"none"`: Nothing is configured and no setup has begun.
+- `"part-way"`: A setup has begun and not finished: answers are being gathered, are waiting for review, or an apply stopped part-way.
+- `"done"`: The stack is configured and no setup is part-way through.
+
+### `SetupHouse` {#type-SetupHouse}
+
+Where the house is: the zone the stack runs in and the house's language and region.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `locale` | [`Locale`](./l.mdx#type-Locale) | yes | The house's language and region. |
+| `zone` | [`Zone`](./z.mdx#type-Zone) | yes | The zone the stack runs in, which it writes as `TZ`. |
+
+### `SetupOutcome` {#type-SetupOutcome}
+
+How a setup run ended.
+
+One of these:
+
+- `"applied"`: The reviewed answers were written.
+- `"abandoned"`: The plan was seen and not applied; nothing was written.
+- `"already-set-up"`: Nothing was asked, because this machine was already set up.
+
+### `SetupReport` {#type-SetupReport}
+
+What a setup run came to, and what it settled on.
+
+Deliberately not the settings themselves. Setup writes an indexer key and a service password among them, and a report a script can read is a report a script can log — into a file, a CI transcript, somebody's terminal history. So this says what was decided and never what was entered, and the fields are chosen one at a time rather than by serialising a struct that might later gain a secret.
+
+The indexer's address is left out for that reason rather than because it is itself a secret: it is entered beside its key, and the two travel together in every place an operator copies them from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `data_root` | `string` or `null` | no | Where the library was put, where a location was chosen. |
+| `outcome` | [`SetupOutcome`](./s-1.mdx#type-SetupOutcome) | yes | How the run ended. |
+| `protocols` | [`Protocols`](./p-2.mdx#type-Protocols) | yes | Which ways of downloading the stack was set up for. |
+| `service_user` | `string` or `null` | no | The user the services run as, as `uid:gid`, where one was set. |
+
+### `Shape` {#type-Shape}
+
+Which walkthrough this stack is offered.
+
+One of these:
+
+- `"pipeline"`: The full walk: search, grab, download, import, and see it in the library.
+- `"library-only"`: The walk for a stack that acquires nothing: point at media already on disk and confirm the media server can see it.
+
+### `Sharing` {#type-Sharing}
+
+How the line is shared, and what that costs.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `acting` | `string` or `null` | no | What a spent cap is doing to the figures above, where one is spent. |
+| `applied` | `boolean` | yes | Whether this run wrote the limits to the clients or only read them. |
+| `cap` | [`Cap`](./c.mdx#type-Cap) or `null` | no | The monthly cap, where one was declared. |
+| `capacity` | [`Capacity`](./c.mdx#type-Capacity) or `null` | no | What the line was measured to carry. |
+| `cautions` | array of `string` | yes | What is worth knowing about that reading before trusting it. |
+| `clients` | array of [`Holding`](./h.mdx#type-Holding) | yes | What each download client was asked and what it is doing about it. |
+| `down` | [`BandwidthReading`](./b.mdx#type-BandwidthReading) | yes | The download limit. |
+| `means` | `string` | yes | What that means for the household. |
+| `metered` | [`Metered`](./m.mdx#type-Metered) or `null` | no | What the stack itself moved this month. |
+| `ratio` | `string` or `null` | no | What throttling the upload costs, where an upload limit is in force. |
+| `reached` | [`Reached`](./r.mdx#type-Reached) or `null` | no | Where the month stands against it. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `respite` | [`RespiteStanding`](./r.mdx#type-RespiteStanding) | yes | The override, where one is running or has just run out. |
+| `respite_says` | `string` or `null` | no | What the override amounts to, in words. |
+| `restraint` | [`Restraint`](./r.mdx#type-Restraint) | yes | Where the line stands. |
+| `rhythm` | [`Rhythm`](./r.mdx#type-Rhythm) or `null` | no | The household's hours, where any were declared. |
+| `untouched` | array of `string` | yes | What is outside every limit here. |
+| `up` | [`BandwidthReading`](./b.mdx#type-BandwidthReading) | yes | The upload limit, which is declared apart and defaults lower. |
+| `zone` | `string` or `null` | no | The zone the clients read those hours in, where the stack says. |
+
+### `Shown` {#type-Shown}
+
+How far a claim has been shown.
+
+The four the vocabulary's own states name. `Claimed` is not a weaker `Demonstrated`: it is what a declaration is before anything has asked the service, which is a fact about this moment rather than about the service.
+
+One of these:
+
+- `"claimed"`: A service declares it, and nothing has asked the service yet.
+- `"demonstrated"`: The probes ran and passed against the evidence the report names. Which is not the same claim in each case, and the report is where the two are told apart: a recording that answers is evidence about a moment somebody wrote down, and a service that answers is evidence about the service. This word alone does not distinguish them and must not be read as though it did.
+- `"unproven"`: The probes could not be run. The claim stands unverified and is not met.
+- `"refuted"`: The probes ran and failed. The claim is false.
+
+### `SignInCode` {#type-SignInCode}
+
+A code to sign in by, or the sign-in by a code still waiting.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `approve_at` | `string` or `null` | no | Where the member approves the code, where one was just asked for. |
+| `code` | `string` or `null` | no | The code the member enters where they approve it, where one was just asked for. |
+| `lapses_at` | [`Instant`](./i.mdx#type-Instant) | yes | When the code lapses. |
+| `waiting` | `string` | yes | The handle that finishes signing in by the code. |
+
+### `Snapshot` {#type-Snapshot}
+
+Everything the dashboard shows at one moment.
+
+Each source's panel is filled or marked unavailable on its own, so one dead source degrades one region rather than the screen. The surface builds this from what it gathered; the standing is read from the same facts so it cannot disagree with the panels.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `alerts` | array of [`Alert`](./a.mdx#type-Alert) | yes | What the operator has been told, newest first: what is owed them where a channel is refusing, then what has already been said. |
+| `door` | [`PanelFrontDoorReport`](./p-1.mdx#type-PanelFrontDoorReport) | yes | The one address to hand somebody who lives here.<br>On the screen rather than only behind a question, because the operator who needs it is not the one who thought to ask: they have just been asked "what do I open?" by somebody in the next room. Built from the same reading as the panels beside it, so the screen and `front-door` cannot name different doors. |
+| `downloaders` | [`PanelArray_of_Downloader`](./p-1.mdx#type-PanelArray_of_Downloader) | yes | Every download client the stack runs, and whether each is paused. |
+| `health` | [`HealthSummary`](./h.mdx#type-HealthSummary) | yes | The one-line health summary — the same computation every other surface uses, so no two of them can grade the same stack differently.<br>Always present, unlike the panels: a stack that could not be reached has a summary, and it says `unknown`. An absent summary would leave the operator to infer health from a blank space, which is the one reading this must never be open to. |
+| `household` | [`PanelHouseholdReport`](./p-1.mdx#type-PanelHouseholdReport) | yes | What the household has asked for that is not moving.<br>On the screen rather than only behind a question, for the reason the door beside it is: a request waiting on a decision or failed after one is waiting on the operator, and an operator who has to think to ask is one who finds out when somebody comes to complain. |
+| `queue` | [`PanelArray_of_Queue`](./p-1.mdx#type-PanelArray_of_Queue) | yes | The per-service queues. |
+| `scheduled` | array of [`ScheduledService`](./s-1.mdx#type-ScheduledService) | yes | Each run-and-exit service, with how its last run ended. |
+| `services` | [`PanelArray_of_Service`](./p-1.mdx#type-PanelArray_of_Service) | yes | Every service and what it is doing. |
+| `storage` | [`PanelStorage`](./p-1.mdx#type-PanelStorage) | yes | The storage picture. |
+| `stuck` | array of [`Stuck`](./s-2.mdx#type-Stuck) | yes | What in the pipeline has stopped, worst first — assessed across the download clients and the curators together, because the failure that matters most is invisible inside either. |
+| `telemetry` | [`Telemetry`](./t.mdx#type-Telemetry) | yes | Whether the screen itself can be trusted to be current. |
+| `transfers` | [`PanelArray_of_Transfer`](./p-1.mdx#type-PanelArray_of_Transfer) | yes | The active transfers. |
+| `vpn` | [`PanelVpn`](./p-1.mdx#type-PanelVpn) or `null` | no | The VPN, or `None` where no VPN is configured and the panel is omitted rather than shown permanently red. |
+
+### `Sort` {#type-Sort}
+
+What sort of thing one line of a manifest is.
+
+One of these:
+
+- `"container"`: A container the engine is holding.
+- `"network"`: A network the containers were on.
+- `"image"`: An image that was pulled.
+- `"path"`: A directory or file on this machine.
+
+### `Source` {#type-Source}
+
+Where a figure for the line came from.
+
+One of these:
+
+- `"declared"`: The operator gave it, presumably off the plan they pay for.
+- `"observed"`: The fastest the stack has been seen to move, which is what it achieved rather than what the line is sold as.
+
+### `SpaceCategory` {#type-SpaceCategory}
+
+What one line of the accounting is about.
+
+One of these:
+
+- `of: "tree"`: One directory beneath the data root, named as the operator named it. Per directory rather than one figure for the library, because several libraries commonly share a volume and "the library is large" tells nobody which of them is growing.
+  - `name`, `string`
+- `of: "landing"`: What the download clients still have to write.
+- `of: "seeding"`: Completed downloads the client is still seeding.
+- `of: "orphaned"`: Downloads on disk that no service ever took.
+- `of: "extracted"`: Archives whose extracted contents sit beside them.
+- `of: "services"`: The services' own configuration and databases.
+- `of: "unmanaged"`: What the operator said to leave alone.
+
+### `SpaceLeft` {#type-SpaceLeft}
+
+Something a cleanup could not take.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | Where it is. |
+| `why` | `string` | yes | What the platform said, verbatim. |
+
+### `StackEdit` {#type-StackEdit}
+
+A stack file the operator edited, preserved rather than overwritten, with the change an upgrade would make shown against it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `diff` | `string` | yes | The lines that differ between the operator's file and what lemonfiber would write — theirs marked `-`, lemonfiber's `+`, the matching head and tail left out. Empty where the two differ only in ways `lines` does not see. |
+| `path` | `string` | yes | The file's path within the stack directory. |
+
+### `StackException` {#type-StackException}
+
+A part of the stack that the plain Compose words alone do not bring up as lemonfiber does, and why.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `because` | `string` | yes | Why, in the operator's words. |
+| `part` | `string` | yes | The part, by its id. |
+
+### `StackMoveTaken` {#type-StackMoveTaken}
+
+A move in place this run took, or tried to take and could not.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `plugin` | `string` | yes | The plugin the bundle installs. |
+| `service` | `string` | yes | The stack's own service it took, or would have taken, the place of. |
+| `taken` | `boolean` | yes | Whether the plugin now runs in the service's place. |
+| `why` | `string` or `null` | no | Why it was not taken, where it was not. |
+
+### `StackProtocol` {#type-StackProtocol}
+
+A download provider a profile can depend on.
+
+Serialisable as well as readable, for the same reason `Criticality` is: it reaches an operator. A profile left out of a closure is only half reported without the provider it wanted.
+
+One of these:
+
+- `"usenet"`: Needs a Usenet provider.
+- `"torrent"`: Needs a VPN and a torrent client.
+
+### `StackReport` {#type-StackReport}
+
+How this stack runs without lemonfiber.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `env` | `string` | yes | The `.env` file beside it. |
+| `exceptions` | array of [`StackException`](./s-1.mdx#type-StackException) | yes | Every part the words alone do not bring up as lemonfiber does. Empty where there is none. |
+| `non_interactive` | [`NonInteractive`](./n.mdx#type-NonInteractive) | yes | How any action is run without a question being put. |
+| `plain_up` | array of `string` | yes | The `docker compose` words that bring the stack up with no lemonfiber running, as lemonfiber's own start would run them. |
+| `project` | `string` | yes | The directory the Compose project is written to. |
+| `source` | [`StackSource`](./s-1.mdx#type-StackSource) | yes | Whether this machine runs the stack this build ships or the operator's own. |
+
+### `StackSource` {#type-StackSource}
+
+Which stack this machine runs.
+
+One of these:
+
+- `"bundled"`: The stack this build ships.
+- The operator's own stack directory, by its path.
+  - `own`, `string`
+
+### `StackStanding` {#type-StackStanding}
+
+What the web API composes its routes and its answers from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `members_mint` | `boolean` | yes | Whether household members may mint keys for themselves. |
+| `plays_from` | [`PlayOrigin`](./p-1.mdx#type-PlayOrigin) or `null` | no | The origin a browser plays a title from, which the page's policy allows, where the core knows one: built from the stack's front door, never from a request. |
+| `reaches` | array of `string` | yes | Each operation a command asks that its contract gained after its first minor and the service asked for it declares, as `capability@major/operation`. |
+| `stack` | `string` or `null` | no | The stack's own identifier, the one pairing material carries; absent where this machine has nowhere to keep one. |
+| `switched_off` | array of `string` | yes | Each setting a command is refused without that is off on this machine. |
+| `told` | `boolean` | yes | Whether a way to be told is configured. |
+| `waiting` | `boolean` | yes | Whether a phone's push endpoint is waiting to be woken. |
+
+### `StackUpdateReport` {#type-StackUpdateReport}
+
+What updating the stack would change, or what a run of it came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `applied` | array of [`UpdateApplied`](./u.mdx#type-UpdateApplied) | yes | What became of each service the run reached, in the order it reached them. |
+| `backup` | `string` or `null` | no | Where the backup taken before anything moved was written. |
+| `changelog` | [`Notes`](./n.mdx#type-Notes) | yes | What the release that brought these pins changed.<br>The stack this would move to is the one this build carries, and the release that carried this build is what says why it moved. An operator weighing a stack update is weighing that, and being shown only which image numbers go up is being shown the arithmetic rather than the reason. |
+| `changes` | array of [`UpdateChange`](./u.mdx#type-UpdateChange) | yes | What would move, and what taking each step means. |
+| `confirmed` | `boolean` | yes | Whether the steps were agreed to, or only shown. |
+| `guards` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this run moved onto its plugin, or would move once confirmed, for good and with no yes of its own; one it could not move stays on offer and says why. |
+| `halted` | `string` or `null` | no | Why the stack is not as the run found it, where it is not.<br>Two runs end that way and an operator has the same thing to do about either: one that met a service which would not come back and stopped there, and one where every step succeeded and the stack would not start again afterwards. The second is not a failure of the update — `state` still says `Updated`, because it is — but the stack came down for the capture and something has to say that it is still down. |
+| `in_flight` | array of `string` | yes | What the download clients are still working on, named so an operator can tell whether the thing they have been waiting for is among them. |
+| `moved` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each move in place this run took, or tried to take and could not, with why. |
+| `moves` | array of [`MoveOffered`](./m.mdx#type-MoveOffered) | no | Each part this release installs as a plugin that the stack still runs as its own service after this run: a move in place on offer, which a confirmed update takes. |
+| `offer` | `string` | yes | The offer this answers: every step, from the release each service stands on to the one it would move to, named so that an update carrying it back takes those steps or is refused. |
+| `pulled_into` | [`Room`](./r.mdx#type-Room) or `null` | no | Where the container engine keeps what the run pulled, as read before the pull: nothing for a run that pulled nothing. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `stack_edits` | array of [`StackEdit`](./s-1.mdx#type-StackEdit) | yes | Stack files the operator had edited, left as they set them rather than overwritten with this build's own, each with the change that was held back. |
+| `state` | [`UpdateState`](./u.mdx#type-UpdateState) | yes | The one word the run comes to. |
+| `unvetted` | [`Unvetted`](./u.mdx#type-Unvetted) or `null` | no | The operator's overlay and every service it changes, where there is one: merged over the project this run would start, and held to nothing lemonfiber vets. |
+
+### `Stage` {#type-Stage}
+
+A stage in an item's journey, ordered from "nobody asked for it" to "playable". The declaration order is the pipeline order, so one stage compares less than a later one.
+
+One of these:
+
+- `"not-monitored"`: Nobody has asked for it — no \\\*arr is monitoring it.
+- `"monitored"`: Monitored, waiting to be searched for.
+- `"searching"`: A search is running.
+- `"found"`: Releases were found by an indexer.
+- `"grabbed"`: A release was sent to the download client.
+- `"downloading"`: The download is in progress.
+- `"downloaded"`: The download finished.
+- `"importing"`: The \\\*arr is importing it to the library.
+- `"imported"`: It was imported to the library on disk.
+- `"available"`: It is visible and playable in the media server.
+
+### `Stall` {#type-Stall}
+
+Why an item is not moving.
+
+Ordered by how much of the operator's attention each deserves, worst first, so a summary that leads with the worst category needs no second ranking.
+
+One of these:
+
+- `"redownload-loop"`: Fetched over and over: import is failing silently and being retried, which spends bandwidth and Usenet allowance indefinitely while looking normal.
+- `"repeated-import-failure"`: The same item has failed to import more than once. Structural — it will not resolve itself.
+- `"completed-not-imported"`: Downloaded successfully and never imported. The failure nobody owns: the client considers it finished, the curator never picked it up, and from each service's own perspective there is nothing wrong.
+- `"orphaned"`: On disk, and no curator knows about it.
+- `"stalled-download"`: No progress at all beyond the threshold.
+- `"waiting-indefinitely"`: Monitored, never grabbed — nothing matched, or the indexers are answering with nothing.
+- `"slow"`: Moving, but slowly enough to be worth knowing about. Deliberately its own category rather than a stall: something still arriving needs patience, not intervention, and reporting the two alike is how a queue check gets muted.
+
+### `Stance` {#type-Stance}
+
+Where a proposed change stands once it has been read against what is in force.
+
+One of these:
+
+- `"unchanged"`: The setting already holds what was asked for. Nothing to apply, nothing to confirm, and the file is not touched — a write of the same value would move the file's own timestamp and read afterwards as an edit somebody made.
+- `"pending"`: Staged and not applied: nothing has been written. Either it is consequential and nobody has said yes to it yet, or it was rehearsed. The default, because nothing having happened yet is what every act starts as, and a report built and not filled in should say that rather than claim it acted.
+- `"blocked"`: Turned away. It cannot be applied safely, the file is exactly as it was, and the refusal says why.
+- `"applied"`: Written.
+
+### `StandingReport` {#type-StandingReport}
+
+One Compose project on this machine that is not lemonfiber's.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The Compose project name. |
+| `services` | array of [`OccupantReport`](./o.mdx#type-OccupantReport) | yes | Its containers, by service name. |
+
+### `Stands` {#type-Stands}
+
+Where a title a member's search found stands in the house.
+
+One of these:
+
+- `"here"`: All of it is here.
+- `"partly-here"`: Some of it is here, and the rest may be asked for.
+- `"on-its-way"`: Somebody asked for it and it is coming.
+- `"askable"`: It may be asked for.
+
+### `Started` {#type-Started}
+
+Work that outlives the request that started it: its name, and what it was.
+
+The action is carried beside the name because a client holding several has to tell them apart, and asking it to remember which name it gave which request is asking it to keep a second copy of what this already knows.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `string` | yes | The action that was asked for, as it was named. |
+| `job` | `string` | yes | The name to ask what became of this work by. |
+
+### `StatusReport` {#type-StatusReport}
+
+What each service is doing, and what that adds up to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `active_forms` | array of `string` | yes | The forms the running services are up for, in the order the stack declares them.<br>Read from the whole stack whichever forms were asked about. A form counts while every service it holds has been started and none has been stopped, and one wholly inside a broader form that counts is left out. Each service names the ones it is running for. |
+| `condition` | [`Condition`](./c.mdx#type-Condition) | yes | What the services amount to, as one word.<br>For the whole stack, counted over what the active forms hold and whatever else is there, so a stack running part of itself on purpose reads as active. With no form up, and for the forms asked about, counted over every service listed. |
+| `disturbs` | [`Disturbances`](./d.mdx#type-Disturbances) | yes | How long each way of acting on these services takes them away for.<br>Here so that a surface can say it before it asks the operator to confirm, which is the only moment saying it is any use. |
+| `filtered` | array of [`Filtered`](./f.mdx#type-Filtered) | yes | What those forms left out for want of a configured provider, service by service.<br>Beside the services rather than among them: a service filtered out is the configuration being honoured, not a service that did not start. |
+| `forms` | array of `string` | yes | The forms asked about; empty means the whole stack was. |
+| `scheduled` | array of [`ScheduledService`](./s-1.mdx#type-ScheduledService) | yes | Each run-and-exit service, with how its last run ended.<br>Apart from the services, which are kept running: one of these has a container only while a run of it is going, and its health is the exit of its last run. |
+| `services` | array of [`Service`](./s-1.mdx#type-Service) | yes | Each service, worst first.<br>A service the active forms filtered out is listed only while it is there; one that is not is in `filtered` and nowhere else. |
+| `undeclared` | array of [`Undeclared`](./u.mdx#type-Undeclared) | yes | The containers running under this project that the stack never declared.<br>Kept apart from the services rather than mixed in with them, because what is known about each is different: a service has a profile, a criticality and a description, and one of these has a name and a state and nothing else. Shown all the same — something running under this project's name that lemonfiber did not put there is the operator's business whether or not lemonfiber understands it. |
+| `waiting` | array of [`Waiting`](./w.mdx#type-Waiting) | yes | The services held back until the operator gives what they need to start, each with what it waits for and never a value.<br>Beside the services, as what was filtered is: one that is not there is listed here and nowhere else, because it is waiting rather than failing to start. |
+
+{/* end of list */}

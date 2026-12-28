@@ -1,0 +1,311 @@
+---
+title: "Payload types, P, part 2"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types p-2 */}
+
+### `PluginStopped` {#type-PluginStopped}
+
+One recipe step refusing a host stops.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `recipe` | `string` | yes | The recipe's id. |
+| `step` | `string` | yes | The step's id. |
+| `title` | `string` | yes | What the recipe accomplishes, in its author's words. |
+
+### `PluginStopping` {#type-PluginStopping}
+
+What refusing one host a plugin's recipes reach stops.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `host` | `string` | yes | The host, as the recipes name it. |
+| `said` | `string` or `null` | no | What stops, in its author's words, where the manifest says. |
+| `steps` | array of [`PluginStopped`](./p-2.mdx#type-PluginStopped) | no | Every recipe step refusing it stops: each calling it, and each depending on one. |
+
+### `PluginSubstituted` {#type-PluginSubstituted}
+
+A capability the operator chose one of a plugin's services to fill.
+
+The only way anything a plugin brought comes to fill what the stack asks for in place of the stack's own: a plugin cannot choose, and wiring by name is not something a plugin can introduce. So what a plugin substituted is what the operator substituted with it, and it is read off the recorded choices rather than off the plugin.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capability` | `string` | yes | The capability it fills. |
+| `plugin` | `string` | yes | The plugin whose service it is. |
+| `service` | `string` | yes | The service chosen. |
+
+### `PluginTaking` {#type-PluginTaking}
+
+One service taking a privileged shape, as the reading states it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `approval` | `string` | yes | What approving it is written as, apart from the offer. |
+| `devices` | array of `string` | yes | The devices it is given. |
+| `grants` | array of `string` | yes | The kernel capabilities it is given. |
+| `grouped` | `boolean` | yes | Whether it is added to the group owning those devices on the engine's host. |
+| `service` | `string` | yes | The service taking it. |
+| `shape` | [`PluginShape`](./p-1.mdx#type-PluginShape) | yes | The shape it takes. |
+
+### `PluginUnfilled` {#type-PluginUnfilled}
+
+A capability that would have nothing filling it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capability` | `string` | yes | The core name nothing would fill. |
+| `filled_by` | `string` | yes | The plugin that is filling it now, which is the one going.<br>Named rather than left to the reader, because the sentence an operator has to act on is this is the only thing filling it and a capability on its own does not say that. |
+
+### `PluginUpdate` {#type-PluginUpdate}
+
+What updating a plugin came to, or would come to, as one account.
+
+One account, because it is one operation. An update is the version installed going back and another coming on, and a report that gave those as a removal and an install side by side would invite reading them as two things that might each have happened. What an operator has to be able to read off this is which version the machine is on, and there are exactly two answers: the new one, where `install.recorded` is true, or the one it replaced, which `restored` says the state of.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | The version the record named before this run. |
+| `install` | [`PluginInstall`](./p-1.mdx#type-PluginInstall) | yes | The new version's own account: what it writes, what it has to prove, what it proved and what the stack's checks made of it — the same one an install gives, because it is the same work. `recorded` is whether the update holds. |
+| `interrupts` | array of `string` | yes | Every service of the installed version that stops, named before any of them does. |
+| `plugin` | `string` | yes | The plugin this is about. |
+| `reshipped` | array of [`PluginReshipped`](./p-1.mdx#type-PluginReshipped) | yes | Each starting file whose placeholders the new version changes, as the installed version shipped it and as the new one ships it. The file on the machine is left as it is, so this is what it was seeded from set against what the new version would seed it from. |
+| `restored` | [`PluginRestored`](./p-1.mdx#type-PluginRestored) or `null` | no | Where the update did not hold, what putting the version it replaced back came to. Absent on a rehearsal and on an update that held. |
+| `stopped` | `string` or `null` | no | What stopped the new version before its proofs could be asked, where something did: a write that would not land, a container that would not start, or a record that could not be written. A proof or a check that did not hold is in `install`. |
+| `to` | `string` | yes | The version this run installs, or would. |
+| `went_back` | [`UndoReversal`](./u.mdx#type-UndoReversal) | yes | What putting the installed version's changes back came to, or would come to.<br>Where the plugin's own configuration directory holds what its service wrote, it is named here as still standing, which on an update is the point: the new version is started against the same directory, and an update that took it would be a reinstall that lost everything the old one knew. |
+
+### `PluginVerdict` {#type-PluginVerdict}
+
+What one assertion came to, whatever answered it.
+
+One of these:
+
+- `outcome: "passed"`: The recording answers what the binding declares.
+- `outcome: "failed"`: It does not, in every way it does not.
+  - `faults`, array of `string`: Every way the recorded answer is not the declared one.
+- `outcome: "unproven"`: It could not be run, and so established nothing either way.
+  - `why`, `string`: What stopped it being run.
+- `outcome: "failing-as-declared"`: It fails on the recordings its manifest declares it fails on, on the constraint each declaration names and on nothing else, and holds on every other recording it was run against. Apart from passed and from failed, and counted as neither. The assertion does not hold there, so a pass would say the opposite of what the recording shows; and the failure is the one its author described and gave a reason for, so it does not fail the run. Only ever reached against recordings: the live service is held to the expectation as it is written.
+  - `declared`, array of [`PluginFailingAsDeclared`](./p-1.mdx#type-PluginFailingAsDeclared): Each declared recording, what it held, and why it is one the assertion fails on.
+- `outcome: "open"`: The part an adapter claims is left open, because nobody entered the code its claim takes: whoever reaches it first can claim it. Apart from passed and from failed, and counted as neither: the adapter holds to its contract, and the part is not yet the household's. Only ever reached against the live service, by an install's or a re-proof's claim.
+  - `why`, `string`: The part, and the code its claim takes.
+
+### `PluginVerification` {#type-PluginVerification}
+
+What the stack's own checks made of an install.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `broke` | array of [`PluginChangedCheck`](./p-1.mdx#type-PluginChangedCheck) | yes | Every check this install made worse.<br>Empty is the answer an install needs, and it is the common one. What is here is what takes the install back. |
+| `unsettled` | array of [`PluginChangedCheck`](./p-1.mdx#type-PluginChangedCheck) | yes | Every check nothing could be concluded about across the two readings.<br>Reported and never acted on. I could not tell is not it is still broken, and an install reversed because a check could not reach a provider it also could not reach an hour ago would be punishing a plugin for the weather. It is said out loud rather than dropped, because the assurance an operator thought they had is the thing that went. |
+
+### `Policy` {#type-Policy}
+
+What happens to what a household member asks for.
+
+Three, and they are the three the request service can actually be put into. A household is in one of them because of two settings taken together — whether requests arrive unseen, and whether a period limits how many — so the words here are a reading of that pair rather than a fourth setting kept beside it.
+
+Choosing per person is not a fourth policy. It is one of these three chosen for one member rather than for the house, which is why what a surface offers is a policy and, separately, who it is for.
+
+One of these:
+
+- `"trusted"`: Everything asked for arrives, and nothing is counted against anybody.
+- `"within-a-limit"`: Everything asked for arrives until the period's limit is spent, and what would go past it is refused at the moment of asking.
+- `"everything-waits"`: Everything asked for waits for the operator to rule on it.
+
+### `PresetChoice` {#type-PresetChoice}
+
+One preset in force, and what it means for the media it applies to — the operator's question answered in their own terms, with no scoring vocabulary.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `means` | `string` | yes | What it means, in the operator's terms rather than the tool's. |
+| `needs_transcoding_here` | `boolean` | yes | Whether this host would have to transcode it in software — the caution stated before a choice a household cannot smoothly play. |
+| `preset` | `string` | yes | The preset's plain-language name. |
+| `resolution` | `string` | yes | The resolution and encode it targets. |
+| `scope` | `string` | yes | What this applies to: `everything`, or a specific media type. |
+| `size_per_hour` | `string` | yes | Roughly how much disk an hour of it takes. |
+| `transcoding` | `string` | yes | What playback costs, in plain terms. |
+
+### `Preview` {#type-Preview}
+
+What a restore would do, shown before anything is overwritten.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `agreement` | `string` | yes | What this listing is, so consent given for it can name which listing it read.<br>Carried on every listing rather than only on the ones that would re-point something: a surface that has to look for it is a surface that can fail to find it, and a restore that would overwrite the same configuration in place is still one somebody may agree to. |
+| `downgrade` | `boolean` | yes | Whether the archive is old enough that a compatibility warning applies. |
+| `manifest` | [`BackupManifest`](./b.mdx#type-BackupManifest) | yes | The archive's own account of itself — its scope, version and contents. |
+| `relocation` | [`Relocation`](./r.mdx#type-Relocation) or `null` | no | The data-root difference, where the archive was taken against another one. |
+
+### `ProbeRan` {#type-ProbeRan}
+
+One probe a claim binds, and what running it against its recording came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `probe` | `string` | yes | The probe the vocabulary declares, by name. |
+| `verdict` | [`PluginVerdict`](./p-2.mdx#type-PluginVerdict) | yes | What the recording said about it. |
+
+### `Problem` {#type-Problem}
+
+Something that went wrong, in the form an operator can act on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `cause` | [`Problem`](./p-2.mdx#type-Problem) or `null` | no | The problem that produced this one, where several share a root. |
+| `code` | [`Code`](./c.mdx#type-Code) | yes | The stable identifier for this kind of problem. |
+| `detail` | `string` or `null` | no | The underlying technical detail, available but never leading. |
+| `meaning` | `string` | yes | What it means for the operator. |
+| `remedies` | array of [`Remedy`](./r.mdx#type-Remedy) | yes | What to do, most likely first. |
+| `retry_after` | `integer` or `null` (uint64, ≥ 0) | no | How many whole seconds to wait before asking again, where the refusal says. |
+| `severity` | [`ProblemSeverity`](./p-2.mdx#type-ProblemSeverity) | yes | How much it matters. |
+| `state` | [`ProblemState`](./p-2.mdx#type-ProblemState) | yes | Where it stands with respect to being fixed. |
+| `steps` | array of [`ProblemStep`](./p-2.mdx#type-ProblemStep) | no | Every step a run declares, with what each came to, where the problem ended a run of steps part-way; absent from every other problem.<br>Data beside the detail rather than in it, so a client reads what changed somewhere going back cannot reach without parsing a sentence written for a person. |
+| `summary` | `string` | yes | What happened, in one plain sentence. |
+
+### `ProblemSeverity` {#type-ProblemSeverity}
+
+How much a problem matters.
+
+Four levels, deliberately. More would not be applied consistently, and inconsistent severity is worse than coarse severity.
+
+One of these:
+
+- `"advisory"`: Informational; nothing is required.
+- `"warning"`: Degraded or risky, still working.
+- `"error"`: Something is broken.
+- `"critical"`: Consequences outside the machine, or data at risk.
+
+### `ProblemState` {#type-ProblemState}
+
+Where a problem stands with respect to being fixed.
+
+One of these:
+
+- `"actionable"`: A remedy is available here.
+- `"guided"`: The operator must act, somewhere else.
+- `"remediable"`: lemonfiber can fix this itself.
+- `"unknown"`: No known remedy; escalation is offered instead.
+- `"suppressed"`: Acknowledged, and not re-shown until it recurs.
+
+### `ProblemStep` {#type-ProblemStep}
+
+What one step of a run that stopped part-way came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `came` | [`StepCame`](./s-2.mdx#type-StepCame) | yes | What it came to. |
+| `landed` | `boolean` | yes | Whether it reached somewhere other than the plugin's own services, which going back cannot undo. |
+| `recipe` | `string` | yes | The recipe the step belongs to. |
+| `step` | `string` | yes | The step's id within it. |
+
+### `ProfileLimit` {#type-ProfileLimit}
+
+Which of a quality profile's two limits a change is to.
+
+One of these:
+
+- `"minimum"`: The least total a release must score to be taken.
+- `"cutoff"`: The total past which nothing is upgraded.
+
+### `Programme` {#type-Programme}
+
+A programme on a channel.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `certificate` | `string` or `null` | no | Its certificate, as the server holds it, where it has one. |
+| `ends` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it ends, where the server knows. |
+| `title` | `string` | yes | What it is called. |
+
+### `Proof` {#type-Proof}
+
+Whether an automation works, in the one shape every automation's read carries it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `against` | `string` | yes | What it ran against, named. |
+| `checked` | `integer` or `null` (uint64, ≥ 0) | no | When it last ran, in whole Unix seconds; absent where it never has. |
+| `state` | [`ProofState`](./p-2.mdx#type-ProofState) | yes | What the proof came to. |
+| `why` | `string` or `null` | no | Why it is not working, in the operator's words; absent where it is. |
+
+### `ProofState` {#type-ProofState}
+
+What a proof came to.
+
+One of these:
+
+- `"working"`: It held against real data.
+- `"unproven"`: It has not held, or has not run.
+- `"unknown"`: It could not be told.
+
+### `Propagation` {#type-Propagation}
+
+One consumer, and how far the rotation reached it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `consumer` | `string` | yes | What authenticates with the credential. |
+| `reach` | [`CredentialReach`](./c.mdx#type-CredentialReach) | yes | How far the rotation reached it. |
+
+### `Protection` {#type-Protection}
+
+The honest account of what the credential store protects against.
+
+Two lists and a sentence, carried as data rather than printed here, so the API serves the same words the terminal prints and neither can drift into a claim the other does not make.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `against` | array of `string` | yes | What it protects against. |
+| `not_against` | array of `string` | yes | What it does not protect against. |
+| `summary` | `string` | yes | What the storage is, before any claim about it. |
+
+### `Protocols` {#type-Protocols}
+
+Which download protocols the operator actually has accounts for.
+
+A form names both, because a form describes what it does rather than what this operator has paid for. Narrowing happens afterwards, so a tunnel is never started with credentials that were never supplied.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `torrent` | `boolean` | yes | A VPN and torrent client are configured. |
+| `usenet` | `boolean` | yes | A Usenet provider is configured. |
+
+### `ProvenanceReport` {#type-ProvenanceReport}
+
+Where every service in this stack comes from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `services` | array of [`ServiceProvenance`](./s-1.mdx#type-ServiceProvenance) | yes | The services, in the order the stack declares them.<br>Every service the manifest holds rather than the ones some form would start: what is in this stack is the question being asked, and an answer narrowed to what is running would leave the operator unable to ask about the service they are deciding whether to run. |
+
+### `Pulling` {#type-Pulling}
+
+Whether a client is fetching at all, where a cap made it a question.
+
+Apart from the limits above rather than folded in with them, because it answers a different question and a client held to a crawl is not a client that stopped. A word that named both would be the vocabulary this whole path exists to avoid.
+
+One of these:
+
+- `"fetching"`: It is fetching, or would start on the next thing handed to it.
+- `"stopped"`: Nothing is moving and nothing new would start.
+
+### `PushEndpointListing` {#type-PushEndpointListing}
+
+Every push endpoint, and what became of a removal.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `endpoints` | array of [`ListedPushEndpoint`](./l.mdx#type-ListedPushEndpoint) | yes | In the order they were registered. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what removing would come to, with nothing removed. |
+| `removed` | `string` or `null` | no | The endpoint this request removed, where it removed one. |
+
+{/* end of list */}

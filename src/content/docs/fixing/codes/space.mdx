@@ -6,10 +6,74 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised while accounting for the disk, and while stopping the seeding of one completed download.
 
-<CodeTable family="SPACE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes SPACE */}
+
+## `SPACE-1`
+
+**Critical.** A run that raises it exits with `1`.
+
+There is no room left, so nothing new is being fetched. A service that cannot write its database can take the file with it, which turns a full disk into work that is gone — fetching more onto it is what this prevents.
+
+**What to do:** Free space, then run this again. lemonfiber space names an offer, and answering it takes what it offers.
+
+## `SPACE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+No data location is configured, so there is no disk to account for.
+
+**What to do:** Set the data location, with lemonfiber setup.
+
+## `SPACE-3`
+
+**Error.** A run that raises it exits with `1`.
+
+The data location is there and could not be read.
+
+**What to do:** Check that the account lemonfiber runs as can read the data location.
+
+## `SPACE-4`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no torrent client here to be holding a completed download. Seeding is a torrent client's business, and this stack has none lemonfiber can reach and prove itself to.
+
+**What to do:** Check the download client is running and lemonfiber knows its password. lemonfiber doctor says which.
+
+## `SPACE-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The client answered and is holding nothing of the name given. One that has finished seeding, or was removed already, is not there to be removed again.
+
+**What to do:** Read the account and name one of the completed downloads it lists, with lemonfiber space.
+
+## `SPACE-6`
+
+**Error.** A run that raises it exits with `1`.
+
+The answer names an offer that is not the one standing now. What an offer covers is in the name it goes by — for one download, what it occupies, where it stands and the ratio it has earned; for a cleanup, every path it would take and what each occupies — so an offer that has moved since it was read is a different offer.
+
+**What to do:** Read the offer again, and answer the name it prints.
+
+## `SPACE-7`
+
+**Error.** A run that raises it exits with `1`.
+
+The client could not be reached, or would not let the download go. It is still being seeded and the room is still spent, which is the honest reading.
+
+**What to do:** Check the download client is answering, then answer the offer again.
+
+## `SPACE-8`
+
+**Error.** A run that raises it exits with `1`.
+
+The answer narrows to something its offer does not hold as costing nothing: an empty category, a category that costs something, or no category at all. Nothing was removed; the message names it.
+
+**What to do:** Read the offer again, and name a category it holds.
+
+{/* end of list */}

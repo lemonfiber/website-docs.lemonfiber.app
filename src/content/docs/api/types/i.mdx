@@ -1,0 +1,169 @@
+---
+title: "Payload types, I"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types i */}
+
+### `ImportReport` {#type-ImportReport}
+
+What copying an operator's own records across came to, or would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `carried` | array of [`RecordReport`](./r.mdx#type-RecordReport) | yes | What was carried across. |
+| `not_carried` | array of [`UnsupportedReport`](./u.mdx#type-UnsupportedReport) | yes | What could not be carried, and why. |
+| `project` | `string` or `null` | no | The project the records were read from. |
+| `refusal` | `string` or `null` | no | Why nothing was carried, where nothing was. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `stance` | [`Stance`](./s-1.mdx#type-Stance) | yes | Where the act stands. |
+| `would_carry` | array of [`RecordReport`](./r.mdx#type-RecordReport) | yes | What would be, where nothing has been yet. |
+
+### `InFlightReport` {#type-InFlightReport}
+
+What is still coming down inside what a stop would stop.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `downloads` | array of [`Unfinished`](./u.mdx#type-Unfinished) | yes | Each download still coming down, with how far it has got. |
+
+### `Installed` {#type-Installed}
+
+How this copy of lemonfiber got onto the machine.
+
+Nothing known is the default. Every other answer is a claim about somebody's machine, and a value that arrived by nobody filling it in has established none of them.
+
+One of these:
+
+- `"homebrew"`: Homebrew put it here, on macOS or on Linux.
+- `"scoop"`: Scoop put it here.
+- `"winget"`: winget put it here.
+- `"cargo"`: `cargo install` built and placed it.
+- `"distribution"`: A distribution's own package manager placed it.
+- `"installer"`: The shell installer this project publishes wrote it.
+- `"elsewhere"`: Downloaded, unpacked or built by hand, and owned by nobody but the operator.
+- `"image"`: Running in a container, from an image. The binary is part of the image, so moving to another version is pulling that version's image and recreating the container on it; a binary replaced inside goes when the container does.
+- `"untellable"`: This machine would not say where the running binary is, so none of the above can be told apart. Not a failure, and not a licence to guess.
+
+### `InstalledVersion` {#type-InstalledVersion}
+
+The version of a catalogued plugin installed here, against the catalogue's.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `newer` | `boolean` | yes | Whether the catalogue's version is above it by semver. |
+| `version` | `string` | yes | The version installed. |
+
+### `Instant` {#type-Instant}
+
+A moment, as a whole number of seconds since the Unix epoch.
+
+It is `integer` (uint64, ≥ 0).
+
+### `Interrupted` {#type-Interrupted}
+
+An import that stopped part-way, in the words of whatever stopped it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | What the service calls it. |
+| `partial` | `integer` (uint64, ≥ 0) | yes | What is on disk for it already, where the walk could find it. |
+| `said` | `string` | yes | What the service said, verbatim. |
+
+### `Inventory` {#type-Inventory}
+
+The whole answer to a question about credentials.
+
+Every ask answers with the inventory as it now stands, and adds what became of whatever else was asked for. An operator who has just rotated something wants to see the inventory that rotation produced, not a receipt they have to go and check against one.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `grants` | array of [`CredentialGranted`](./c.mdx#type-CredentialGranted) | yes | Every credential granted to a third-party plugin. |
+| `held` | array of [`CredentialHeld`](./c.mdx#type-CredentialHeld) | yes | Every credential, whether or not it is present. |
+| `protection` | [`Protection`](./p-2.mdx#type-Protection) | yes | What keeping them in files does and does not protect against. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `revealed` | [`Revealed`](./r.mdx#type-Revealed) or `null` | no | One value, where one was asked for. |
+| `revoked` | [`CredentialRevoked`](./c.mdx#type-CredentialRevoked) or `null` | no | What became of revoking a grant, where one was asked for. |
+| `rotated` | [`Rotation`](./r.mdx#type-Rotation) or `null` | no | What became of a rotation, where one was asked for. |
+
+### `Invitation` {#type-Invitation}
+
+One invitation, as it was just made.
+
+Carries what the operator has to pass on and nothing else: a name to sign in with, the address to sign in at, the link the app opens, the address that declines it, and how long it stands. The address is the media server's, where a first password is set in a browser; the link sets it through the core instead.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `address` | `string` | yes | The one address to send them.<br>Where a person reaches the media server: built from what this machine is called on the network, not from either of the hosts the stack wires itself with — those resolve only on this machine or inside the stack, and an invitation carrying one sends somebody an address that cannot open. |
+| `applied` | [`InvitationApplied`](./i.mdx#type-InvitationApplied) or `null` | no | What this offer wrote on the account, where it wrote anything. |
+| `caution` | `string` or `null` | no | What is worth knowing about the address itself, where anything is.<br>An address that is a number is one a router can hand elsewhere, so a bookmark made from it stops working with nothing here having changed. Carried on the invitation because that is the copy somebody keeps. |
+| `decline` | `string` or `null` | no | Where they can decline it instead, where the stack runs the decline service.<br>A page on the household's own network that refuses this invitation and nothing else, and switches the account made for it off. Its token is in this address alone: offering the same person again mints a new one, and the old address stops declining anything. Absent on a rehearsal, for somebody already in the household, and where the stack runs no decline service. |
+| `hours` | `integer` (int64) | yes | How many hours it stands before it is withdrawn.<br>Counted from when it was offered, which for an account whose password was taken off is the moment of the reset rather than when the account was made. What happens at the end depends on the account: one nobody has been in is removed, and one somebody has is switched off and kept. |
+| `join` | `string` or `null` | no | The link the companion app opens this invitation at, `lemonfiber://join` with the address, certificate fingerprint and identifier pairing names, the name to sign in as, when it lapses in seconds since the Unix epoch, and a claim token where there is an account to claim. Absent on a rehearsal, and where `unjoinable` says why. |
+| `linked` | [`Linked`](./l.mdx#type-Linked) | yes | Whether the request service knows about the household yet.<br>Separate from `standing`, which is about the media-server account alone. The two can disagree — an account made while the request service was unreachable is `Made` and `NotYet` — and that disagreement is the state this reports. |
+| `name` | `string` | yes | The name they sign in as. |
+| `rehearsed` | `boolean` | yes | Whether the account was made, or only described.<br>A rehearsal can say the whole answer without writing any of it — the name is the one asked for, the address is the stack's, and what has run out has just been read — so the only thing separating it from the real run is this. |
+| `standing` | [`InvitationStanding`](./i.mdx#type-InvitationStanding) | yes | What was found where this was going. |
+| `suspended` | array of `string` | yes | Accounts somebody had been in, reset and not claimed again in time, switched off on the way past rather than removed.<br>Kept because removing one takes what they watched with it. Switched off because an account with no password that anybody may still claim is the thing a window exists to close. Offering it again, or reissuing it, switches it back on. On a rehearsal these are the ones that would be switched off. |
+| `unjoinable` | `string` or `null` | no | Why there is no join link, in words every surface can show. Absent where there is one, and on a rehearsal. |
+| `withdrawn` | array of `string` | yes | Invitations nobody claimed in time, removed on the way past.<br>Reported rather than done quietly: an operator who invited somebody last week and hears nothing would otherwise have no way to learn the account is gone. On a rehearsal these are the ones that would be removed. |
+
+### `InvitationApplied` {#type-InvitationApplied}
+
+What an invitation wrote on the account, in the household's own words.
+
+Said back so an absence later is explicable. A member held to a rating who cannot find half the library is either this working or a defect, and an operator with nothing on record cannot tell which. So the limit, the libraries, what happened to content the media server has no rating for, and whether the request service was held to the same decision all travel back on the answer that applied them.
+
+Absent where the offer set nothing at all, which is not the same as an offer that set no restrictions: naming neither a library nor a limit is saying nothing about access, and nothing is what gets written.
+
+Serialised in the field names the household read uses for the same facts, rather than in the invitation's own spelling: one setting named two ways across two shapes is two shapes a client has to be told are about the same thing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `asking` | [`Policy`](./p-2.mdx#type-Policy) or `null` | no | What happens to what they ask for, in the words the household read gives a member's policy: `everything-waits` once the request service holds them.<br>Absent where it does not hold them: no request service, or one that could not be reached. |
+| `filtering` | `string` | yes | What a limit here is, and what it is not.<br>Carried on the answer rather than left to a document, because the reader who most needs it is the parent who has just set one. |
+| `libraries` | array of `string` | yes | The libraries they may open, as the operator named them. Empty is every one. |
+| `limit` | `string` or `null` | no | How far up the ratings they may watch, in the words and the certificates this media server names in the operator's own country. Absent where no limit was set. |
+| `requesting` | [`Linked`](./l.mdx#type-Linked) | yes | Whether the request service was held to the same decision.<br>The same three answers a link carries, and for the same reason: what somebody may ask for is a second service's business, and that service can be down while the media server is not. `NotTried` here is a service with no account for them yet — nothing to hold rather than a failure to hold something.<br>On a rehearsal, what the run would do: `Made` where a request service is wired and can be asked, `NotTried` where there is none. |
+| `unrated` | [`Unrated`](./u.mdx#type-Unrated) | yes | What becomes of content the media server has no rating for.<br>Held back by default on somebody being narrowed, because a rating limit cannot decide about a thing that carries no rating. The cost is real and is why this is reported rather than assumed: some legitimate content becomes invisible to them. |
+
+### `InvitationStanding` {#type-InvitationStanding}
+
+What was found where the invitation was going.
+
+Offering somebody an account twice is a thing operators do — they forget, or the first message went unanswered — and it is not a mistake to be refused. Each of these is an answer, and which one it is decides what there is to say rather than whether anything worked.
+
+One of these:
+
+- `"made"`: The account did not exist, and was made.
+- `"waiting"`: An invitation was already out for them, and it still stands. The same account, offered again: nothing is made, and the message to send is the one that was already true.
+- `"joined"`: They have set a password, so they are already in the house. Nothing to claim and nothing to send. An account is not made, because the one they have is theirs and a second under a nearly identical name is how a household ends up with two of somebody.
+- `"reset"`: The account was theirs already, and its password has been taken off. Told apart from `Made` because what the person needs to hear is different. Nobody is being invited: they are already in the household, and the news is that the password they had has stopped working. It runs out on the same window an offer does, counted from the reset — and what is at stake if it does is larger, because the account being withdrawn is one they have watched on.
+
+### `Item` {#type-Item}
+
+One thing a removal reaches, said to be going or said to be kept.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` or `null` (uint64, ≥ 0) | no | What it occupies, where that is knowable. Absent for a container or a network, whose room is the image's rather than their own. |
+| `kept` | `string` or `null` | no | Why it is being kept rather than removed, where it is being kept.<br>`None` is the ordinary case: this line is going. A reason here is the whole of how an image shared with another project, or a path this run could not confirm, stays on the list without being taken. |
+| `name` | `string` | yes | What it is called — a container name, an image reference, or a full path. |
+| `secret` | `boolean` | yes | Whether it holds a credential, so a report can say what destroying it destroys. |
+| `sort` | [`Sort`](./s-1.mdx#type-Sort) | yes | Which of the four sorts of thing it is. |
+| `what` | `string` | yes | What it is, in the operator's words. |
+
+### `ItemFetched` {#type-ItemFetched}
+
+What a fetch for one item came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `item` | [`SubtitledItem`](./s-2.mdx#type-SubtitledItem) | yes | The item. |
+| `outcome` | [`FetchOutcome`](./f.mdx#type-FetchOutcome) | yes | What the fetch came to. |
+
+{/* end of list */}
