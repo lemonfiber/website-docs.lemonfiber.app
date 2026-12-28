@@ -26,8 +26,8 @@ lemonfiber plugin provenance ./my-plugin --key publisher.pem
 ```
 
 This asks the registry each image is pinned in whether it offers a signature for
-that exact digest. It is the only plugin read that reaches the network, and it
-answers one of three:
+that exact digest. It is the only one of the author's reads that reaches the
+network, and it answers one of three:
 
 - **signed** — a signature verifies against a key you named with `--key`;
 - **unproven** — nobody signed it, or you named no key to check against. A
@@ -36,10 +36,11 @@ answers one of three:
 - **refused** — a signature is there and does not hold. Only this exits
   non-zero.
 
-At the revision this site pins, the keys an image is checked against are only
-the ones you name — there is no trust root or transparency log for images — and
-`plugin install` does not ask this question for you. Run it yourself before
-installing.
+`plugin install` asks the same question of every image before it installs one. For
+a plugin installed by name, the keys are the ones its catalogue entry carries. For
+a source you name, they are the ones you give with `--key`; without one, every
+image of it is installed as _unproven_. An image that carries a signature holding
+against none of the keys named for it is refused.
 
 ## Reviewed or not
 
@@ -79,16 +80,16 @@ by a dependency check in the build, and
 exists only to hold the question open: nothing may be built against it, and
 changing the answer takes a new architecture decision.
 
-A plugin also cannot widen its own container: there is no field for
-environment, devices, kernel capabilities, privilege or network mode.
+A plugin also cannot widen its own container: there is no field for a device, a
+kernel capability, privilege, a network mode or a free-form environment. A service
+that needs the tunnel device or the graphics card asks for a shape lemonfiber
+writes.
 
-## What is planned
+## What a recipe may send
 
-Recipes — ordered calls that configure what a plugin installed — are specified
-in [F8](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f8-recipes) and refused by
-this build. When they arrive, every value a recipe would carry to a host outside
-the machine is declared as its own pair and agreed to on its own, at rehearsal,
-and a destination is a name that is refused if it resolves inward. The reviewed,
-signed catalogue is
-[F5](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f5-plugin-catalogue), and what
-this build lacks of it is the key its index is signed with.
+A recipe is an ordered list of calls that configure what a plugin installed,
+specified in
+[F8](https://lemonfiber.app/docs/spec/functional/features/f-extensibility/f8-recipes).
+Every value one would carry to a host outside the machine is declared as its own
+pair and approved on its own, and a host whose name resolves to this machine or
+your network is refused before anything is sent.

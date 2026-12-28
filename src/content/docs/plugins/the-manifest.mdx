@@ -27,8 +27,8 @@ that is not a lower-case letter, a digit or a hyphen, a `port` with no `bind`, a
 `hostname` on a service nobody proxies, a `[requires]` naming something this
 build does not offer. The rules, each with its reason, are the contract's
 [validation](https://lemonfiber.app/docs/spec/architecture/contracts/plugin-manifest#validation), and
-the fields a manifest has no room for at all — environment, kernel
-capabilities, devices, privilege, a fragment of Compose — are
+the fields a manifest has no room for at all — kernel capabilities, devices,
+privilege, a free-form environment, a fragment of Compose — are
 [the fields that are absent, and why](https://lemonfiber.app/docs/spec/architecture/contracts/plugin-manifest-service#the-fields-that-are-absent-and-why).
 Neither is restated here, because the specification says the schema is the only
 description of the format published to authors
@@ -54,8 +54,5 @@ revision this site pins. Its own comments explain each block; the repository is
 
 <Vendored repo="plugin-template" path="plugin.toml" lang="toml" />
 
-Read it for its shape rather than as something to install unchanged. Its
-`[requires]` names `service.add`, `service.health.http` and `doctor.contribute`.
-The lemonfiber this site pins offers `doctor.contribute` and nothing else, so
-this build refuses the template as it stands. The disagreement is between the
-template and the binary, and the fix belongs in one of those repositories.
+Read it for its shape, and change what is yours in it before you install it. Its
+`[requires]` names `doctor.contribute`, which this build offers.

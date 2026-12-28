@@ -22,7 +22,7 @@ does not pass. Each one below names what a manifest has to declare in
 - **A check has a remedy.** Every contributed check needs at least one, and a
   remedy's `for` names a check of the same plugin.
 - **Rendered, never run.** A remedy is text the error renderer shows you. A
-  repair that acts would be a recipe, and recipes are not run by this build.
+  remedy is never a recipe, and nothing runs it for you.
 - **Its own service only.** A contributed check asks the plugin's own service
   and nothing else.
 - **Beside, not instead.** A contributed check runs alongside the bundled ones
