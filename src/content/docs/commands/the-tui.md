@@ -117,8 +117,10 @@ service has plenty worth reading in what it said on the way down, and closing th
 view at that moment would take it away exactly when it is wanted.
 
 `e` writes the view to a file beside you, named for the moment it was written.
-The text goes through the same redaction the support bundle uses, and the file is
-read back before the screen claims it is there. An export cannot proceed without
+Passwords, keys and the names lemonfiber knows are replaced in it as they are in
+[the support bundle](../fixing/the-support-bundle.md#logs-and-findings-are-searched),
+and its first line says what can still be in it. Read all of it before you share it.
+The file is read back before the screen claims it is there. An export cannot proceed without
 real randomness from the machine: a stand-in you could predict is a way back to
 the value it stands for, and saying so beats writing a file whose redaction is
 only as good as a fixed salt.

@@ -1,7 +1,7 @@
 ---
 title: The support bundle
 topic: use
-description: Ask for help without publishing your credentials — what a bundle holds, how it is redacted, and how to check it before you share it.
+description: Ask for help without publishing your credentials — what a bundle holds, what is replaced in it, what can stay, and how to check it before you share it.
 sidebar:
   order: 6
 ---
@@ -40,17 +40,31 @@ Alongside those, the bundle records the lemonfiber version, the stack version an
 
 **Anything that could not be read is named rather than passed over.** A bundle is wanted precisely when a machine is not working, so a collector that refused to produce anything without a complete picture would refuse exactly when it is needed. If the engine could not be reached, or the diagnosis could not run, the bundle says so on its first page and collects the rest.
 
-## Redaction lets things through, rather than taking them out
+## Your settings go through an allow-list
 
-This is the design decision the whole feature rests on.
-
-A deny-list redacts the patterns known to be secret, and leaks anything nobody anticipated. An **allow-list** emits only the fields known to be safe, and replaces everything else by default.
+A deny-list redacts the patterns known to be secret, and leaks anything nobody anticipated. An **allow-list** emits only the fields known to be safe, and replaces everything else by default. Settings have names, so `configuration.env` goes through one.
 
 New secrets arrive constantly — a service adds a field, an indexer uses an unusual parameter name. Under a deny-list every one of those leaks until somebody notices. Under an allow-list they are replaced automatically, and the cost of being wrong is a missing diagnostic field rather than a published credential.
 
-### A replaced value keeps its likeness
+## Logs and findings are searched
 
-A redacted value is replaced by a stable stand-in derived from it, so the same key reads identically everywhere in one bundle:
+A log line is a sentence. It has no field names for a list to work from, so what is replaced there is what lemonfiber can find:
+
+- **Passwords and keys**: a value named as one, the query of an address, and anything shaped like a key.
+- **Media filenames**, whole, with the folders before them.
+- **The names lemonfiber knows**: the members of your household and the people you invited, the devices you let in, the places your alerts go, the titles that were asked for, played or cleaned up, and the addresses your household reaches this machine at. Each becomes its kind and a number, such as `<member-1>` or `<title-4>`, the same one everywhere in the bundle, so one title can still be followed through three services' logs.
+
+This is what the bundle says of itself, before it is made and on its first page:
+
+> What looks like a password or a key is replaced, and so are the names of members, devices and alert endpoints, the titles and the addresses lemonfiber knows. This can still be in it: a title only a service holds, somebody who is not a member, a name that is also an ordinary word, a password that nothing marks as one. Read all of it before you share it.
+
+A member called Will or a film called Lost is also an ordinary word. It is replaced where the line shows that it is a name, as in `user=Will` or `Lost.S01E02`, and left alone in "the connection will be lost".
+
+To know your members, lemonfiber asks the media server in your own stack, and waits no longer than five seconds for it. If it does not answer, the bundle is made without their names replaced, and its first page says so. The same goes for a record that cannot be read.
+
+### A replaced secret keeps its likeness
+
+A secret is replaced by a stable stand-in derived from it, so the same key reads identically everywhere in one bundle:
 
 ```text
 indexer_api_key: <redacted:a3f1>
@@ -75,13 +89,15 @@ Failing closed is the only acceptable behaviour here. This is the one place in l
 | `--write`            | Produce the bundle, having seen what it would hold                     |
 | `--out <path>`       | Write it somewhere other than the current directory                    |
 | `--logs <lines>`     | How many log lines to take from each service. Two hundred by default   |
-| `--filenames`        | Include media filenames, which are replaced by default                 |
+| `--filenames`        | Include media filenames and titles, which are replaced by default      |
 | `--reveal <setting>` | Show one setting as it really is, named exactly as the bundle names it |
 | `--confirm`          | Confirm the settings named by `--reveal`                               |
 
 Two of those are worth a note.
 
-**Media filenames are replaced by default.** A library's contents are not a credential, but they are the one thing in a bundle that says something about you rather than about the machine. They are replaced by stand-ins, which keeps two mentions of one file recognisable as one file, so a diagnostic is still followable.
+**Media filenames and titles are replaced by default.** A library's contents are not a credential, but they say something about you rather than about the machine. They are replaced by stand-ins, which keeps two mentions of one file recognisable as one file, so a diagnostic is still followable. With `--filenames` both are shown, since a filename holds its title. Members, devices and addresses are still replaced, and the bundle then says:
+
+> Media filenames and titles are shown as they are, as was asked. What looks like a password or a key is replaced, and so are the names of members, devices and alert endpoints and the addresses lemonfiber knows. This can still be in it: somebody who is not a member, a name that is also an ordinary word, a password that nothing marks as one. Read all of it before you share it.
 
 **`--reveal` needs `--confirm` on the same run.** Showing a setting as it is puts the real value into a file people post in public, so it takes saying twice — a flag that publishes a credential is not one to honour because it turned up on a command line somebody copied. Without the confirmation you get [`BUNDLE-4`](./codes/bundle.mdx). The bundle also records which settings were revealed, so whoever reads it knows.
 
@@ -102,7 +118,7 @@ One code elsewhere on the site points you here rather than offering advice: [`SE
 
 ## Before you share it
 
-Open it. The whole point of writing it locally is that you can read every line before anyone else does. Check `configuration.env` in particular — that is where your own settings are, and where a value you added by hand would show up if the allow-list has never seen it. If you find one, that is worth reporting on its own.
+Open it. The whole point of writing it locally is that you can read every line before anyone else does. Check three files in particular. `logs.txt` and `diagnosis.txt` hold other programs' sentences, so a title, a name or a password that nothing marks as one can still be in there. `configuration.env` holds your own settings. If you find a credential in any of them, that is worth reporting on its own.
 
 Then take it to [where to ask](https://lemonfiber.app/docs/contribute/community/where-to-ask), which lists the places this project answers questions.
 
