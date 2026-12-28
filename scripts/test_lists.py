@@ -145,6 +145,23 @@ class Lists(unittest.TestCase):
             said = schema.section(schema.definition_of("One", node), "type-", str)
             self.assertTrue(said.endswith(shown), said)
 
+    def test_a_schema_that_refers_to_itself_is_set_out_once(self) -> None:
+        inner = {"properties": {"parent": {"$ref": "../defs/Node.json", "description": "Above."}}}
+        node = {"properties": {"held": inner}, "oneOf": [{"properties": {"held": inner}}]}
+        said = schema.section(schema.definition_of("Node", node), "type-", str)
+        self.assertEqual(said.count("`parent`, Node, optional: Above."), 2)
+
+        index = json.dumps({"kinds": {"tree": "kinds/tree.json"}})
+        data = json.dumps({"properties": {"data": {"$ref": "../defs/Node.json"}}})
+        held = files(
+            **{
+                "contract/web-api/index.json": index,
+                "contract/web-api/kinds/tree.json": data,
+                "contract/web-api/defs/Node.json": json.dumps(node),
+            }
+        )
+        self.assertEqual(written("types i-o", held).count("### `Node`"), 1)
+
     def test_a_service_is_what_its_plugin_and_its_pin_say(self) -> None:
         bundle = (
             '[[profile]]\nid = "tv"\ndescription = "TV"\n'
