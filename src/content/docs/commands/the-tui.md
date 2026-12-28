@@ -117,7 +117,7 @@ service has plenty worth reading in what it said on the way down, and closing th
 view at that moment would take it away exactly when it is wanted.
 
 `e` writes the view to a file beside you, named for the moment it was written.
-Passwords, keys and the names lemonfiber knows are replaced in it, as in the logs of
+What looks like a password or a key, and the names lemonfiber knows, are replaced in it, as in the logs of
 [a support bundle](../fixing/the-support-bundle.md#what-is-replaced-and-what-can-stay-in).
 Its first line says what can still be in it, so read the file before you share it,
 and prefer sending it to one person over posting it. The file is read back before the screen claims it is there. An export cannot proceed without
