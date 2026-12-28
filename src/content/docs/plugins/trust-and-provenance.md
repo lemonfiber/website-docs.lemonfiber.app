@@ -49,11 +49,11 @@ _Reviewed_ means installed by name through the
 the commit a person reviewed, and only where the manifest there is the one whose
 digest the index carries. The record keeps the key that signed it.
 
-At the revision this site pins the answer is always no. The build carries no key
-to verify the index with, so every install by name is refused as unverifiable,
-[`PLUGIN-20`](../fixing/codes/plugin.mdx),
-and every install from a directory or a git source is recorded as unreviewed and
-shown as such.
+The build carries the key the index is verified with. An index whose signature
+does not hold is refused, [`PLUGIN-20`](../fixing/codes/plugin.mdx), and while the
+catalogue has published no release an install by name is refused with `PLUGIN-19`,
+saying that it has published nothing to install from. Every install from a
+directory or a git source is recorded as unreviewed and shown as such.
 
 ## Where every value came from
 

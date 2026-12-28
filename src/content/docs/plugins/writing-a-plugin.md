@@ -75,5 +75,5 @@ in [the plugin catalogue](./the-catalogue/), which records its origin and
 an exact reviewed commit and never copies the manifest. How to register, and
 what CI checks on a registration, are on that page. An install is marked
 _reviewed_ only when it is resolved by name through the catalogue's signed
-index, and this build carries no key to verify that index with; see [what is
+index, which this build verifies with the key it carries; see [what is
 built](./index.mdx#what-is-built-and-what-is-not).
