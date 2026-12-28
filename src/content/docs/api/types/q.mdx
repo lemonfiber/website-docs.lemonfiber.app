@@ -1,0 +1,80 @@
+---
+title: "Payload types, Q"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types q */}
+
+### `QualityOffered` {#type-QualityOffered}
+
+What a quality choice may be made from, each in the plain terms the command takes it in.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `formats` | array of `string` | yes | Every format music may take, least to most demanding. |
+| `media_types` | array of `string` | yes | Every kind of media a choice may be made for apart from everything at once. |
+| `presets` | array of `string` | yes | Every resolution preset, least to most demanding. |
+
+### `QualityReport` {#type-QualityReport}
+
+The operator's quality choice, what each preset means, and what the command did with it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `changes` | `string` or `null` | no | What a choice changes, in the stack's words; present where this answers one. |
+| `choices` | array of [`PresetChoice`](./p-2.mdx#type-PresetChoice) | yes | The global choice first, then each media type set apart from it. |
+| `customised` | `boolean` | yes | Whether the quality sync config has been hand-edited since lemonfiber wrote it — the `customised` state, in which the preset is no longer authoritative until it is deliberately re-asserted. For a reapply, whether an edit was overwritten. |
+| `disposition` | [`Disposition`](./d.mdx#type-Disposition) | yes | What became of the choice. |
+| `explained` | [`ScoreExplained`](./s-1.mdx#type-ScoreExplained) or `null` | no | A release's score explained, where one was asked about. |
+| `music` | [`MusicChoice`](./m.mdx#type-MusicChoice) or `null` | no | The audio-format choice for music, where one is set — media that has no resolution, so it is reported apart from the resolution presets rather than forced into their shape. |
+| `offered` | [`QualityOffered`](./q.mdx#type-QualityOffered) | yes | What a choice may be made from. |
+| `overwritten` | [`StackEdit`](./s-1.mdx#type-StackEdit) or `null` | no | The hand-edited config a reapply replaced — or, rehearsed, would replace — with the diff of what goes against what lands in its place.<br>Absent everywhere else, and absent for a reapply over a config already in lemonfiber's own hand. Consent given against a yes-or-no is consent to something the operator was never shown: they know a file they edited is about to go, and not which of their lines is in it. The lines are masked the way every stack-file diff is, so a key that drifted is named without its value. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `sync` | array of [`QualitySync`](./q.mdx#type-QualitySync) | no | For each curator a quality sync holds to the preset, where the sync stands with it. |
+
+### `QualitySync` {#type-QualitySync}
+
+A quality sync's account of one curator.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `applied` | [`SyncApplied`](./s-2.mdx#type-SyncApplied) or `null` | no | What a sync asked of lemonfiber did with it; absent where none was asked. |
+| `curator` | `string` | yes | The curator, by name. |
+| `diff` | [`SyncDiff`](./s-2.mdx#type-SyncDiff) | yes | What reconciling it to the preset would do. |
+| `differences` | array of `string` | yes | Each way the curator differs from what the catalogue gives the preset, in the operator's words. |
+| `media_type` | `string` | yes | What it files. |
+| `proof` | [`Proof`](./p-2.mdx#type-Proof) | yes | Whether the sync is proved. |
+| `state` | [`SyncState`](./s-2.mdx#type-SyncState) | yes | Where the sync stands with it. |
+
+### `Queue` {#type-Queue}
+
+One curator's queue, and how much of it is stuck.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `depth` | `integer` (uint, ≥ 0) | yes | How many items are queued. |
+| `service` | `string` | yes | The service whose queue this is. |
+| `stuck` | `integer` (uint, ≥ 0) | yes | How many of them are stuck rather than progressing. |
+
+### `QueueHealth` {#type-QueueHealth}
+
+Whether healing acts, the strikes and grace it acts after, every unhealthy item of the latest pass, what could not be reached, and the newest runs.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `classified_at` | `integer` or `null` (uint64, ≥ 0) | no | When the latest pass classified the queue, in seconds since the Unix epoch, where one ever has. |
+| `grace_s` | `integer` (uint64, ≥ 0) | yes | How long a newly added download is left alone, in seconds. |
+| `healing` | [`HealingSwitch`](./h.mdx#type-HealingSwitch) | yes | Whether healing acts, or only classifies. |
+| `incomplete` | `boolean` | yes | Whether the list may be short, because something could not be read. |
+| `items` | array of [`Wedged`](./w.mdx#type-Wedged) | no | Every unhealthy item the latest pass found; a healthy one is left out. |
+| `mismatch` | `string` or `null` | no | Where a download client files a curator's downloads outside the curator's folder, which nothing is acted on past. |
+| `rehearsed` | `boolean` | yes | Whether this answer is a run that only said what it would do. |
+| `runs` | array of [`HealRun`](./h.mdx#type-HealRun) | no | The newest runs first, each a pass that could act, rehearsed or not. |
+| `strikes_needed` | `integer` (uint32, ≥ 0) | yes | How many consecutive passes flag an item for one reason before it is acted on. |
+| `unreachable` | array of [`Unreached`](./u.mdx#type-Unreached) | no | Every curator or download client the latest pass could not reach or verify. |
+
+{/* end of list */}

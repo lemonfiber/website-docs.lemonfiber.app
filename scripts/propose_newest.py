@@ -19,13 +19,14 @@ import json
 import subprocess
 import sys
 
-from pagelists import source
+from pagelists import catalogue, source
 
 REPOSITORY = "lemonfiber/website-docs.lemonfiber.app"
 CORE = "lemonfiber/lemonfiber"
 BRANCH = "docs/lists-of-the-newest-release"
 CHECK = "lists"
 MOVED = ("scripts/lemonfiber.toml", "src/content/docs/")
+WRITTEN_WHOLE = f"src/content/docs/{catalogue.TYPES_UNDER}"
 SIGNED_OFF = "Signed-off-by: lemonfiber release <release@lemonfiber.app>"
 
 
@@ -68,10 +69,13 @@ def ahead(newest: str, pinned: str) -> str:
 
 def changed(status: str) -> list[str]:
     """The files `git status --porcelain` names, each one a proposal may move."""
-    paths = [line[3:] for line in status.splitlines()]
-    for line, path in zip(status.splitlines(), paths, strict=True):
-        if line[:2].strip() != "M" or not path.startswith(MOVED):
+    paths = []
+    for line in status.splitlines():
+        how, path = line[:2].strip(), line[3:]
+        whole = path.startswith(WRITTEN_WHOLE) and how in {"M", "??", "D"}
+        if not whole and (how != "M" or not path.startswith(MOVED)):
             raise Refused(f"the lists change nothing but their pages, and this does: {line}")
+        paths.append(path)
     return paths
 
 
@@ -88,13 +92,17 @@ def message(version: str) -> tuple[str, str]:
         "`scripts/lists.py`, and `scripts/lemonfiber.toml` names its commit.\n\n"
         "This branch is rebuilt from `main` for every release, so a commit pushed to it does "
         "not last. It merges itself once every required check passes. Where the check `lists` "
-        "asks for a page that is not there, write that page in a pull request of its own.\n\n"
+        "asks for a page that is not there, open another pull request with that page and what "
+        f"`python3 scripts/lists.py newest {version}` writes, and close this one.\n\n"
         f"Spec: REPO-R123\n{SIGNED_OFF}\n"
     )
     return f"docs(lists): take the lists of lemonfiber {version}", body
 
 
 def _entry(path: str) -> dict:
+    """A file as it stands here, for a tree: one that is gone has no content."""
+    if not (source.ROOT / path).exists():
+        return {"path": path, "mode": "100644", "type": "blob", "sha": None}
     held = base64.b64encode((source.ROOT / path).read_bytes()).decode()
     blob = _api("POST", "git/blobs", {"content": held, "encoding": "base64"})
     return {"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]}
@@ -123,7 +131,7 @@ def _head() -> str | None:
 
 def _holds(head: str) -> bool:
     """Whether a commit holds exactly the files written here."""
-    _git("add", "--update")
+    _git("add", "--all", "--", *MOVED)
     tree = json.loads(_gh("api", f"repos/{REPOSITORY}/git/commits/{head}"))["tree"]["sha"]
     return tree == _git("write-tree").strip()
 

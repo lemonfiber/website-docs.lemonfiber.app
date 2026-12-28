@@ -1,0 +1,271 @@
+---
+title: "Payload types, N"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types n */}
+
+### `Newest` {#type-Newest}
+
+The newest of each kind, by what names them and nothing else.
+
+What the event stream says. A surface marks a tab from it without reading the items, and reads `News` on the screen that lists them.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `problems` | array of [`NewsCheck`](./n.mdx#type-NewsCheck) | yes | The checks most recently found wrong, each with its onset. |
+| `requests` | array of `string` | yes | The references of the household's newest requests. |
+| `unread` | array of [`NewsKind`](./n.mdx#type-NewsKind) | yes | The kinds that could not be read, as `News::unread` names them. |
+| `updates` | array of `string` | yes | The versions of the newest releases in the record this build carries. |
+
+### `News` {#type-News}
+
+What a surface can mark as new, newest first within each kind.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `problems` | array of [`NewsProblem`](./n.mdx#type-NewsProblem) | yes | The checks found wrong, the most recent onset first. |
+| `requests` | array of [`NewsRequest`](./n.mdx#type-NewsRequest) | yes | What the household has asked for, the most recently asked first. |
+| `unread` | array of [`NewsKind`](./n.mdx#type-NewsKind) | yes | The kinds that could not be read.<br>A kind named here has an empty list because nothing could be read, not because nothing is there. A surface that took the empty list as everything there is would mark all of it as new once it could be read again. |
+| `updates` | array of [`NewsUpdate`](./n.mdx#type-NewsUpdate) | yes | The releases in the record this build carries, newest first. |
+
+### `NewsCheck` {#type-NewsCheck}
+
+A check found wrong, by the check and when it went wrong.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `check` | `string` | yes | The check that raised it. |
+| `onset` | [`Instant`](./i.mdx#type-Instant) | yes | When the stack first saw it wrong since it last saw it right, in whole seconds since the epoch. |
+
+### `NewsKind` {#type-NewsKind}
+
+One of the three kinds of thing a surface can mark as new.
+
+One of these:
+
+- `"updates"`: Releases of lemonfiber.
+- `"requests"`: What the household has asked for.
+- `"problems"`: Checks found wrong.
+
+### `NewsProblem` {#type-NewsProblem}
+
+One check found wrong, by the check and when it went wrong.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `check` | `string` | yes | The check that raised it. |
+| `onset` | [`Instant`](./i.mdx#type-Instant) | yes | When the stack first saw it wrong since it last saw it right, in whole seconds since the epoch: the same moment the health summary names for it. |
+| `summary` | `string` | yes | What is wrong, in one line. |
+
+### `NewsRequest` {#type-NewsRequest}
+
+One request, by its reference.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `asked` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it was asked for, where that is known. |
+| `by` | `string` | yes | Who asked for it, by the name the media server holds them under. |
+| `kind` | [`TitleKind`](./t.mdx#type-TitleKind) or `null` | no | The kind of title it asks for, as the household list names it. |
+| `request` | `string` | yes | The reference the household list names it with: the request service's number (`42`), or `tv-<n>`, `movies-<n>`, `music-<n>` or `books-<n>` for an ask the core keeps. |
+| `title` | `string` or `null` | no | What it is called, where a service has been told about it. |
+| `unit` | [`TitleUnit`](./t.mdx#type-TitleUnit) or `null` | no | What an ask for music or books asks for, as the household list names it. |
+
+### `NewsUpdate` {#type-NewsUpdate}
+
+One release, by its version.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `delivers` | `string` or `null` | no | What it set out to deliver, where the record says. |
+| `version` | `string` | yes | The version, without the tag's leading letter. |
+
+### `Next` {#type-Next}
+
+One thing to do next.
+
+One of these:
+
+- `"more-content"`: Add more content, now that the shape of it is understood.
+- `"household"`: Let the rest of the household ask for things themselves.
+- `"client-apps"`: Watch it somewhere other than the machine it is running on.
+
+### `NonInteractive` {#type-NonInteractive}
+
+How any action is run without a question being put.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `form` | `string` | yes | The words an action is run with, as the command line takes them. |
+
+### `Notes` {#type-Notes}
+
+What a surface shows about the record, given the version asking.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `releases` | array of [`ReleaseSummary`](./r.mdx#type-ReleaseSummary) | yes | Every release the record holds, newest first. |
+| `requirements` | map of [`Requirement`](./r.mdx#type-Requirement) | yes | What each requirement the running release cites is, and where it is defined. |
+| `running` | [`Release`](./r.mdx#type-Release) or `null` | no | What the running version changed, where the record holds its release. |
+| `state` | [`ChangelogState`](./c.mdx#type-ChangelogState) | yes | Whether the record describes what this build could have shipped. |
+
+### `NotificationKind` {#type-NotificationKind}
+
+What sort of thing an alert tells the operator.
+
+One of these:
+
+- `"problem"`: A condition at warning or worse, at onset and resolution.
+- `"completion"`: Work the operator asked for finishing.
+- `"update"`: An update to the stack or lemonfiber being available.
+- `"backup"`: A backup that succeeded.
+- `"request"`: A household member's request newly waiting on the operator.
+- `"member"`: An invitation accepted, declined or lapsed.
+- `"ready"`: Something a member asked for has arrived; the one kind a member is told.
+
+### `NotifyBackend` {#type-NotifyBackend}
+
+One back-end, as the read lists it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `chosen_by` | [`NotifyChosenBy`](./n.mdx#type-NotifyChosenBy) | yes | Who chose it. |
+| `failures` | array of [`NotifyDelivery`](./n.mdx#type-NotifyDelivery) | yes | Every failed delivery since its last confirmed one, newest first. |
+| `hosted` | [`NotifyHosted`](./n.mdx#type-NotifyHosted) or `null` | no | Where it is hosted, absent where it is the household's own. |
+| `id` | `string` | yes | The stack's name for it, the same on every read. |
+| `kind` | [`NotifyBackendKind`](./n.mdx#type-NotifyBackendKind) | yes | What it speaks. |
+| `last` | [`NotifyDelivery`](./n.mdx#type-NotifyDelivery) or `null` | no | Its newest delivery, absent where it has never delivered. |
+| `proof` | [`NotifyProof`](./n.mdx#type-NotifyProof) | yes | How far it is proven. |
+| `retry` | [`NotifyRetry`](./n.mdx#type-NotifyRetry) or `null` | no | The delivery still to be tried again, absent where none is. |
+| `where` | `string` | yes | The host and topic or path it reaches, with no credential. |
+
+### `NotifyBackendKind` {#type-NotifyBackendKind}
+
+What a back-end speaks.
+
+One of these:
+
+- `"ntfy"`: An ntfy server's topic.
+- `"gotify"`: A gotify server's application.
+- `"webhook"`: An address that is posted each message as JSON.
+- `"apprise"`: An Apprise API address.
+- `"unifiedpush"`: A phone's `UnifiedPush` endpoint.
+
+### `NotifyChosenBy` {#type-NotifyChosenBy}
+
+Who chose a back-end.
+
+One of these:
+
+- `"operator"`: Whoever runs the house.
+- A household member, by their account's id.
+  - `member`, `string`
+
+### `NotifyDelivery` {#type-NotifyDelivery}
+
+One delivery to one back-end.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `integer` (uint64, ≥ 0) | yes | When it was sent, in seconds since the Unix epoch. |
+| `kind` | [`NotificationKind`](./n.mdx#type-NotificationKind) | yes | Which kind of alert it carried. |
+| `outcome` | [`NotifyOutcome`](./n.mdx#type-NotifyOutcome) | yes | What became of it. |
+
+### `NotifyHosted` {#type-NotifyHosted}
+
+A back-end on a host that is not the household's own.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `host` | `string` | yes | The host it reaches. |
+| `leaves` | array of `string` | yes | What leaves for it, in the operator's words. |
+
+### `NotifyMineReport` {#type-NotifyMineReport}
+
+The ways a member may be told that something they asked for is ready, and nothing technical.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `offered` | array of [`NotifyOffered`](./n.mdx#type-NotifyOffered) | yes | Each way the operator offered the household, in the order it was offered. |
+| `phone` | `boolean` | yes | Whether this member's own phone is registered to be woken. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal of a choice, with nothing kept. |
+
+### `NotifyOffered` {#type-NotifyOffered}
+
+One way to be told that the operator offered the household, as a member reads it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | What it is chosen by. |
+| `name` | `string` | yes | The name the household reads it by. |
+| `receiving` | `boolean` | yes | Whether this member is told on it. |
+
+### `NotifyOutcome` {#type-NotifyOutcome}
+
+What became of one delivery.
+
+One of these:
+
+- `"confirmed"`: Its arrival was observed.
+- `"sent"`: The back-end took it, and its arrival was not observed.
+- The back-end refused it or did not answer, in its own words.
+  - `failed`, `string`
+
+### `NotifyProof` {#type-NotifyProof}
+
+How far a back-end is proven.
+
+One of these:
+
+- `"unproven"`: No test sent to it has been seen arriving.
+- A test was seen arriving, at this instant in seconds since the Unix epoch.
+  - `proven`, `integer` (uint64, ≥ 0)
+- Nothing is delivered to it until it is proven again, and why.
+  - `held`, `string`
+
+### `NotifyReport` {#type-NotifyReport}
+
+Where a message goes: every back-end the stack delivers to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backends` | array of [`NotifyBackend`](./n.mdx#type-NotifyBackend) | yes | Each back-end, in the order it was added. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal of a change, with nothing kept. |
+| `state` | [`NotifyState`](./n.mdx#type-NotifyState) | yes | Where delivery as a whole stands. |
+| `unread` | array of [`NotifyUnread`](./n.mdx#type-NotifyUnread) | yes | Each back-end whose record could not be read, with why. |
+
+### `NotifyRetry` {#type-NotifyRetry}
+
+A delivery still to be tried again.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `attempt` | `integer` (uint32, ≥ 0) | yes | Which attempt that will be, from one. |
+| `next` | `integer` (uint64, ≥ 0) | yes | When it is tried next, in seconds since the Unix epoch. |
+| `of` | `integer` (uint32, ≥ 0) | yes | How many attempts it is given. |
+
+### `NotifyState` {#type-NotifyState}
+
+Where delivery as a whole stands.
+
+One of these:
+
+- `"unconfigured"`: No back-end is configured, so nothing is delivered anywhere.
+- `"ready"`: At least one back-end is proven, and none failed its last delivery or proof.
+- `"degraded"`: A configured back-end failed its last delivery or its proof.
+- `"unreachable"`: No configured back-end is accepting messages.
+
+### `NotifyUnread` {#type-NotifyUnread}
+
+A back-end whose record could not be read.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backend` | `string` | yes | The back-end, by its id. |
+| `because` | `string` | yes | Why. |
+
+{/* end of list */}

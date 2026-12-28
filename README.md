@@ -58,8 +58,12 @@ markers, and what is between them is never written by hand:
 `newest-release` moves it to each new release, in one pull request. `just lists` writes
 them again, and `scripts/pagelists/catalogue.py` holds each list by its name.
 
+The pages under `src/content/docs/api/types/` are written whole: one for each first
+letter of a type's name, and more where a letter needs more than 1000 lines.
+
 The check `lists` refuses a component the site does not show, a list that differs from
-what the generator writes, an empty list, and a family of error codes without a page.
+what the generator writes, an empty list, a family of error codes without a page, and a page that is too long for
+the site or for the shared `gates`.
 `scripts/reader.toml` holds the components the site shows and the day that was measured.
 
 ## Links between pages

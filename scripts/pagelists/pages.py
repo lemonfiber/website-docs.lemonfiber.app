@@ -19,6 +19,8 @@ EXPRESSION = re.compile(r"(?<![\\=\w])\{(?!#[A-Za-z][\w-]*\}|/\*)[^\n}]*")
 FRONT_MATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 MODULE = re.compile(r"^import [^\n]*\n", re.MULTILINE)
 FAMILY_PAGES = "fixing/codes"
+LINES = 1000
+"""The most lines the shared `gates` let any file have."""
 
 
 @dataclass(frozen=True)
@@ -85,14 +87,21 @@ def unshown(name: str, page: str, reader: Reader) -> list[str]:
 
 
 def too_long(name: str, page: str, reader: Reader) -> list[str]:
-    """A page the reader leaves out for its length."""
+    """A page the site leaves out for its length, or the shared `gates` refuse for it."""
+    found = []
     size = len(page.encode())
-    if size <= reader.longest:
-        return []
-    return [
-        f"{name}: {size} bytes, and lemonfiber.app/docs leaves out a page of more than "
-        f"{reader.longest}. Set its lists out on more pages"
-    ]
+    if size > reader.longest:
+        found.append(
+            f"{name}: {size} bytes, and lemonfiber.app/docs leaves out a page of more than "
+            f"{reader.longest}. Set its lists out on more pages"
+        )
+    lines = page.count("\n") + (not page.endswith("\n"))
+    if lines > LINES:
+        found.append(
+            f"{name}: {lines} lines, and the shared gates refuse a file of more than {LINES}. "
+            "Set its lists out on more pages"
+        )
+    return found
 
 
 def unpaired(name: str, page: str) -> list[str]:

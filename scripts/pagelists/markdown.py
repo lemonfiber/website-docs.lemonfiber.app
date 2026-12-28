@@ -13,6 +13,7 @@ REFERENCE = re.compile(r"\[(`[^`]+`)\](?!\()")
 STRONG = re.compile(r"\*\*(?!\s)((?:(?!\*\*).)+)(?<!\s)\*\*", re.DOTALL)
 EMPHASIS = re.compile(r"\*([^*\s](?:[^*]*[^*\s])?)\*")
 STARTS_A_BLOCK = re.compile(r"^(?:([-+:=!])|(\d{1,9})([.)]))")
+ADDRESS = re.compile(r"(?<!\]\()\b[a-z][a-z0-9+.-]*://[^\s`<>\"'()\[\]]*[^\s`<>\"'()\[\].,;:!?]")
 STARTS_CODE = re.compile(r"^(import|export)\b")
 
 
@@ -48,14 +49,16 @@ def _words(text: str, *, links: bool) -> str:
 
 def _line(paragraph: str, *, links: bool, cell: bool) -> str:
     """A paragraph on one line. Its code stands aside while the words are read, so marks
-    that open before a code span and close after it are still a pair."""
+    that open before a code span and close after it are still a pair. An address that is no
+    link is code too: it is an example, or a place on somebody's own machine."""
     spans: list[str] = []
 
     def aside(found: re.Match) -> str:
-        spans.append(code(found[0][1:-1], cell=cell))
+        spans.append(code(found[0].strip("`"), cell=cell))
         return f"\x00{len(spans) - 1}\x00"
 
     words = CODE_SPAN.sub(aside, REFERENCE.sub(r"\1", paragraph))
+    words = ADDRESS.sub(aside, words)
     for marks in (STRONG, EMPHASIS):
         words = marks.sub(r"\1", words)
     line = re.sub("\x00(\\d+)\x00", lambda at: spans[int(at[1])], _words(words, links=links)).strip()

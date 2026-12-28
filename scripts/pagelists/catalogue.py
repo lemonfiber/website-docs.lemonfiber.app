@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from . import markdown, schema
+from . import markdown, pages, schema
 from .source import EXAMPLE, Files, Pin
 
 
@@ -139,47 +139,108 @@ def kind_fields(asked: Asked) -> str:
     )
 
 
-TYPE_PAGES = ("a-c", "d-h", "i-o", "p", "q-r", "s", "t-z")
+TYPES_UNDER = "api/types/"
+"""Where the pages of types stand, which the generator alone writes."""
 
 
-def _type_page(name: str) -> str:
-    """The span of first letters whose page a type is set out on."""
-    letter = name[0].lower()
-    for span in TYPE_PAGES:
-        if span[0] <= letter <= span[-1]:
-            return span
-    raise Empty(f"no page of types holds {name}")
+def _type_section(files: Files, name: str, link: schema.Link) -> str:
+    return schema.section(schema.definition_of(name, _definition(files, name)), "type-", link)
 
 
-def _type_link(name: str) -> str:
-    return f"[{markdown.code(name)}](./types-{_type_page(name)}.mdx#type-{name})"
+def _parts(sections: list[tuple[str, str]], room: int) -> list[list[str]]:
+    """The names of `sections` in runs whose text, a blank line between two, fits `room`."""
+    parts: list[list[str]] = []
+    left = 0
+    for name, text in sections:
+        lines = text.count("\n") + 2
+        if not parts or lines > left:
+            parts.append([])
+            left = room
+        parts[-1].append(name)
+        left -= lines
+    return parts
+
+
+def _split(files: Files) -> dict[str, list[str]]:
+    """The types each page of them sets out: a page for each first letter, and as many
+    numbered ones as a letter needs to keep every page within the lines a page may have."""
+    every = {name for kind in _kinds(files).values() for name in _reached(files, _data(kind))}
+    letters: dict[str, list[tuple[str, str]]] = {}
+    for name in sorted(every, key=lambda name: (name.lower(), name)):
+        text = _type_section(files, name, str)
+        letters.setdefault(name[0].lower(), []).append((name, text))
+    split = {}
+    room = pages.LINES - _type_page("a", "a").count("\n")
+    for letter, sections in letters.items():
+        parts = _parts(sections, room)
+        for at, names in enumerate(parts, start=1):
+            split[letter if len(parts) == 1 else f"{letter}-{at}"] = names
+    return split
+
+
+def _type_pages(files: Files) -> dict[str, list[str]]:
+    return files.once("types", _split)
+
+
+def _type_page(page: str, title: str) -> str:
+    """A page of types, its list not written yet."""
+    return (
+        f'---\ntitle: "Payload types, {title}"\ntopic: build\n'
+        "description: Every type a payload is built from, by its first letter, field by field.\n"
+        "---\n\n"
+        "Every type a payload is built from, by name. [The payload reference](../reference.mdx)\n"
+        "maps each `kind` to the type its `data` is, and says how to read these.\n\n"
+        f"{{/* list: types {page} */}}\n{{/* end of list */}}\n"
+    )
+
+
+def _titled(page: str) -> str:
+    letter, _, part = page.partition("-")
+    return f"{letter.upper()}, part {part}" if part else letter.upper()
+
+
+def written_whole(files: Files) -> dict[str, str]:
+    """Every page the generator writes from nothing, its lists not written yet."""
+    return {
+        f"{TYPES_UNDER}{page}.mdx": _type_page(page, _titled(page)) for page in _type_pages(files)
+    }
+
+
+def _type_link(files: Files, under: str) -> schema.Link:
+    """What writes a type's name as a link to its entry, from a page that has the pages of
+    types `under` it."""
+    page_of = {name: page for page, names in _type_pages(files).items() for name in names}
+    return lambda name: f"[{markdown.code(name)}]({under}{page_of[name]}.mdx#type-{name})"
 
 
 def payloads(asked: Asked) -> str:
     """Every kind with the type its data is."""
+    link = _type_link(asked.files, "./types/")
     return markdown.table(
         ["Kind", "What data holds"],
         [
-            [markdown.code(name), schema.type_of(_data(kind), _type_link)]
+            [markdown.code(name), schema.type_of(_data(kind), link)]
             for name, kind in _kinds(asked.files).items()
         ],
     )
 
 
+def type_pages(asked: Asked) -> str:
+    """Every page of types, with the first and the last it sets out."""
+    return "\n".join(
+        f"- [{_titled(page)}](./types/{page}.mdx): "
+        + " to ".join(markdown.code(name) for name in dict.fromkeys((names[0], names[-1])))
+        for page, names in _type_pages(asked.files).items()
+    )
+
+
 def types(asked: Asked) -> str:
-    """Every type the payloads are built from whose name starts in the span asked for."""
-    if asked.argument not in TYPE_PAGES:
-        raise Empty(f"no page of types is called {asked.argument}")
-    kinds_read = _kinds(asked.files).values()
-    names = {name for kind in kinds_read for name in _reached(asked.files, _data(kind))}
-    found = [name for name in names if _type_page(name) == asked.argument]
+    """Every type one page of them sets out."""
+    names = _type_pages(asked.files).get(asked.argument, [])
+    link = _type_link(asked.files, "./")
     return "\n\n".join(
-        schema.section(
-            schema.definition_of(name, _definition(asked.files, name)), "type-", _type_link
-        )
-        for name in sorted(
-            _some(found, f"type from {asked.argument}"), key=lambda name: (name.lower(), name)
-        )
+        _type_section(asked.files, name, link)
+        for name in _some(names, f"page of types called {asked.argument}")
     )
 
 
@@ -192,12 +253,13 @@ def envelope(asked: Asked) -> str:
         for one in each[0]
         if all((one.name, one.required, one.description) in fields for fields in said)
     ]
+    link = _type_link(asked.files, "./types/")
     return markdown.table(
         ["Field", "Type", "Required", "What it is"],
         [
             [
                 markdown.code(one.name),
-                "the payload `kind` names" if one.name == "data" else schema.type_of(one.type, _type_link),
+                "the payload `kind` names" if one.name == "data" else schema.type_of(one.type, link),
                 "yes" if one.required else "no",
                 markdown.in_cell(one.description),
             ]
@@ -460,6 +522,7 @@ LISTS: dict[str, Callable[[Asked], str]] = {
     "kind-fields": kind_fields,
     "payloads": payloads,
     "types": types,
+    "type-pages": type_pages,
     "envelope": envelope,
     "manifest": manifest,
     "capabilities": capabilities,

@@ -1,83 +1,13 @@
 ---
-title: "Payload types, Q to R"
+title: "Payload types, R"
 topic: build
-description: Every type a payload is built from whose name starts with Q to R, field by field.
-sidebar:
-  order: 14
+description: Every type a payload is built from, by its first letter, field by field.
 ---
 
-Every type a payload is built from, by name. [The payload reference](./reference.mdx)
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
 maps each `kind` to the type its `data` is, and says how to read these.
 
-{/* list: types q-r */}
-
-### `QualityOffered` {#type-QualityOffered}
-
-What a quality choice may be made from, each in the plain terms the command takes it in.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `formats` | array of `string` | yes | Every format music may take, least to most demanding. |
-| `media_types` | array of `string` | yes | Every kind of media a choice may be made for apart from everything at once. |
-| `presets` | array of `string` | yes | Every resolution preset, least to most demanding. |
-
-### `QualityReport` {#type-QualityReport}
-
-The operator's quality choice, what each preset means, and what the command did with it.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `changes` | `string` or `null` | no | What a choice changes, in the stack's words; present where this answers one. |
-| `choices` | array of [`PresetChoice`](./types-p.mdx#type-PresetChoice) | yes | The global choice first, then each media type set apart from it. |
-| `customised` | `boolean` | yes | Whether the quality sync config has been hand-edited since lemonfiber wrote it — the `customised` state, in which the preset is no longer authoritative until it is deliberately re-asserted. For a reapply, whether an edit was overwritten. |
-| `disposition` | [`Disposition`](./types-d-h.mdx#type-Disposition) | yes | What became of the choice. |
-| `explained` | [`ScoreExplained`](./types-s.mdx#type-ScoreExplained) or `null` | no | A release's score explained, where one was asked about. |
-| `music` | [`MusicChoice`](./types-i-o.mdx#type-MusicChoice) or `null` | no | The audio-format choice for music, where one is set — media that has no resolution, so it is reported apart from the resolution presets rather than forced into their shape. |
-| `offered` | [`QualityOffered`](./types-q-r.mdx#type-QualityOffered) | yes | What a choice may be made from. |
-| `overwritten` | [`StackEdit`](./types-s.mdx#type-StackEdit) or `null` | no | The hand-edited config a reapply replaced — or, rehearsed, would replace — with the diff of what goes against what lands in its place.<br>Absent everywhere else, and absent for a reapply over a config already in lemonfiber's own hand. Consent given against a yes-or-no is consent to something the operator was never shown: they know a file they edited is about to go, and not which of their lines is in it. The lines are masked the way every stack-file diff is, so a key that drifted is named without its value. |
-| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
-| `sync` | array of [`QualitySync`](./types-q-r.mdx#type-QualitySync) | no | For each curator a quality sync holds to the preset, where the sync stands with it. |
-
-### `QualitySync` {#type-QualitySync}
-
-A quality sync's account of one curator.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `applied` | [`SyncApplied`](./types-s.mdx#type-SyncApplied) or `null` | no | What a sync asked of lemonfiber did with it; absent where none was asked. |
-| `curator` | `string` | yes | The curator, by name. |
-| `diff` | [`SyncDiff`](./types-s.mdx#type-SyncDiff) | yes | What reconciling it to the preset would do. |
-| `differences` | array of `string` | yes | Each way the curator differs from what the catalogue gives the preset, in the operator's words. |
-| `media_type` | `string` | yes | What it files. |
-| `proof` | [`Proof`](./types-p.mdx#type-Proof) | yes | Whether the sync is proved. |
-| `state` | [`SyncState`](./types-s.mdx#type-SyncState) | yes | Where the sync stands with it. |
-
-### `Queue` {#type-Queue}
-
-One curator's queue, and how much of it is stuck.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `depth` | `integer` (uint, ≥ 0) | yes | How many items are queued. |
-| `service` | `string` | yes | The service whose queue this is. |
-| `stuck` | `integer` (uint, ≥ 0) | yes | How many of them are stuck rather than progressing. |
-
-### `QueueHealth` {#type-QueueHealth}
-
-Whether healing acts, the strikes and grace it acts after, every unhealthy item of the latest pass, what could not be reached, and the newest runs.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `classified_at` | `integer` or `null` (uint64, ≥ 0) | no | When the latest pass classified the queue, in seconds since the Unix epoch, where one ever has. |
-| `grace_s` | `integer` (uint64, ≥ 0) | yes | How long a newly added download is left alone, in seconds. |
-| `healing` | [`HealingSwitch`](./types-d-h.mdx#type-HealingSwitch) | yes | Whether healing acts, or only classifies. |
-| `incomplete` | `boolean` | yes | Whether the list may be short, because something could not be read. |
-| `items` | array of [`Wedged`](./types-t-z.mdx#type-Wedged) | no | Every unhealthy item the latest pass found; a healthy one is left out. |
-| `mismatch` | `string` or `null` | no | Where a download client files a curator's downloads outside the curator's folder, which nothing is acted on past. |
-| `rehearsed` | `boolean` | yes | Whether this answer is a run that only said what it would do. |
-| `runs` | array of [`HealRun`](./types-d-h.mdx#type-HealRun) | no | The newest runs first, each a pass that could act, rehearsed or not. |
-| `strikes_needed` | `integer` (uint32, ≥ 0) | yes | How many consecutive passes flag an item for one reason before it is acted on. |
-| `unreachable` | array of [`Unreached`](./types-t-z.mdx#type-Unreached) | no | Every curator or download client the latest pass could not reach or verify. |
+{/* list: types r */}
 
 ### `Ran` {#type-Ran}
 
@@ -119,10 +49,10 @@ One of these:
   - `capability`, `string`: The capability asked for.
   - `files`, `string` or `null`, optional: The medium the filler it reaches files, where the ask is narrowed to one.
   - `media_types`, array of `string`, optional: The media the fillers it reaches file one of, where the ask is narrowed to those.
-  - `native`, [`Apis`](./types-a-c.mdx#type-Apis) or `null`, optional: The upstream's own API the ask talks in, or every API it talks in any of, where it reaches the upstream an adapter fronts rather than the adapter.
-  - `origins`, map of [`ValueOrigin`](./types-t-z.mdx#type-ValueOrigin): Where each service that claims it came from: this build's stack, or a named plugin. Every claimant rather than only what the ask reaches, because a contest reaches nothing and is exactly where an operator most needs to know which of the names in front of them is not the stack's.
+  - `native`, [`Apis`](./a.mdx#type-Apis) or `null`, optional: The upstream's own API the ask talks in, or every API it talks in any of, where it reaches the upstream an adapter fronts rather than the adapter.
+  - `origins`, map of [`ValueOrigin`](./v.mdx#type-ValueOrigin): Where each service that claims it came from: this build's stack, or a named plugin. Every claimant rather than only what the ask reaches, because a contest reaches nothing and is exactly where an operator most needs to know which of the names in front of them is not the stack's.
   - `services`, array of `string`: What the ask reaches — empty where nothing fills it or a contest stands.
-  - `settled`, [`WiringSettled`](./types-t-z.mdx#type-WiringSettled): How it was settled.
+  - `settled`, [`WiringSettled`](./w.mdx#type-WiringSettled): How it was settled.
 - `how: "by-name"`: A link deliberately kept to a named service, shown as the exception it is.
   - `service`, `string`: The service named.
   - `why`, `string`: Why it is by name.
@@ -133,7 +63,7 @@ A setting that keeps a request from being made, and the change that lets it be.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `action` | [`SettingWrite`](./types-s.mdx#type-SettingWrite) | yes | The action that writes it. |
+| `action` | [`SettingWrite`](./s-1.mdx#type-SettingWrite) | yes | The action that writes it. |
 | `key` | `string` | yes | The setting. |
 | `value` | `string` | yes | The value that lets the request be made. |
 
@@ -184,16 +114,16 @@ Where the disk stands, what is on it, and what could be got back.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `agreement` | `string` | yes | What this offer names itself, so an answer to it can say which offer it was answering. The answer is this name, and nothing else is a yes to a cleanup. |
-| `candidates` | array of [`Candidate`](./types-a-c.mdx#type-Candidate) | yes | The completed downloads, each with where it stands and what removing it would cost. |
-| `consumption` | array of [`Consumption`](./types-a-c.mdx#type-Consumption) | yes | Where the room went, one line per tree plus the services' own files, and one line for what is committed but has not landed yet. |
+| `candidates` | array of [`Candidate`](./c.mdx#type-Candidate) | yes | The completed downloads, each with where it stands and what removing it would cost. |
+| `consumption` | array of [`Consumption`](./c.mdx#type-Consumption) | yes | Where the room went, one line per tree plus the services' own files, and one line for what is committed but has not landed yet. |
 | `halted` | `boolean` | yes | Whether new acquisitions are halted to keep the services writable. |
-| `interrupted` | array of [`Interrupted`](./types-i-o.mdx#type-Interrupted) | yes | The imports that stopped part-way, with what is on disk for each. |
-| `level` | [`Level`](./types-i-o.mdx#type-Level) | yes | Where the stack stands, which is where its worst volume stands. |
-| `outsized` | array of [`Outsized`](./types-i-o.mdx#type-Outsized) | yes | The files far enough out of line with the rest to be worth pointing at. |
-| `reclaimable` | array of [`Consumption`](./types-a-c.mdx#type-Consumption) | yes | What of that room could be got back, and what each would cost.<br>A second reading of bytes already counted above rather than more of them: a seeding torrent's file is in the tree it lives in and here. Summing the two lists together would double what is on the disk, which is the mistake this whole module is arranged to avoid. |
-| `reclaimed` | [`Reclaimed`](./types-q-r.mdx#type-Reclaimed) or `null` | no | What became of an answered cleanup, where the offer was answered. |
+| `interrupted` | array of [`Interrupted`](./i.mdx#type-Interrupted) | yes | The imports that stopped part-way, with what is on disk for each. |
+| `level` | [`Level`](./l.mdx#type-Level) | yes | Where the stack stands, which is where its worst volume stands. |
+| `outsized` | array of [`Outsized`](./o.mdx#type-Outsized) | yes | The files far enough out of line with the rest to be worth pointing at. |
+| `reclaimable` | array of [`Consumption`](./c.mdx#type-Consumption) | yes | What of that room could be got back, and what each would cost.<br>A second reading of bytes already counted above rather than more of them: a seeding torrent's file is in the tree it lives in and here. Summing the two lists together would double what is on the disk, which is the mistake this whole module is arranged to avoid. |
+| `reclaimed` | [`Reclaimed`](./r.mdx#type-Reclaimed) or `null` | no | What became of an answered cleanup, where the offer was answered. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
-| `volumes` | array of [`Volume`](./types-t-z.mdx#type-Volume) | yes | The volumes watched. Either filling stops the stack, so both are reported whether or not they are the same drive. |
+| `volumes` | array of [`Volume`](./v.mdx#type-Volume) | yes | The volumes watched. Either filling stops the stack, so both are reported whether or not they are the same drive. |
 
 ### `Reclaim` {#type-Reclaim}
 
@@ -217,7 +147,7 @@ What became of an answered cleanup.
 | --- | --- | --- | --- |
 | `bytes` | `integer` (uint64, ≥ 0) | yes | What they occupied. |
 | `gone` | array of `string` | yes | The paths that were taken, or would have been in a rehearsal. |
-| `left` | array of [`SpaceLeft`](./types-s.mdx#type-SpaceLeft) | yes | What could not be taken, and what the platform said about it. |
+| `left` | array of [`SpaceLeft`](./s-1.mdx#type-SpaceLeft) | yes | What could not be taken, and what the platform said about it. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal. Rehearsed, `gone` and `bytes` are what would have been taken and nothing was: no room was freed. |
 
 ### `Recorded` {#type-Recorded}
@@ -226,11 +156,11 @@ Every recording a plugin's manifest names, taken again.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `failed` | array of [`Failed`](./types-d-h.mdx#type-Failed) | yes | Each service whose recordings were not taken. |
+| `failed` | array of [`Failed`](./f.mdx#type-Failed) | yes | Each service whose recordings were not taken. |
 | `holds` | `boolean` | yes | Whether every recording was written or reproduced, each with a note, and each no case asked removed. |
 | `id` | `string` | yes | The plugin's id. |
-| `recordings` | array of [`RecordingTaken`](./types-q-r.mdx#type-RecordingTaken) | yes | Each recording, in the order the manifest names them. |
-| `refusals` | array of [`Violation`](./types-t-z.mdx#type-Violation) | yes | Everything this build refuses about the manifest; nothing is taken where any is. |
+| `recordings` | array of [`RecordingTaken`](./r.mdx#type-RecordingTaken) | yes | Each recording, in the order the manifest names them. |
+| `refusals` | array of [`Violation`](./v.mdx#type-Violation) | yes | Everything this build refuses about the manifest; nothing is taken where any is. |
 
 ### `RecordedWith` {#type-RecordedWith}
 
@@ -250,7 +180,7 @@ One recording a manifest names, and what taking it came to.
 | --- | --- | --- | --- |
 | `fixture` | `string` or `null` | no | The recording it names. |
 | `named` | `string` | yes | What names it: a proof, a claim's probe or a contributed check. |
-| `took` | [`Took`](./types-t-z.mdx#type-Took) | yes | What taking it came to. |
+| `took` | [`Took`](./t.mdx#type-Took) | yes | What taking it came to. |
 
 ### `RecordReport` {#type-RecordReport}
 
@@ -277,10 +207,10 @@ What was said when one request was turned down.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `at` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When it was turned down, so somebody reading it later knows which answer this was rather than assuming it is the newest. Absent on a record kept without one. |
+| `at` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it was turned down, so somebody reading it later knows which answer this was rather than assuming it is the newest. Absent on a record kept without one. |
 | `expired` | `boolean` | no | Whether nobody ruled on it and the period the household agreed to closed it, rather than an operator turning it down.<br>The words are then this program's own, which is why the two are told apart here and not left to be read off the sentence: an operator scanning for what happened while they were away is looking for exactly the ones nobody answered, and a member is owed the difference between having been refused and having run out.<br>Absent from every record written before a household could arrange this, which is the right reading of them — they are all somebody's own refusals. |
 | `reason` | `string` | yes | Why, in the words it was turned down in. |
-| `told` | [`Passed`](./types-p.mdx#type-Passed) or `null` | no | Whether the words have been carried to whoever asked, and where to.<br>Absent until the one attempt has been made. This is what makes a second one impossible rather than unlikely: carrying happens only where this is absent, and it is written whether anything was reached or not — so a member with nowhere to send to is asked about once, and a household is never told the same thing twice by a run that happened to be started twice. |
+| `told` | [`Passed`](./p-1.mdx#type-Passed) or `null` | no | Whether the words have been carried to whoever asked, and where to.<br>Absent until the one attempt has been made. This is what makes a second one impossible rather than unlikely: carrying happens only where this is absent, and it is written whether anything was reached or not — so a member with nowhere to send to is asked about once, and a household is never told the same thing twice by a run that happened to be started twice. |
 
 ### `RegisteredDeviceKey` {#type-RegisteredDeviceKey}
 
@@ -289,10 +219,10 @@ A device key registered.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `app` | `string` | yes | The app that made it, as `LEMONFIBER_DEVICE_KEY_APPS` spells an identity. |
-| `backing` | [`DeviceKeyBacking`](./types-d-h.mdx#type-DeviceKeyBacking) | yes | Where it lives, as its attestation says. |
+| `backing` | [`DeviceKeyBacking`](./d.mdx#type-DeviceKeyBacking) | yes | Where it lives, as its attestation says. |
 | `fingerprint` | `string` | yes | The SHA-256 of its public half's `SubjectPublicKeyInfo`, in lower-case hex. |
 | `name` | `string` | yes | The name it was registered under. |
-| `registered` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it was registered. |
+| `registered` | [`Instant`](./i.mdx#type-Instant) | yes | When it was registered. |
 
 ### `RegisteredPushEndpoint` {#type-RegisteredPushEndpoint}
 
@@ -303,7 +233,7 @@ A push endpoint registered.
 | `fingerprint` | `string` | yes | The first sixteen lower-case hexadecimal digits of the SHA-256 of that address. |
 | `host` | `string` | yes | The host the address its distributor gave reaches. |
 | `name` | `string` | yes | The name it was registered under. |
-| `registered` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it was registered. |
+| `registered` | [`Instant`](./i.mdx#type-Instant) | yes | When it was registered. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what registering would come to, with nothing kept. |
 
 ### `Release` {#type-Release}
@@ -314,7 +244,7 @@ One release, and everything the record holds about it.
 | --- | --- | --- | --- |
 | `carried` | `string` or `null` | no | The version whose goals this tag carried, where that is not its own. |
 | `delivers` | `string` or `null` | no | What it set out to deliver, in the words the version was staged under. |
-| `groups` | array of [`Group`](./types-d-h.mdx#type-Group) | yes | The changes, gathered by what kind of change each is. |
+| `groups` | array of [`Group`](./g.mdx#type-Group) | yes | The changes, gathered by what kind of change each is. |
 | `patches` | `string` or `null` | no | The version this one patched, where it is a patch. |
 | `released_on` | `string` or `null` | no | The day it was published, where the record of it says. |
 | `tag` | `string` | yes | The tag it was cut from. |
@@ -411,9 +341,9 @@ What a repairing run offered, and what it did.
 | --- | --- | --- | --- |
 | `acted` | `boolean` | yes | Whether this run was allowed to act at all. |
 | `agreement` | `string` | yes | What this offer is, so consent given for it can name which offer it read.<br>Carried on every report rather than only on the ones that offer something: a surface that has to look for it is a surface that can fail to find it, and an offer of nothing is still an offer somebody may agree to nothing of. |
-| `beyond` | array of [`Beyond`](./types-a-c.mdx#type-Beyond) | yes | What has been tried too often to keep offering.<br>Said rather than passed over. A repair that quietly stopped being offered leaves the operator watching a fault nobody mentions any more, which is worse than being told plainly that this is past what lemonfiber can work out. |
-| `mended` | array of [`Mended`](./types-i-o.mdx#type-Mended) | yes | What was carried out, in the order it was. |
-| `offered` | array of [`Repair`](./types-q-r.mdx#type-Repair) | yes | What could be put right, whether or not it was. |
+| `beyond` | array of [`Beyond`](./b.mdx#type-Beyond) | yes | What has been tried too often to keep offering.<br>Said rather than passed over. A repair that quietly stopped being offered leaves the operator watching a fault nobody mentions any more, which is worse than being told plainly that this is past what lemonfiber can work out. |
+| `mended` | array of [`Mended`](./m.mdx#type-Mended) | yes | What was carried out, in the order it was. |
+| `offered` | array of [`Repair`](./r.mdx#type-Repair) | yes | What could be put right, whether or not it was. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
 
 ### `ReplaceReport` {#type-ReplaceReport}
@@ -426,7 +356,7 @@ What standing in place of a setup already here came to, or would come to.
 | `project` | `string` or `null` | no | The project that would be stood in place of. |
 | `refusal` | `string` or `null` | no | Why nothing was stopped, where nothing was. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
-| `stance` | [`Stance`](./types-s.mdx#type-Stance) | yes | Where the act stands. |
+| `stance` | [`Stance`](./s-1.mdx#type-Stance) | yes | Where the act stands. |
 | `still_running` | array of `string` | yes | The services that would not stop and are still up. |
 | `stopped` | array of `string` | yes | The services that were stopped. |
 | `would_stop` | array of `string` | yes | The services that would be stopped, by name. |
@@ -437,7 +367,7 @@ What a stream opened again from an id says of what it is handed before going on.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `alerts` | [`ReplayAlerts`](./types-q-r.mdx#type-ReplayAlerts) | yes | Whether it holds every alert raised since the id. |
+| `alerts` | [`ReplayAlerts`](./r.mdx#type-ReplayAlerts) | yes | Whether it holds every alert raised since the id. |
 
 ### `ReplayAlerts` {#type-ReplayAlerts}
 
@@ -482,10 +412,10 @@ What a full reset did, or — until it is confirmed — would do: the operator e
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `confirmed` | `boolean` | yes | Whether the reset was carried out, or only previewed pending confirmation. |
-| `guards` | array of [`StackMoveTaken`](./types-s.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this act moved onto its plugin after its own change, or on a reading would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
+| `guards` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this act moved onto its plugin after its own change, or on a reading would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
 | `offer` | `string` | yes | The name of this reading, which the reset takes as its yes. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
-| `reverted` | array of [`StackEdit`](./types-s.mdx#type-StackEdit) | yes | The operator's edits that were reverted — or, unconfirmed, that a reset would revert — each with the diff of what is lost against what lemonfiber restores. |
+| `reverted` | array of [`StackEdit`](./s-1.mdx#type-StackEdit) | yes | The operator's edits that were reverted — or, unconfirmed, that a reset would revert — each with the diff of what is lost against what lemonfiber restores. |
 | `reverted_connections` | array of `string` | yes | The service connections whose drifted value was reverted to lemonfiber's — or, unconfirmed, would be — each named as it reads in a seed report. |
 
 ### `Resolved` {#type-Resolved}
@@ -519,9 +449,9 @@ The listing is present either way, and that is the point of the shape. It is not
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `done` | [`RestoreReport`](./types-q-r.mdx#type-RestoreReport) or `null` | no | What was put back, or nothing where nothing was. |
+| `done` | [`RestoreReport`](./r.mdx#type-RestoreReport) or `null` | no | What was put back, or nothing where nothing was. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
-| `would` | [`Preview`](./types-p.mdx#type-Preview) | yes | What the archive holds and what restoring it would come to, read before anything was touched. |
+| `would` | [`Preview`](./p-2.mdx#type-Preview) | yes | What the archive holds and what restoring it would come to, read before anything was touched. |
 
 ### `RestoreReport` {#type-RestoreReport}
 
@@ -530,8 +460,8 @@ What a restore did.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `from_version` | `string` | yes | The lemonfiber version the archive was written by. |
-| `relocated` | [`Relocation`](./types-q-r.mdx#type-Relocation) or `null` | no | The data root that was re-pointed, where the restore accepted one. |
-| `scope` | [`Scope`](./types-s.mdx#type-Scope) | yes | What was restored. |
+| `relocated` | [`Relocation`](./r.mdx#type-Relocation) or `null` | no | The data root that was re-pointed, where the restore accepted one. |
+| `scope` | [`Scope`](./s-1.mdx#type-Scope) | yes | What was restored. |
 
 ### `Restraint` {#type-Restraint}
 
@@ -579,11 +509,11 @@ A proposed change, read against what is in force, and where it stands.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `change` | [`ConfigChange`](./types-a-c.mdx#type-ConfigChange) | yes | The difference, as it would be applied. |
-| `findings` | [`Findings`](./types-d-h.mdx#type-Findings) | no | What the change comes to on this machine, beyond the value it changes.<br>Filled by whoever went and asked — the services where they file, the clients what they are fetching — and empty on every change that comes to nothing beyond its value. Carried on a staged proposal as well as an applied one: a review that withheld this until after the yes would be asking for a yes to something unstated. |
-| `proof` | [`Validation`](./types-t-z.mdx#type-Validation) or `null` | no | What proving the replacement credential came to, where one was proven.<br>A replacement is proven against its live service before the credential it replaces is discarded, so this is present for exactly those settings and absent everywhere else. |
+| `change` | [`ConfigChange`](./c.mdx#type-ConfigChange) | yes | The difference, as it would be applied. |
+| `findings` | [`Findings`](./f.mdx#type-Findings) | no | What the change comes to on this machine, beyond the value it changes.<br>Filled by whoever went and asked — the services where they file, the clients what they are fetching — and empty on every change that comes to nothing beyond its value. Carried on a staged proposal as well as an applied one: a review that withheld this until after the yes would be asking for a yes to something unstated. |
+| `proof` | [`Validation`](./v.mdx#type-Validation) or `null` | no | What proving the replacement credential came to, where one was proven.<br>A replacement is proven against its live service before the credential it replaces is discarded, so this is present for exactly those settings and absent everywhere else. |
 | `refusal` | `string` or `null` | no | Why nothing was written, where nothing was and the reason is not simply that somebody has yet to say yes. |
-| `stance` | [`Stance`](./types-s.mdx#type-Stance) | yes | Where the proposal stands. |
+| `stance` | [`Stance`](./s-1.mdx#type-Stance) | yes | Where the proposal stands. |
 
 ### `Revoked` {#type-Revoked}
 
@@ -623,7 +553,7 @@ Where the container engine keeps what an update pulls, as read before it pulls.
 One of these:
 
 - `found: "measured"`: Measured on the volume the engine named as its own, with room to pull into.
-  - `volume`, [`Volume`](./types-t-z.mdx#type-Volume): The volume, as measured.
+  - `volume`, [`Volume`](./v.mdx#type-Volume): The volume, as measured.
 - `found: "unverified"`: The engine could not say how much room it has, so nothing establishes there is enough.
   - `reason`, `string`: Why it could not be measured.
 
@@ -642,10 +572,10 @@ What one rotation came to.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `consumers` | array of [`Propagation`](./types-p.mdx#type-Propagation) | yes | Every consumer, and how far the rotation reached it. |
+| `consumers` | array of [`Propagation`](./p-2.mdx#type-Propagation) | yes | Every consumer, and how far the rotation reached it. |
 | `credential` | `string` | yes | Which credential was to be replaced. |
 | `offer` | `string` or `null` | no | The offer a replacement that takes one answers, where this reading named one. |
-| `settled` | [`Settled`](./types-s.mdx#type-Settled) | yes | What became of the replacement. |
+| `settled` | [`Settled`](./s-1.mdx#type-Settled) | yes | What became of the replacement. |
 
 ### `RunHealth` {#type-RunHealth}
 
@@ -665,9 +595,9 @@ A backup or restore running now.
 | --- | --- | --- | --- |
 | `job` | `string` or `null` | no | The name an accepting reply gave the work, where one did. |
 | `part` | `string` | yes | The area being written now, named. |
-| `scope` | [`CopiedScope`](./types-a-c.mdx#type-CopiedScope) | yes | What it copies. |
-| `started` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it started. |
-| `what` | [`CopyWhat`](./types-a-c.mdx#type-CopyWhat) | yes | Whether it is a backup or a restore. |
+| `scope` | [`CopiedScope`](./c.mdx#type-CopiedScope) | yes | What it copies. |
+| `started` | [`Instant`](./i.mdx#type-Instant) | yes | When it started. |
+| `what` | [`CopyWhat`](./c.mdx#type-CopyWhat) | yes | Whether it is a backup or a restore. |
 | `whole` | `integer` (uint64, ≥ 0) | yes | The bytes it will write. |
 | `written` | `integer` (uint64, ≥ 0) | yes | The bytes written so far. |
 
@@ -677,7 +607,7 @@ With it, one of these:
 - `state: "paced"`: Held to the operator's limit.
   - `limit`, `integer` (uint64, ≥ 0): The limit, in bytes a second.
 - `state: "stalled"`: Nothing written for the minutes the operator's setting holds.
-  - `wrote`, [`Instant`](./types-i-o.mdx#type-Instant): The instant it last wrote.
+  - `wrote`, [`Instant`](./i.mdx#type-Instant): The instant it last wrote.
 
 ### `RunReport` {#type-RunReport}
 
@@ -687,7 +617,7 @@ What `lemonfiber run` came to for one service.
 | --- | --- | --- | --- |
 | `due` | `boolean` | yes | Whether a time fell due, a run was owed or one was asked for at once, so it ran or would have. |
 | `held` | `string` or `null` | no | Why nothing was looked at, where something held it back. |
-| `ran` | [`ScheduledRun`](./types-s.mdx#type-ScheduledRun) or `null` | no | The run, where one went. |
+| `ran` | [`ScheduledRun`](./s-1.mdx#type-ScheduledRun) or `null` | no | The run, where one went. |
 | `rehearsed` | `boolean` | yes | Whether nothing was run because this was a rehearsal. |
 | `service` | `string` | yes | The service. |
 | `skipped` | `integer` (uint32, ≥ 0) | yes | How many times fell due while that run was still going, each skipped. |

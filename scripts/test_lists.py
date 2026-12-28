@@ -11,7 +11,7 @@ from pagelists import catalogue, markdown, pages, schema, source
 AWKWARD = "a|b <c> {d} `e|{f}<g>` [h](i) *j* _k_ \\ &amp; #1"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 PIN = source.Pin("1.2.3", COMMIT)
-READER = pages.Reader("2026-01-02", frozenset({"cardgrid", "linkcard"}), 2_000)
+READER = pages.Reader("2026-01-02", frozenset({"cardgrid", "linkcard"}), 3_000)
 CODE = {
     "code": "DISK-1",
     "family": "DISK",
@@ -25,7 +25,12 @@ FAMILY = {"prefix": "DISK", "covers": "the disk"}
 
 def files(**held: str) -> source.Files:
     registry = json.dumps({"families": [FAMILY], "codes": [CODE], "retired": []})
-    return source.Files({"contract/codes.json": registry} | held)
+    texts = {
+        "contract/codes.json": registry,
+        "contract/web-api/index.json": json.dumps({"kinds": {"line": "kinds/line.json"}}),
+        "contract/web-api/kinds/line.json": '{"properties": {"data": {"type": "string"}}}',
+    } | held
+    return source.Files({path: text.encode() for path, text in texts.items()})
 
 
 def written(asked: str, held: source.Files | None = None) -> str:
@@ -79,6 +84,12 @@ class Escaping(unittest.TestCase):
         self.assertEqual(markdown.in_cell("a\nb\n\nc"), "a b<br>c")
         self.assertEqual(markdown.in_item("a\n\nc"), "a c")
 
+    def test_an_address_that_is_no_link_is_code(self) -> None:
+        given = "Write ssh://user@host:port, or see [it](https://lemonfiber.app/docs/x)."
+        shown = "Write `ssh://user@host:port`, or see [it](https://lemonfiber.app/docs/x)."
+        self.assertEqual(markdown.prose(given, links=True), shown)
+        self.assertEqual(markdown.in_cell("At http://a_b:1/?c=*d*."), "At `http://a_b:1/?c=*d*`.")
+
     def test_a_reference_to_the_source_keeps_only_its_name(self) -> None:
         self.assertEqual(markdown.prose("See [`Self::a`] and [`b`](crate::b)."), "See `Self::a` and `b`.")
 
@@ -100,7 +111,7 @@ class Lists(unittest.TestCase):
         self.assertEqual(written("codes-with severity=error"), "`DISK-1`")
 
     def test_a_list_with_nothing_in_it_is_refused(self) -> None:
-        for asked in ("codes NONE", "codes-with exit=9", "types ä", "nothing"):
+        for asked in ("codes NONE", "codes-with exit=9", "types p-9", "nothing"):
             with self.assertRaises(catalogue.Empty):
                 written(asked)
 
@@ -160,7 +171,29 @@ class Lists(unittest.TestCase):
                 "contract/web-api/defs/Node.json": json.dumps(node),
             }
         )
-        self.assertEqual(written("types i-o", held).count("### `Node`"), 1)
+        self.assertEqual(written("types n", held).count("### `Node`"), 1)
+
+    def test_types_are_split_over_as_many_pages_as_their_lines_need(self) -> None:
+        many = {f"T{at:03}": {"description": "One.\n\nTwo.\n\nThree."} for at in range(400)}
+        root = {"properties": {name: {"$ref": f"{name}.json"} for name in many} | {"z": {"$ref": "Z.json"}}}
+        held = files(
+            **{
+                "contract/web-api/index.json": json.dumps({"kinds": {"root": "kinds/root.json"}}),
+                "contract/web-api/kinds/root.json": json.dumps({"properties": {"data": root}}),
+                "contract/web-api/defs/Z.json": json.dumps({"$ref": "T399.json"}),
+            }
+            | {f"contract/web-api/defs/{name}.json": json.dumps(node) for name, node in many.items()}
+        )
+        should = lists.standing({"api/types/gone.mdx": ""}, held)
+        self.assertEqual(
+            list(should), [f"api/types/{page}.mdx" for page in ("t-1", "t-2", "t-3", "t-4", "t-5", "z")]
+        )
+        made = lists.rewritten(should, held, PIN)
+        for name, page in made.items():
+            self.assertLessEqual(page.count("\n"), pages.LINES, name)
+        self.assertEqual(sum(page.count("\n### `T") for page in made.values()), 400)
+        self.assertIn("(./t-5.mdx#type-T399)", made["api/types/z.mdx"])
+        self.assertIn("- [T, part 5](./types/t-5.mdx): ", written("type-pages", held))
 
     def test_a_service_is_what_its_plugin_and_its_pin_say(self) -> None:
         bundle = (
@@ -218,7 +251,14 @@ class Refusing(unittest.TestCase):
             self.assertIn("without the other", refused(GOOD | {"a.mdx": held})[0])
 
     def test_a_page_the_site_would_leave_out_for_its_length_is_refused(self) -> None:
-        self.assertIn("leaves out a page", refused(GOOD | {"a.md": "a" * 2_001})[0])
+        self.assertIn("leaves out a page", refused(GOOD | {"a.md": "a" * 3_001})[0])
+
+    def test_a_page_the_shared_gates_would_refuse_for_its_lines_is_refused(self) -> None:
+        self.assertEqual(refused(GOOD | {"a.md": "a\n" * 1_000}), [])
+        self.assertIn("a.md: 1001 lines", refused(GOOD | {"a.md": "a\n" * 1_001})[0])
+
+    def test_a_page_the_generator_no_longer_writes_is_refused(self) -> None:
+        self.assertIn("set of pages is another now", refused(GOOD | {"api/types/x.mdx": "One.\n"})[0])
 
     def test_writing_twice_changes_nothing(self) -> None:
         self.assertEqual(pages.filled(page(), written), page())
@@ -260,7 +300,10 @@ class Pinning(unittest.TestCase):
         self.assertEqual(
             propose_newest.changed(moved), ["scripts/lemonfiber.toml", "src/content/docs/a.mdx"]
         )
-        for line in (" M scripts/lists.py\n", "?? src/content/docs/b.mdx\n"):
+        for how in ("??", " D", " M"):
+            split = f"{how} src/content/docs/api/types/p-1.mdx\n"
+            self.assertEqual(propose_newest.changed(split), ["src/content/docs/api/types/p-1.mdx"])
+        for line in (" M scripts/lists.py\n", "?? src/content/docs/b.mdx\n", " D src/content/docs/b.mdx\n"):
             with self.assertRaises(propose_newest.Refused):
                 propose_newest.changed(line)
 

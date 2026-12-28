@@ -1,0 +1,385 @@
+---
+title: "Payload types, S, part 2"
+topic: build
+description: Every type a payload is built from, by its first letter, field by field.
+---
+
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types s-2 */}
+
+### `StepCame` {#type-StepCame}
+
+What one step of a recipe came to.
+
+One of these:
+
+- `"answered"`: It was answered with what it should be, and took what it captures.
+- `"skipped"`: Its guard did not hold, so it was not made.
+- `"not-reached"`: An earlier step did not come to what it should, so this one was not made.
+- `"unreachable"`: Nothing answered it.
+- `"refused"`: It was not sent: its host stands for an address not out on the internet, or could not be resolved.
+- `"withheld"`: It was not sent: a value it carries may not go where it was going.
+- `"declined"`: It was not sent: the operator refused its host, or one a step it depends on calls, so nothing was asked.
+- `"unexpected"`: It was answered with something other than what it expects.
+- `"uncaptured"`: Its answer held nothing where a capture reads.
+- `"oversized"`: Its answer was larger than any answer a recipe reads.
+
+### `Stopped` {#type-Stopped}
+
+A walkthrough that stopped: where, why, what the services were saying, and what to do.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `logs` | array of `string` | yes | What the services involved were saying at the time, shown inline rather than left for the operator to go and find — a fault report they have to research is a fault report they abandon. |
+| `reason` | [`Reason`](./r.mdx#type-Reason) | yes | Why. |
+| `remedy` | `string` | yes | The one thing to try. |
+| `step` | [`WalkthroughStep`](./w.mdx#type-WalkthroughStep) | yes | The step it stopped at. |
+
+### `Storage` {#type-Storage}
+
+The storage picture: what is free, when it runs out, and whether imports link.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `config_free` | [`DashboardReading`](./d.mdx#type-DashboardReading) | yes | Bytes free on the volume the services keep their configuration and databases on, which fills apart from the data volume where the two are different disks and stops every service when it does. A `Reading` for the same reason. |
+| `exhaustion` | [`Duration`](./d.mdx#type-Duration) or `null` | no | The time until the disk fills at the current rate of the queue draining onto it, or `None` where it is not projected to fill. |
+| `free` | [`DashboardReading`](./d.mdx#type-DashboardReading) | yes | Bytes free on the data volume — a `Reading`, since a volume that could not be read this refresh must not render as zero free. |
+| `hardlink` | [`Hardlink`](./h.mdx#type-Hardlink) | yes | Whether imports are linking or copying. |
+
+### `StorageFinding` {#type-StorageFinding}
+
+What testing a data location for hardlinks found.
+
+Tested on the location itself where it exists, and otherwise on the deepest parent that does, which is named so that a result read off a parent is never shown as the location's own.
+
+One of these:
+
+- `found: "links"`: It hardlinks, so imports are instant and cost no extra disk.
+  - `inferred_from`, `string` or `null`, optional: The parent the test ran on, where the location did not exist yet.
+- `found: "copy-only"`: It works but cannot hardlink, so every import is a copy.
+  - `limitation`, `string` or `null`, optional: The filesystem's reason, where it has one that can be named.
+- `found: "untested"`: It could not be tested, with the platform's words for why.
+  - `reason`, `string`: Why the test could not run.
+
+### `Stored` {#type-Stored}
+
+Everything lemonfiber keeps on this machine, and what became of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `beside` | array of [`StoredBeside`](./s-2.mdx#type-StoredBeside) | yes | What is on this machine that is not lemonfiber's to keep or remove. |
+| `kept` | array of [`Kept`](./k.mdx#type-Kept) | yes | Each thing kept, configuration first and then what can be made again. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `removal` | [`StoredRemoval`](./s-2.mdx#type-StoredRemoval) | yes | Whether this run removed any of it. |
+| `roots` | array of [`Root`](./r.mdx#type-Root) | yes | The two directories all of it lives under. |
+
+### `StoredBeside` {#type-StoredBeside}
+
+Something on this machine that lemonfiber neither keeps nor removes.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `what` | `string` | yes | What it is. |
+| `why` | `string` | yes | Whose it is, and why it is not lemonfiber's to take away. |
+
+### `StoredLeft` {#type-StoredLeft}
+
+Something a removal could not take away.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | The path that is still there. |
+| `why` | `string` | yes | What the machine said about it, so it can be finished by hand. |
+
+### `StoredRemoval` {#type-StoredRemoval}
+
+Whether anything was removed on this run, and what became of it.
+
+One of these:
+
+- `state: "not-asked"`: Nobody asked. This is a listing.
+- `state: "unconfirmed"`: Asked for without the agreement it takes, so nothing was touched.
+- `state: "done"`: Carried out.
+  - `gone`, array of `string`: The directories that are gone.
+  - `left`, array of [`StoredLeft`](./s-2.mdx#type-StoredLeft): What could not be removed, each with the reason.
+
+### `Straining` {#type-Straining}
+
+Why playback here is likely to struggle, whatever app the household installs.
+
+Present only where the preset in force asks for transcoding this platform cannot do in hardware. It belongs to the guidance rather than to any one device: the preset and the platform decide it between them, and every device in the table meets it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `caution` | `string` | yes | What that preset asks of this machine, and what playback does where this machine cannot give it. |
+| `instead` | `string` | yes | What makes it stop. |
+| `preset` | `string` | yes | The preset in force, under the name it was chosen by. |
+
+### `Stream` {#type-Stream}
+
+Which stream a log line arrived on.
+
+One of these:
+
+- `"stdout"`: Standard output.
+- `"stderr"`: Standard error.
+
+### `Stuck` {#type-Stuck}
+
+One thing that is wrong, and why.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `blocking` | `string` or `null` | no | What the service said was blocking it, in its own words, where it said anything. A permission denial from an import log is worth more than any interpretation of it, and it is the difference between "stuck" and something an operator can fix. |
+| `held_for` | `integer` (uint64, ≥ 0) | yes | How long it has been that way, in seconds — what turns "stuck" into a sentence an operator can weigh. |
+| `items` | `integer` (uint, ≥ 0) | yes | How many items this stands for. One in the ordinary case; more where they share a cause and the cause is what is wrong — twenty downloads stopped by a full disk are one thing to fix, and twenty alerts about it are how an operator learns to mute the queue check. |
+| `name` | `string` | yes | Which item — or, where several share one cause, that cause. |
+| `stall` | [`Stall`](./s-1.mdx#type-Stall) | yes | What is wrong with it. |
+
+### `StuckEntry` {#type-StuckEntry}
+
+One stuck item queue health found, named so it links straight to its own trace.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `service` | `string` | yes | The curator whose queue is holding it. |
+| `stage` | [`Stage`](./s-1.mdx#type-Stage) | yes | The stage its download is stuck at. |
+| `title` | `string` | yes | The item's title — the term a `trace` searches by. |
+
+### `StuckReport` {#type-StuckReport}
+
+The items whose downloads are stuck, across the curators — the landing point for "N items stuck" that queue health reports, each entry naming the item so the operator goes straight to its per-item trace rather than to a count to investigate.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `incomplete` | `boolean` | yes | Whether a curator's queue could not be read, so the list may be short — reported rather than read as "nothing stuck", the same honesty a trace keeps. |
+| `items` | array of [`StuckEntry`](./s-2.mdx#type-StuckEntry) | yes | The stuck items, each linkable to its trace. |
+
+### `Substitution` {#type-Substitution}
+
+One service standing in for another, worked out before anything is written.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `asked_by` | array of `string` | yes | Every service that asks for it, so the reach of the change is visible. |
+| `capability` | `string` | yes | The capability whose filler changes. |
+| `leaves_behind` | array of [`LeftBehind`](./l.mdx#type-LeftBehind) | yes | Each kind of thing the part it stops holds that its replacement is not carried, read from what each contract declares its filler holds. |
+| `leaves_unfilled` | array of [`Unfilled`](./u.mdx#type-Unfilled) | yes | What this would leave with nothing filling it, each naming what asked.<br>The one thing an operator cannot find out afterwards. A service filling two capabilities is replaced for one of them, and the other stops being filled — which is a working stack becoming a broken one, on a change that reads as swapping like for like. |
+| `now` | `string` | yes | What would fill it. |
+| `setting` | `string` | yes | The setting the change writes. |
+| `starts` | array of `string` | yes | Each part the change brings back to its form, started again. |
+| `stops` | array of `string` | yes | Each part the change takes out of its form, stopped with its configuration and data kept where they are. |
+| `was` | `string` or `null` | no | What fills it now, where anything does. |
+| `why` | `string` or `null` | no | What the operator said about the choice, where they said anything.<br>Read back as the choice's own `why` wherever the choice is read, and absent where nothing was said: nothing supplies a reason on the operator's behalf. |
+
+### `SubstitutionReport` {#type-SubstitutionReport}
+
+What substituting one service for another would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `agreement` | `string` | yes | What this reading names itself, so a choice answering it can say which reading it answered.<br>Named part by part — the choice itself, what fills the capability now, what asks for it, and what the change would leave unfilled — so a choice refused because the wiring moved is told which of those moved. |
+| `applied` | `boolean` | yes | Whether it was written, or only worked out.<br>A run that only says what it would do writes nothing and reports the same answer, so the two are told apart here rather than by the caller remembering which flags it passed. |
+| `guards` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this act moved onto its plugin after its own change, or on a reading would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `substitution` | [`Substitution`](./s-2.mdx#type-Substitution) | yes | The change itself, and what it would leave with nothing filling it. |
+| `unran` | array of [`SubstitutionUnran`](./s-2.mdx#type-SubstitutionUnran) | no | Each part the change was to stop or start and could not, and each service it brought up that did not become healthy or answer, with why. |
+| `unvetted` | [`Unvetted`](./u.mdx#type-Unvetted) or `null` | no | The operator's overlay and every service it changes, where there is one: merged over the project this choice would write, and held to nothing lemonfiber vets. |
+
+### `SubstitutionUnran` {#type-SubstitutionUnran}
+
+A part a substitution was to stop or start and could not.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `because` | `string` | yes | Why it was not. |
+| `service` | `string` | yes | The part's service. |
+
+### `SubtitledItem` {#type-SubtitledItem}
+
+One title a curator files, named by the kind it files it as and the curator's own id for it, and from minor 2 one episode of it by its season and number.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `episode` | [`EpisodeNumbers`](./e.mdx#type-EpisodeNumbers) or `null` | no | The one episode of it meant, from minor 2; none for the whole title. |
+| `id` | `integer` (int64) | yes | The curator's own id for it. |
+| `which` | [`MediaKind`](./m.mdx#type-MediaKind) | yes | The kind of video it is filed as. |
+
+### `SubtitleFlagging` {#type-SubtitleFlagging}
+
+What came of a member's flag of a subtitle.
+
+One of these:
+
+- `"looking"`: The subtitle was removed and another is being looked for.
+- `"none-placed"`: No subtitle was placed for the title in that language.
+
+### `SubtitleFlagReport` {#type-SubtitleFlagReport}
+
+What a member's flag of a subtitle came to, in the household's words alone.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `flagged` | [`SubtitleFlagging`](./s-2.mdx#type-SubtitleFlagging) | yes | What came of the flag. |
+| `id` | `string` | yes | The title or episode, by the identifier the shelf lists it under. |
+| `language` | `string` | yes | The subtitle's language as the flag named it: an ISO 639-1 code, or the name of one of the household's subtitle languages. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+
+### `SubtitleLanguagesReport` {#type-SubtitleLanguagesReport}
+
+The household's subtitle languages as a member is offered them: each by its name alone, most wanted first.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `languages` | array of `string` | yes | Each language's name in English, most wanted first; empty where none is wanted. |
+
+### `SubtitlePlacement` {#type-SubtitlePlacement}
+
+One subtitle a finder placed.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `file` | `string` | yes | The file beside the media it was placed in. |
+| `language` | `string` | yes | Its language, as an ISO 639-1 code. |
+| `provider` | `string` | yes | The provider it came from. |
+
+### `SubtitleProviderRead` {#type-SubtitleProviderRead}
+
+One provider a subtitle finder offers, and whether it is in use.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `account` | `boolean` | yes | Whether it needs an account. |
+| `in_use` | `boolean` | yes | Whether the finder uses it. |
+| `name` | `string` | yes | Its name, as the finder names it. |
+| `paid` | `boolean` | yes | Whether it needs a paid tier. |
+| `state` | [`SubtitleProviderState`](./s-2.mdx#type-SubtitleProviderState) | yes | Where it stands. |
+
+### `SubtitleProviderState` {#type-SubtitleProviderState}
+
+Where a provider a subtitle finder offers stands.
+
+One of these:
+
+- `"working"`: It answers.
+- It turned the finder away for asking too often.
+  - `rate-limited`, `object`
+    - `until`, `integer` (int64): When it may be asked again, in whole Unix seconds.
+- It cannot be reached.
+  - `unavailable`, `object`
+    - `why`, `string`: Why, in the finder's words.
+- It does not take the credential the finder holds for it.
+  - `refused`, `object`
+    - `why`, `string`: Why, in the finder's words.
+- `"off"`: The finder does not use it.
+
+### `SubtitlesReport` {#type-SubtitlesReport}
+
+The subtitle finder, and what a subtitles command did with it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fetched` | array of [`ItemFetched`](./i.mdx#type-ItemFetched) | no | What each fetch asked for came to; empty where none was asked. |
+| `finder` | `string` or `null` | no | The finder, by the service id it runs under; absent where the stack has none. |
+| `languages` | array of `string` | yes | The household's language profile: each wanted language as an ISO 639-1 code, most wanted first; empty where it is unset. |
+| `missing` | array of [`MissingSubtitles`](./m.mdx#type-MissingSubtitles) | yes | Each item the finder tracks that lacks a wanted language. |
+| `proof` | [`Proof`](./p-2.mdx#type-Proof) | yes | Whether the wiring is proved. |
+| `providers` | array of [`SubtitleProviderRead`](./s-2.mdx#type-SubtitleProviderRead) | yes | Each provider the finder offers. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+| `state` | [`SubtitlesState`](./s-2.mdx#type-SubtitlesState) | yes | Where the finder stands. |
+
+### `SubtitlesState` {#type-SubtitlesState}
+
+Where a subtitle finder stands.
+
+One of these:
+
+- `"unconfigured"`: No provider is in use, a curator is not watched, or the stack has no finder.
+- `"no-profile"`: No language profile is set, so nothing is sought.
+- `"unproven"`: No test fetch has placed a subtitle in a wanted language.
+- `"ready"`: The test fetch placed a subtitle in a wanted language.
+- `"fetching"`: A fetch is running.
+- `"complete"`: Proved, and no tracked item lacks a wanted language.
+- `"degraded"`: A provider in use is refused, rate-limited or unavailable.
+
+### `SupervisionReport` {#type-SupervisionReport}
+
+What a watch saw, once the data root it was guarding was lost.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `forms` | array of `string` | yes | The forms that were being watched, and are now stopped. |
+| `reason` | `string` | yes | Why the watch ended: the data root vanished, or a different volume took its place — or, on a run that only said what a watch would do, that nothing was watched at all. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `stopped` | `boolean` | yes | Whether stopping the services succeeded. |
+| `would` | [`Vigil`](./v.mdx#type-Vigil) or `null` | no | The watch this run would have kept, where it only said what it would do.<br>A guard is the one command with no ending of its own, so a rehearsal of it cannot be the command with its last step left out — it would hold until the drive was pulled. What it answers with is this instead, and the fields above then describe a watch that never began: nothing ended, and nothing was stopped. Absent on every watch that actually ran. |
+
+### `Support` {#type-Support}
+
+How well a device is served.
+
+One of these:
+
+- `"good"`: An official app that works. Most people, most of the time.
+- `"workable"`: It works, with something worth knowing before starting.
+- `"poor"`: Poorly served. Said plainly, with somewhere else to go.
+- `"fallback"`: No installation, works anywhere, and is never unavailable.
+
+### `Switched` {#type-Switched}
+
+What narrowing the active set moved.
+
+Three lists rather than a before and an after, because the operator's question is not "what is running now" — they can ask that — but "what did that do". The middle list is the one that makes the verb worth having: it is the promise that a download in flight was not interrupted to change the shape of the stack around it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kept` | array of `string` | yes | Left running: the new closure holds them too, so nothing here asked them to stop. Not a promise that nothing touched them — Compose recreates a container whose configuration changed — but a promise that narrowing did not. |
+| `started` | array of `string` | yes | Started, because the new closure holds them and they were not up. |
+| `stop_command` | array of `string` or `null` | no | The exact Compose invocation that stopped what fell outside, so a switch is no more a matter of trust than any other action. Absent where nothing had to stop. |
+| `stopped` | array of `string` | yes | Stopped, because the new closure does not hold them. |
+
+### `SyncApplied` {#type-SyncApplied}
+
+What a sync asked of lemonfiber did with one curator.
+
+One of these:
+
+- `outcome: "written"`: The diff was recorded in the journal and the preset written, each removal made; the sync takes the preset up when it next runs against the curator.
+- `outcome: "rehearsed"`: A rehearsal computed the diff and wrote nothing.
+- `outcome: "unchanged"`: The curator already holds what the catalogue gives, so nothing was written.
+- `outcome: "kept"`: A hand edit to the sync's configuration stands, so nothing was written over it.
+  - `path`, `string`: The edited configuration, named as it may be shown.
+- `outcome: "refused"`: Nothing was written, or not all of it.
+  - `why`, `string`: Why, in the operator's words.
+
+### `SyncDiff` {#type-SyncDiff}
+
+What reconciling one curator to the preset creates, changes and removes.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `formats_created` | array of `string` | yes | Each custom format to create, by name. |
+| `formats_removed` | array of `string` | yes | Each custom format the preset does not name that pruning removes, by name; empty while pruning is off. |
+| `limits_changed` | array of [`LimitChange`](./l.mdx#type-LimitChange) | no | Each quality profile's minimum or cutoff score to change. |
+| `profiles_created` | array of `string` | yes | Each quality profile to create, by name. |
+| `scores_changed` | array of [`ScoreChange`](./s-1.mdx#type-ScoreChange) | yes | Each score to change. |
+
+### `SyncState` {#type-SyncState}
+
+Where a quality sync stands with one curator.
+
+One of these:
+
+- `"unconfigured"`: Nothing holds the curator to the preset, or it cannot be proved.
+- `"in-sync"`: The read-back confirmed the curator holds what the catalogue gives the preset.
+- `"drift"`: The curator diverges from the preset, and a diff is there to apply.
+- `"previewed"`: A rehearsal computed a diff that has not been applied.
+- `"waiting"`: lemonfiber wrote the preset and the sync has not run against the curator since.
+- `"failed"`: The sync ran after lemonfiber wrote, and the read-back did not confirm it.
+- `"unreached"`: The read-back could not read the curator: it did not answer, or refused.
+- `"conflict"`: The read-back diverged after one that confirmed it, with no write by lemonfiber between: something else writes the curator.
+- `"source-unavailable"`: The catalogue could not be read, and the curator was left as it was.
+
+{/* end of list */}

@@ -4,7 +4,8 @@ Every file is asked of git by the commit's full sha and read as data. Nothing in
 repository is run.
 """
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 import io
 import json
 from pathlib import Path
@@ -13,7 +14,9 @@ import subprocess
 import tarfile
 import tempfile
 import tomllib
+from typing import TypeVar
 
+T = TypeVar("T")
 ROOT = Path(__file__).resolve().parents[2]
 PIN = ROOT / "scripts" / "lemonfiber.toml"
 CORE = "https://github.com/lemonfiber/lemonfiber.git"
@@ -82,13 +85,20 @@ def released(version: str) -> str:
 class Files:
     """Files by their path."""
 
-    held: dict[str, str]
+    held: dict[str, bytes]
+    made: dict[str, object] = field(default_factory=dict, compare=False, repr=False)
+
+    def once(self, name: str, make: Callable[["Files"], T]) -> T:
+        """What `make` reads out of these files, read a single time."""
+        if name not in self.made:
+            self.made[name] = make(self)
+        return self.made[name]
 
     def text(self, path: str) -> str:
         """One file."""
         if path not in self.held:
             raise Unreadable(f"{path} is not among the published files")
-        return self.held[path]
+        return self.held[path].decode()
 
     def json(self, path: str) -> dict:
         """One file, read as JSON."""
@@ -99,13 +109,13 @@ class Files:
         return tomllib.loads(self.text(path))
 
 
-def _unpacked(archive: bytes) -> dict[str, str]:
+def _unpacked(archive: bytes) -> dict[str, bytes]:
     held = {}
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         for one in tar.getmembers():
             file = tar.extractfile(one) if one.isfile() else None
             if file is not None:
-                held[one.name] = file.read().decode()
+                held[one.name] = file.read()
     return held
 
 

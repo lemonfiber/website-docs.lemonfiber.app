@@ -18,6 +18,8 @@ from pagelists import catalogue, markdown, pages, source
 
 DOCS = source.ROOT / "src" / "content" / "docs"
 READER = source.ROOT / "scripts" / "reader.toml"
+RUN = "Run `just lists` and commit what it writes"
+STALE = f"the generator writes this page, and its set of pages is another now. {RUN}"
 REFUSED = (catalogue.Empty, markdown.Unwritable, source.Unreadable)
 
 
@@ -37,6 +39,12 @@ def writer(files: source.Files, pin: source.Pin):
         return catalogue.LISTS[name](catalogue.Asked(files, pin, argument))
 
     return write
+
+
+def standing(held: dict[str, str], files: source.Files) -> dict[str, str]:
+    """The pages there should be: those people write, and those the generator writes whole."""
+    kept = {name: page for name, page in held.items() if not name.startswith(catalogue.TYPES_UNDER)}
+    return kept | catalogue.written_whole(files)
 
 
 def rewritten(held: dict[str, str], files: source.Files, pin: source.Pin) -> dict[str, str]:
@@ -61,23 +69,24 @@ def refused(
         found += pages.too_long(name, page, reader)
     registry = files.json("contract/codes.json")
     found += pages.homeless([one["prefix"] for one in registry["families"]], held)
-    for name, page in held.items():
+    should = standing(held, files)
+    found += [f"{name}: {STALE}" for name in sorted(held.keys() ^ should.keys())]
+    for name in sorted(held.keys() & should.keys()):
         try:
-            written = rewritten({name: page}, files, pin)[name]
+            written = rewritten({name: should[name]}, files, pin)[name]
         except REFUSED as why:
             found.append(str(why))
             continue
-        if written != page:
-            found.append(
-                f"{name}: a list differs from lemonfiber {pin.version}. "
-                "Run `just lists` and commit what it writes"
-            )
+        if written != held[name]:
+            found.append(f"{name}: a list differs from lemonfiber {pin.version}. {RUN}")
     return found
 
 
 def _save(held: dict[str, str], now: dict[str, str]) -> None:
+    for name in held.keys() - now.keys():
+        (DOCS / name).unlink()
     for name, page in now.items():
-        if page != held[name]:
+        if page != held.get(name):
             (DOCS / name).write_text(page, "utf-8")
 
 
@@ -98,7 +107,8 @@ def _check(pin: source.Pin) -> int:
 
 def _write(pin: source.Pin) -> int:
     held = every_page()
-    _save(held, rewritten(held, source.fetched(pin), pin))
+    files = source.fetched(pin)
+    _save(held, rewritten(standing(held, files), files, pin))
     return 0
 
 

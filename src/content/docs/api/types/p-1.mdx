@@ -1,15 +1,13 @@
 ---
-title: "Payload types, P"
+title: "Payload types, P, part 1"
 topic: build
-description: Every type a payload is built from whose name starts with P, field by field.
-sidebar:
-  order: 13
+description: Every type a payload is built from, by its first letter, field by field.
 ---
 
-Every type a payload is built from, by name. [The payload reference](./reference.mdx)
+Every type a payload is built from, by name. [The payload reference](../reference.mdx)
 maps each `kind` to the type its `data` is, and says how to read these.
 
-{/* list: types p */}
+{/* list: types p-1 */}
 
 ### `Pace` {#type-Pace}
 
@@ -31,9 +29,9 @@ Pairing material, and what the operator is told beside it.
 | --- | --- | --- | --- |
 | `caution` | `string` or `null` | no | What is worth knowing about the address itself, where anything is. |
 | `compare` | `string` | yes | The fingerprint in the short form a person compares with what the phone shows after typing the line in, as `comparable` derives it. |
-| `material` | [`PairingMaterial`](./types-p.mdx#type-PairingMaterial) | yes | The material itself. |
+| `material` | [`PairingMaterial`](./p-1.mdx#type-PairingMaterial) | yes | The material itself. |
 | `replacing` | `string` | yes | What would make every paired phone refuse this machine, said now rather than discovered then. In words any surface can show: how the certificate is replaced is each surface's own to say, so this names no command. |
-| `until` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it stops being good. |
+| `until` | [`Instant`](./i.mdx#type-Instant) | yes | When it stops being good. |
 | `written` | `string` | yes | The material as the one line a code carries and a person types. |
 
 ### `PairingMaterial` {#type-PairingMaterial}
@@ -45,7 +43,7 @@ Four fields and no more: a reader refuses one it does not know, which is what ke
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `address` | `string` | yes | Where the phone reaches the stack: an `https` address on the household network. |
-| `expires` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When the material stops being good. |
+| `expires` | [`Instant`](./i.mdx#type-Instant) | yes | When the material stops being good. |
 | `fingerprint` | `string` | yes | The certificate that address presents: SHA-256 over its DER encoding, in lower-case hex. Not the digest of its public key. |
 | `stack` | `string` | yes | The stack's own identifier: opaque, minted once from nothing and kept, and the same across every issue of the material, a change of address and a replacement of the certificate. Not the stack's name and not its version, and it carries nothing about the household or anybody in it. |
 
@@ -58,7 +56,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, array of [`Downloader`](./types-d-h.mdx#type-Downloader)
+  - `data`, array of [`Downloader`](./d.mdx#type-Downloader)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -73,7 +71,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, array of [`Queue`](./types-q-r.mdx#type-Queue)
+  - `data`, array of [`Queue`](./q.mdx#type-Queue)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -88,7 +86,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, array of [`Service`](./types-s.mdx#type-Service)
+  - `data`, array of [`Service`](./s-1.mdx#type-Service)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -103,7 +101,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, array of [`Transfer`](./types-t-z.mdx#type-Transfer)
+  - `data`, array of [`Transfer`](./t.mdx#type-Transfer)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -118,7 +116,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, [`FrontDoorReport`](./types-d-h.mdx#type-FrontDoorReport)
+  - `data`, [`FrontDoorReport`](./f.mdx#type-FrontDoorReport)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -133,7 +131,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, [`HouseholdReport`](./types-d-h.mdx#type-HouseholdReport)
+  - `data`, [`HouseholdReport`](./h.mdx#type-HouseholdReport)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -148,7 +146,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, [`Storage`](./types-s.mdx#type-Storage)
+  - `data`, [`Storage`](./s-2.mdx#type-Storage)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -163,7 +161,7 @@ The difference between "this panel is up to date" and "this panel's source is un
 One of these:
 
 - `panel: "ready"`: The source answered; here is the panel.
-  - `data`, [`Vpn`](./types-t-z.mdx#type-Vpn)
+  - `data`, [`Vpn`](./v.mdx#type-Vpn)
 - `panel: "unavailable"`: The source could not be reached, for this stated reason.
   - `data`, `object`
     - `reason`, `string`: Why the panel could not be filled, in the operator's terms.
@@ -177,7 +175,7 @@ One part of a traced item — an episode of a series. A film has no parts: the i
 | --- | --- | --- | --- |
 | `number` | `integer` (uint32, ≥ 0) | yes | Its number within that season. |
 | `season` | `integer` (uint32, ≥ 0) | yes | Which season it belongs to. |
-| `stage` | [`Stage`](./types-s.mdx#type-Stage) | yes | How far this one part got, on the same scale as the item as a whole. |
+| `stage` | [`Stage`](./s-1.mdx#type-Stage) | yes | How far this one part got, on the same scale as the item as a whole. |
 | `title` | `string` | yes | Its title, as a person would name it. |
 
 ### `PartWay` {#type-PartWay}
@@ -187,15 +185,15 @@ Something a member was part-way through, and how far.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `backdrop` | `string` or `null` | no | Where its backdrop is served, where it has one. |
-| `door` | [`Pinned`](./types-p.mdx#type-Pinned) or `null` | no | The certificate the door presents, which a client pins, beside any location. |
+| `door` | [`Pinned`](./p-1.mdx#type-Pinned) or `null` | no | The certificate the door presents, which a client pins, beside any location. |
 | `id` | `string` | yes | The identifier the server tells it apart by, which is what asking to play one of them names. |
 | `length` | `integer` or `null` (uint64, ≥ 0) | no | How long it runs, in whole seconds, where the server knows. |
-| `medium` | [`Medium`](./types-i-o.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. |
+| `medium` | [`Medium`](./m.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. |
 | `position` | `integer` (uint64, ≥ 0) | yes | How far in they got, in whole seconds. |
 | `poster` | `string` or `null` | no | Where its poster is served, where it has one. |
 | `stream_from` | `string` or `null` | no | Where it streams from, where it plays. |
 | `title` | `string` | yes | What it is called, in the words the server holds it under. |
-| `unlocated` | [`Obstacle`](./types-i-o.mdx#type-Obstacle) or `null` | no | Why no location is stated, where none is, by the code that names it. |
+| `unlocated` | [`Obstacle`](./o.mdx#type-Obstacle) or `null` | no | Why no location is stated, where none is, by the code that names it. |
 | `year` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The year it came out, where the server knows one. Absent rather than guessed: two films share a title far more often than they share a title and a year. |
 
 ### `PartWayReport` {#type-PartWayReport}
@@ -205,10 +203,10 @@ What one member was part-way through, most recent first.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `available` | `boolean` | yes | Whether it could be read at all. An empty list and an unread one are different answers, and what could not be read is said in `findings`. |
-| `findings` | array of [`Obstacle`](./types-i-o.mdx#type-Obstacle) | yes | What stood in the way of this read, each by the code that names it. |
+| `findings` | array of [`Obstacle`](./o.mdx#type-Obstacle) | yes | What stood in the way of this read, each by the code that names it. |
 | `id` | `string` | yes | The identifier the media server files them under. |
 | `member` | `string` | yes | The member this was asked for, by the name they are known by. |
-| `part_way` | array of [`PartWay`](./types-p.mdx#type-PartWay) | yes | Each title or episode, how far in, and where it is served. |
+| `part_way` | array of [`PartWay`](./p-1.mdx#type-PartWay) | yes | Each title or episode, how far in, and where it is served. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
 
 ### `Passed` {#type-Passed}
@@ -217,7 +215,7 @@ Where a refusal's words were carried, and when.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `at` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the attempt was made, absent on a record kept without one. |
+| `at` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When the attempt was made, absent on a record kept without one. |
 | `to` | array of `string` | yes | The services they reached, by the names the member knows them by. Empty where there was nowhere this could send. |
 
 ### `PasswordReport` {#type-PasswordReport}
@@ -235,9 +233,9 @@ What one download client said about being paused or resumed.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `client` | `string` | yes | The client, by the name the stack knows it under. |
-| `now` | [`Pulling`](./types-p.mdx#type-Pulling) or `null` | no | What it read back after it was asked. Absent on a rehearsal, which asks nothing, and where the client could not be reached. |
+| `now` | [`Pulling`](./p-2.mdx#type-Pulling) or `null` | no | What it read back after it was asked. Absent on a rehearsal, which asks nothing, and where the client could not be reached. |
 | `unreached` | `string` or `null` | no | Why it could not be reached, in its own words where it gave any. |
-| `was` | [`Pulling`](./types-p.mdx#type-Pulling) or `null` | no | Whether it was fetching before it was asked, where it said. |
+| `was` | [`Pulling`](./p-2.mdx#type-Pulling) or `null` | no | Whether it was fetching before it was asked, where it said. |
 
 ### `Pausing` {#type-Pausing}
 
@@ -254,9 +252,9 @@ What pausing or resuming every download client came to.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `asked` | [`Pausing`](./types-p.mdx#type-Pausing) | yes | Which of the two was asked for. |
+| `asked` | [`Pausing`](./p-1.mdx#type-Pausing) | yes | Which of the two was asked for. |
 | `caution` | `string` or `null` | no | What a resume runs into where a spent cap had stopped the clients: they are let go as asked, and the cap stops them again the next time the line is checked. |
-| `clients` | array of [`PausedClient`](./types-p.mdx#type-PausedClient) | yes | Every download client the stack runs, in the order the stack declares them. |
+| `clients` | array of [`PausedClient`](./p-1.mdx#type-PausedClient) | yes | Every download client the stack runs, in the order the stack declares them. |
 | `offer` | `string` | yes | The offer this answers: every client and what it said it was doing before it was asked anything, named so that a request carrying it back acts on those clients in those states or is refused. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what each client is doing now, with nothing asked of any of them. |
 
@@ -309,16 +307,16 @@ Serialisable because it is an answer in its own right: asking what a form would 
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `dropped` | array of [`Dropped`](./types-d-h.mdx#type-Dropped) | yes | Profiles the closure asked for that the configuration does not support. |
-| `filtered` | array of [`Filtered`](./types-d-h.mdx#type-Filtered) | yes | The services those profiles hold, each with what it needed and who asked.<br>The same answer as `Self::dropped`, a service at a time. A surface showing what did not start shows services, and one holding its own copy of which service sits in which profile would be a second copy of the stack's vocabulary. |
-| `footprint` | [`Footprint`](./types-d-h.mdx#type-Footprint) | yes | What the stack estimates the services that would start need. |
+| `dropped` | array of [`Dropped`](./d.mdx#type-Dropped) | yes | Profiles the closure asked for that the configuration does not support. |
+| `filtered` | array of [`Filtered`](./f.mdx#type-Filtered) | yes | The services those profiles hold, each with what it needed and who asked.<br>The same answer as `Self::dropped`, a service at a time. A surface showing what did not start shows services, and one holding its own copy of which service sits in which profile would be a second copy of the stack's vocabulary. |
+| `footprint` | [`Footprint`](./f.mdx#type-Footprint) | yes | What the stack estimates the services that would start need. |
 | `forms` | array of `string` | yes | The forms the operator named, in the order they named them. |
-| `installing` | array of [`UpInstallOffered`](./types-t-z.mdx#type-UpInstallOffered) | no | Each part this build carries that the forms hold and this machine has never run, offered as an install from the build before a start writes anything; answered by `Self::offer`. Empty on every plan but a preview's. |
+| `installing` | array of [`UpInstallOffered`](./u.mdx#type-UpInstallOffered) | no | Each part this build carries that the forms hold and this machine has never run, offered as an install from the build before a start writes anything; answered by `Self::offer`. Empty on every plan but a preview's. |
 | `offer` | `string` or `null` | no | The offer a start answers to take every install in `Self::installing`, where it could be read. |
 | `profiles` | array of `string` | yes | The profiles to activate, sorted so the command is reproducible. |
 | `running` | array of `string` or `null` | no | Which of `Self::services` are already running, where a form's introspection asked the engine.<br>Starting a form leaves what is already running as it is, so a running service is not one the start would bring up. Absent where nothing asked, which is every plan but a preview's; `null` where the engine would not say, which is never said as nothing running. |
 | `services` | array of `string` | yes | The services those profiles start, in the order the stack declares them.<br>A service belongs to exactly one profile, so a service two named forms both reach is here once. That is a property of the manifest rather than of a pass over this list: the union is over profiles, and a service appearing twice is not a state this can hold. |
-| `vanished` | array of [`Vanished`](./types-t-z.mdx#type-Vanished) | no | Each installed plugin naming a form this stack no longer declares, with those forms: a plugin that joins none of the rest does not run. |
+| `vanished` | array of [`Vanished`](./v.mdx#type-Vanished) | no | Each installed plugin naming a form this stack no longer declares, with those forms: a plugin that joins none of the rest does not run. |
 
 ### `Playback` {#type-Playback}
 
@@ -330,7 +328,7 @@ Who and what, and where: what a household recognises about somebody watching. No
 | --- | --- | --- | --- |
 | `device` | `string` | yes | What the device it plays on calls itself. |
 | `episode` | `integer` or `null` (uint32, ≥ 0) | no | The episode's number within its season, where the server numbers one. |
-| `medium` | [`Medium`](./types-i-o.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. An episode is of a series. |
+| `medium` | [`Medium`](./m.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. An episode is of a series. |
 | `member` | `string` | yes | The name the account is known by. |
 | `member_id` | `string` | yes | The identifier the server files the account under. |
 | `paused` | `boolean` | yes | Whether it is paused rather than playing. |
@@ -345,9 +343,9 @@ What is playing now, and whose sessions were asked about.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `available` | `boolean` | yes | Whether the media server could be asked at all.<br>Nobody watching and a server that would not say are different answers, and collapsing them would report a quiet house on the day the media server was down. Anything that could not be read is said in `findings` and this goes false. |
-| `findings` | array of [`Obstacle`](./types-i-o.mdx#type-Obstacle) | yes | What stood in the way of this reading, each by the code that names it.<br>Always written, empty or not, so a reader never has to guess what an absent field means. |
+| `findings` | array of [`Obstacle`](./o.mdx#type-Obstacle) | yes | What stood in the way of this reading, each by the code that names it.<br>Always written, empty or not, so a reader never has to guess what an absent field means. |
 | `member` | `string` | yes | The member this was narrowed to, by the name they are known by, or empty where it is every session in the house. |
-| `sessions` | array of [`Playback`](./types-p.mdx#type-Playback) | yes | Every session playing something, in the order the media server lists them. How many are playing is how many these are, rather than a count kept beside them. |
+| `sessions` | array of [`Playback`](./p-1.mdx#type-Playback) | yes | Every session playing something, in the order the media server lists them. How many are playing is how many these are, rather than a count kept beside them. |
 
 ### `PlayOrigin` {#type-PlayOrigin}
 
@@ -366,7 +364,7 @@ Where one title plays from in a member's browser, at the stack's front door, on 
 | `member` | `string` | yes | The member it plays as, by the name they are known by. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
 | `stream_from` | `string` or `null` | no | The playlist it plays from at the front door, carrying its pass. |
-| `unlocated` | [`Obstacle`](./types-i-o.mdx#type-Obstacle) or `null` | no | Why nothing is located, where nothing is. |
+| `unlocated` | [`Obstacle`](./o.mdx#type-Obstacle) or `null` | no | Why nothing is located, where nothing is. |
 
 ### `PluginAsking` {#type-PluginAsking}
 
@@ -378,7 +376,7 @@ One capability a placed service asks for.
 | `each` | `boolean` | no | Whether every service that fills it is reached rather than one. |
 | `files` | `string` or `null` | no | The medium the filler it reaches files, where it narrows the ask to one. |
 | `media_types` | array of `string` | no | The media it asks a filler of, where it narrows the ask to the fillers of those. |
-| `native` | [`Apis`](./types-a-c.mdx#type-Apis) or `null` | no | The upstream's own API it talks in, or every API it talks in any of, which it reaches in place of the adapter. |
+| `native` | [`Apis`](./a.mdx#type-Apis) or `null` | no | The upstream's own API it talks in, or every API it talks in any of, which it reaches in place of the adapter. |
 
 ### `PluginBuiltOn` {#type-PluginBuiltOn}
 
@@ -395,12 +393,12 @@ What the catalogue offers, or why it was not read.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `entries` | array of [`CataloguedPlugin`](./types-a-c.mdx#type-CataloguedPlugin) | yes | Every plugin the verified index offers, by id; empty where it was not read. |
-| `failure` | [`CatalogueFailure`](./types-a-c.mdx#type-CatalogueFailure) or `null` | no | Why the index could not be read. Present where it failed. |
-| `published` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the index listed was published. Present where it was read. |
+| `entries` | array of [`CataloguedPlugin`](./c.mdx#type-CataloguedPlugin) | yes | Every plugin the verified index offers, by id; empty where it was not read. |
+| `failure` | [`CatalogueFailure`](./c.mdx#type-CatalogueFailure) or `null` | no | Why the index could not be read. Present where it failed. |
+| `published` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When the index listed was published. Present where it was read. |
 | `serial` | `integer` or `null` (uint64, ≥ 0) | no | Which release of the catalogue the index listed is. Present where it was read. |
-| `setting` | [`ReachSetting`](./types-q-r.mdx#type-ReachSetting) or `null` | no | The setting that keeps the catalogue from being asked, and how to let it be. Present where it is switched off. |
-| `state` | [`PluginCatalogueState`](./types-p.mdx#type-PluginCatalogueState) | yes | Whether the catalogue was read, switched off, or could not be read. |
+| `setting` | [`ReachSetting`](./r.mdx#type-ReachSetting) or `null` | no | The setting that keeps the catalogue from being asked, and how to let it be. Present where it is switched off. |
+| `state` | [`PluginCatalogueState`](./p-1.mdx#type-PluginCatalogueState) | yes | Whether the catalogue was read, switched off, or could not be read. |
 | `unreadable` | `integer` or `null` (uint, ≥ 0) | no | How many entries the index holds that could not be listed, for lacking a fact an entry carries. Present where it was read. |
 
 ### `PluginCatalogueState` {#type-PluginCatalogueState}
@@ -422,8 +420,8 @@ A path and what goes at it, which is the whole of what an install touches. None 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `path` | `string` | yes | Where it lands, in full.<br>In full rather than relative to the stack, because what is this about to do to my machine is answered by a path somebody can go and look at — and a relative one is right about a directory the reader has to work out for themselves. |
-| `placeholders` | array of [`PluginPlaceholder`](./types-p.mdx#type-PluginPlaceholder) | yes | Each placeholder the file as shipped names a secret by, in the order it holds them: none for anything but a starting file naming a secret, and never a value. |
-| `puts` | [`PluginPuts`](./types-p.mdx#type-PluginPuts) | yes | What lands there. |
+| `placeholders` | array of [`PluginPlaceholder`](./p-1.mdx#type-PluginPlaceholder) | yes | Each placeholder the file as shipped names a secret by, in the order it holds them: none for anything but a starting file naming a secret, and never a value. |
+| `puts` | [`PluginPuts`](./p-1.mdx#type-PluginPuts) | yes | What lands there. |
 
 ### `PluginChangedCheck` {#type-PluginChangedCheck}
 
@@ -431,8 +429,8 @@ One check that stands differently after an install than it did before.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `before` | [`DoctorVerdict`](./types-d-h.mdx#type-DoctorVerdict) or `null` | no | How the same check read before the install, or nothing where it was not raised at all.<br>Absent means the check produced no finding beforehand, which is read as it holding: a finding no longer raised is a fault no longer there, and the same rule read backwards is that one not yet raised was not yet a fault. |
-| `now` | [`Finding`](./types-d-h.mdx#type-Finding) | yes | The check as it reads now, with everything the diagnosis says about it.<br>The finding itself rather than a summary of it, because what an operator does next is read the remedy, the service's own output and what else is causing it — and a second, thinner shape of the same fact is where those stop arriving. |
+| `before` | [`DoctorVerdict`](./d.mdx#type-DoctorVerdict) or `null` | no | How the same check read before the install, or nothing where it was not raised at all.<br>Absent means the check produced no finding beforehand, which is read as it holding: a finding no longer raised is a fault no longer there, and the same rule read backwards is that one not yet raised was not yet a fault. |
+| `now` | [`Finding`](./f.mdx#type-Finding) | yes | The check as it reads now, with everything the diagnosis says about it.<br>The finding itself rather than a summary of it, because what an operator does next is read the remedy, the service's own output and what else is causing it — and a second, thinner shape of the same fact is where those stop arriving. |
 
 ### `PluginConstraint` {#type-PluginConstraint}
 
@@ -462,11 +460,11 @@ What a plugin declared about itself, as its install read it.
 | --- | --- | --- | --- |
 | `claims` | array of `string` | no | Every capability it claims, core and its own, in the order it declares them.<br>Apart from what its services fill: a claim is what it says it can do and has to demonstrate, and a capability of its own is claimed without anything asking for it. |
 | `license` | `string` | no | The licence it is distributed under. |
-| `overrides` | array of [`PluginOverriding`](./types-p.mdx#type-PluginOverriding) | no | Every bundled setting it declares it may change. |
+| `overrides` | array of [`PluginOverriding`](./p-1.mdx#type-PluginOverriding) | no | Every bundled setting it declares it may change. |
 | `reaches` | array of `string` | no | Every destination a recipe of its could reach that is not one of its own services: a service of this stack's, or a name outside it.<br>Recorded as declared rather than sorted into the two here, because which names are this stack's is a question about the stack, and the stack a record is read against is the one on the machine when it is read. |
 | `reviewed` | `boolean` | no | Whether anybody reviewed it before it was installed.<br>True for a plugin installed by name through a catalogue index whose signature verified, and false for every install from a source an operator named. Carried rather than left implicit, because an unreviewed plugin is to be said to be one for as long as it is installed. |
-| `secrets` | array of [`PluginSecret`](./types-p.mdx#type-PluginSecret) | no | Every credential it says it will hold. |
-| `stops` | array of [`PluginStopping`](./types-p.mdx#type-PluginStopping) | no | What refusing each of `Self::reaches` stops, in the same order. |
+| `secrets` | array of [`PluginSecret`](./p-1.mdx#type-PluginSecret) | no | Every credential it says it will hold. |
+| `stops` | array of [`PluginStopping`](./p-2.mdx#type-PluginStopping) | no | What refusing each of `Self::reaches` stops, in the same order. |
 | `upstream` | `string` | no | Where its source is published, as the plugin names it. |
 
 ### `PluginDeclaredVerdict` {#type-PluginDeclaredVerdict}
@@ -484,8 +482,8 @@ What asking for one of an installed plugin's demand recipes came to.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `plugin` | `string` | yes | The plugin whose recipe it is. |
-| `ran` | [`PluginRecipeRan`](./types-p.mdx#type-PluginRecipeRan) or `null` | no | What running it came to, or nothing where it was only read. |
-| `recipe` | [`PluginRecipe`](./types-p.mdx#type-PluginRecipe) | yes | The recipe as the operator agrees to it: its calls, what it asks for, and every value it would carry where. |
+| `ran` | [`PluginRecipeRan`](./p-1.mdx#type-PluginRecipeRan) or `null` | no | What running it came to, or nothing where it was only read. |
+| `recipe` | [`PluginRecipe`](./p-1.mdx#type-PluginRecipe) | yes | The recipe as the operator agrees to it: its calls, what it asks for, and every value it would carry where. |
 
 ### `PluginEvidence` {#type-PluginEvidence}
 
@@ -508,11 +506,11 @@ It names a constraint rather than only a recording, because a recording that beg
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `constraint` | [`PluginConstraint`](./types-p.mdx#type-PluginConstraint) | yes | The key of the expectation that fails on the recording, and one it carries. |
+| `constraint` | [`PluginConstraint`](./p-1.mdx#type-PluginConstraint) | yes | The key of the expectation that fails on the recording, and one it carries. |
 | `fixture` | `string` | yes | The recording the assertion fails on. It may be the assertion's own `fixture`. |
 | `place` | `string` or `null` | no | Where within that constraint it fails, written exactly as the expectation writes it. Present for a key-wise constraint and absent for one about the whole answer. |
 | `reason` | `string` | yes | Why this recording is one the assertion fails on. Reported with the verdict every time. |
-| `verdict` | [`PluginDeclaredVerdict`](./types-p.mdx#type-PluginDeclaredVerdict) | yes | `fails`, and nothing else: passing is what the expectation already says, and could-not-run is never excused. |
+| `verdict` | [`PluginDeclaredVerdict`](./p-1.mdx#type-PluginDeclaredVerdict) | yes | `fails`, and nothing else: passing is what the expectation already says, and could-not-run is never excused. |
 
 ### `PluginFailingAsDeclared` {#type-PluginFailingAsDeclared}
 
@@ -520,7 +518,7 @@ One recording an assertion fails on as its manifest declares.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `constraint` | [`PluginConstraint`](./types-p.mdx#type-PluginConstraint) | yes | The constraint of the expectation that fails there. |
+| `constraint` | [`PluginConstraint`](./p-1.mdx#type-PluginConstraint) | yes | The constraint of the expectation that fails there. |
 | `fixture` | `string` | yes | The recording. |
 | `held` | `string` | yes | What the recording held there. |
 | `place` | `string` or `null` | no | Where within that constraint, for one that looks at places. |
@@ -532,7 +530,7 @@ A credential of another service the operator granted a third-party plugin, named
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `at` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the operator approved it, as the record stamps every change. Absent on an offer's account of a grant, which nobody has approved yet. |
+| `at` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When the operator approved it, as the record stamps every change. Absent on an offer's account of a grant, which nobody has approved yet. |
 | `credential` | `string` | yes | The setting the credential is held under, as the credentials read names it. |
 | `for` | `string` | yes | The capability of the plugin's own it was granted to fill. |
 | `of` | `string` | yes | The service whose credential it is. |
@@ -556,23 +554,23 @@ The three lists below are stated whether the run wrote anything or not, and that
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `against` | [`PluginEvidence`](./types-p.mdx#type-PluginEvidence) or `null` | no | What those verdicts were reached against, or nothing where none were reached.<br>Carried rather than assumed, because the two kinds of evidence are not the same claim: an author's read asks the recordings a plugin ships, and an install asks the service running on this machine. The weaker must not be readable as the stronger, and a reader handed a verdict has nothing else in the document to tell them apart. |
-| `asks` | array of [`Wired`](./types-t-z.mdx#type-Wired) | yes | Every ask its services would make, each with what it would reach and how that would be settled. |
+| `against` | [`PluginEvidence`](./p-1.mdx#type-PluginEvidence) or `null` | no | What those verdicts were reached against, or nothing where none were reached.<br>Carried rather than assumed, because the two kinds of evidence are not the same claim: an author's read asks the recordings a plugin ships, and an install asks the service running on this machine. The weaker must not be readable as the stronger, and a reader handed a verdict has nothing else in the document to tell them apart. |
+| `asks` | array of [`Wired`](./w.mdx#type-Wired) | yes | Every ask its services would make, each with what it would reach and how that would be settled. |
 | `awaits` | array of `string` | no | The forms it joins, where none of them was running once it was installed: its services were stopped then, and start with the first of these that is started. |
-| `changes` | array of [`PluginChange`](./types-p.mdx#type-PluginChange) | yes | Every change it makes to the machine, in the order it makes them. |
-| `contests` | array of [`WiringContest`](./types-t-z.mdx#type-WiringContest) | yes | Every ask of the stack's the install leaves contested that is not contested now, as it would then stand.<br>A plugin's service that claims what the stack asks for is a candidate like any other, so installing it leaves the ask refused until somebody chooses — which is a change to what the stack does, and stated with the rest before it happens. |
-| `granting` | array of [`PluginGranting`](./types-p.mdx#type-PluginGranting) | yes | Every credential of another service that would cross to the plugin, each approved apart from the offer as its `approval` names it. |
-| `overrides` | array of [`PluginOverriding`](./types-p.mdx#type-PluginOverriding) | yes | Every bundled thing the plugin declares it will change.<br>The full extent rather than a sample of it: a manifest may change a bundled setting only through a recipe, and a recipe reaching one no `[[override]]` names is refused before anything is written. |
-| `proofs` | array of [`PluginProving`](./types-p.mdx#type-PluginProving) | yes | Every proof that has to hold before the plugin is installed, and on a run that asked them, what each came to. |
-| `recipes_ran` | array of [`PluginRecipeRan`](./types-p.mdx#type-PluginRecipeRan) | yes | Every install recipe the act ran, in order, with what each step came to; an empty list where none ran, which is every rehearsal and every plugin declaring no install recipe.<br>A recipe that did not hold ends the act with a problem carrying the same account, so this is the account of recipes that held. |
+| `changes` | array of [`PluginChange`](./p-1.mdx#type-PluginChange) | yes | Every change it makes to the machine, in the order it makes them. |
+| `contests` | array of [`WiringContest`](./w.mdx#type-WiringContest) | yes | Every ask of the stack's the install leaves contested that is not contested now, as it would then stand.<br>A plugin's service that claims what the stack asks for is a candidate like any other, so installing it leaves the ask refused until somebody chooses — which is a change to what the stack does, and stated with the rest before it happens. |
+| `granting` | array of [`PluginGranting`](./p-1.mdx#type-PluginGranting) | yes | Every credential of another service that would cross to the plugin, each approved apart from the offer as its `approval` names it. |
+| `overrides` | array of [`PluginOverriding`](./p-1.mdx#type-PluginOverriding) | yes | Every bundled thing the plugin declares it will change.<br>The full extent rather than a sample of it: a manifest may change a bundled setting only through a recipe, and a recipe reaching one no `[[override]]` names is refused before anything is written. |
+| `proofs` | array of [`PluginProving`](./p-1.mdx#type-PluginProving) | yes | Every proof that has to hold before the plugin is installed, and on a run that asked them, what each came to. |
+| `recipes_ran` | array of [`PluginRecipeRan`](./p-1.mdx#type-PluginRecipeRan) | yes | Every install recipe the act ran, in order, with what each step came to; an empty list where none ran, which is every rehearsal and every plugin declaring no install recipe.<br>A recipe that did not hold ends the act with a problem carrying the same account, so this is the account of recipes that held. |
 | `recorded` | `boolean` | yes | Whether it was written down. A rehearsal leaves this false. |
-| `reversed` | [`UndoReversal`](./types-t-z.mdx#type-UndoReversal) or `null` | no | What putting the install back came to, where something failed and it was.<br>The rollback layer's own report rather than a shape of this verb's: what went back, and what did not with the reason each is still standing. Absent on a run that had nothing to put back, which is both a rehearsal and an install that held. |
+| `reversed` | [`UndoReversal`](./u.mdx#type-UndoReversal) or `null` | no | What putting the install back came to, where something failed and it was.<br>The rollback layer's own report rather than a shape of this verb's: what went back, and what did not with the reason each is still standing. Absent on a run that had nothing to put back, which is both a rehearsal and an install that held. |
 | `secured` | `string` or `null` | no | What asking the egress guard among its services to hold its control server to the credential its adapter was handed came to, where it was more than held at once: the guard restarted to take it up, or why it did not. Absent where none of its services is a guard speaking its contract, and on every rehearsal. |
-| `sharing` | array of [`PluginSharing`](./types-p.mdx#type-PluginSharing) | yes | Every adapter that writes the files of the service it fronts. |
-| `taking` | array of [`PluginTaking`](./types-p.mdx#type-PluginTaking) | yes | Every service taking a privileged shape, with what it is given, each approved apart from the offer. |
-| `verified` | [`PluginVerification`](./types-p.mdx#type-PluginVerification) or `null` | no | What the stack's own checks made of the install, or nothing on a run that asked them nothing.<br>The other half of what an install has to establish, and the half a plugin cannot establish for itself: its proofs say the plugin works, and this says the stack still does. Absent on a rehearsal, which writes nothing and so has nothing to hold a reading against. |
-| `waiting` | array of [`Waiting`](./types-t-z.mdx#type-Waiting) | yes | The services held back once the install is made, each with what it waits for. |
-| `would` | [`PluginInstalled`](./types-p.mdx#type-PluginInstalled) | yes | What the install settled, said whether or not it was written down. |
+| `sharing` | array of [`PluginSharing`](./p-1.mdx#type-PluginSharing) | yes | Every adapter that writes the files of the service it fronts. |
+| `taking` | array of [`PluginTaking`](./p-2.mdx#type-PluginTaking) | yes | Every service taking a privileged shape, with what it is given, each approved apart from the offer. |
+| `verified` | [`PluginVerification`](./p-2.mdx#type-PluginVerification) or `null` | no | What the stack's own checks made of the install, or nothing on a run that asked them nothing.<br>The other half of what an install has to establish, and the half a plugin cannot establish for itself: its proofs say the plugin works, and this says the stack still does. Absent on a rehearsal, which writes nothing and so has nothing to hold a reading against. |
+| `waiting` | array of [`Waiting`](./w.mdx#type-Waiting) | yes | The services held back once the install is made, each with what it waits for. |
+| `would` | [`PluginInstalled`](./p-1.mdx#type-PluginInstalled) | yes | What the install settled, said whether or not it was written down. |
 
 ### `PluginInstalled` {#type-PluginInstalled}
 
@@ -580,23 +578,23 @@ One plugin's install, as it was decided.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `contributions` | array of [`Contribution`](./types-a-c.mdx#type-Contribution) | no | Every row it adds to a register lemonfiber already runs, as the install settled them, so the doctor reads them off this record rather than off the plugin's files. Defaulted for a register written before this field existed. |
-| `declared` | [`PluginDeclaration`](./types-p.mdx#type-PluginDeclaration) | no | What the plugin declared about itself: where it is published, whether it was reviewed, what it claims, what it may change, where it may reach and what it will hold. |
+| `contributions` | array of [`Contribution`](./c.mdx#type-Contribution) | no | Every row it adds to a register lemonfiber already runs, as the install settled them, so the doctor reads them off this record rather than off the plugin's files. Defaulted for a register written before this field existed. |
+| `declared` | [`PluginDeclaration`](./p-1.mdx#type-PluginDeclaration) | no | What the plugin declared about itself: where it is published, whether it was reviewed, what it claims, what it may change, where it may reach and what it will hold. |
 | `description` | `string` or `null` | no | What it does for the operator, in its author's words. Absent alike. |
 | `forms` | array of `string` | no | The forms its manifest names its services join.<br>Empty on a record written before they were kept, which joins every form, as such a plugin always ran. |
 | `from` | `string` | no | The source it was installed from, as the operator named it.<br>Empty for a record written before this was kept. A rehearsal's account carries the source it was asked about, because that is what it would record. |
-| `granted` | array of [`PluginGrant`](./types-p.mdx#type-PluginGrant) | no | Each credential of another service the operator granted it, as a third-party plugin. |
-| `images` | array of [`Vouch`](./types-t-z.mdx#type-Vouch) | no | What each image it pins was vouched for when it was installed: signed by a named key, or unproven and why. Empty where the record carries none. |
-| `installed_at` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When it was installed, as the record stamps every change: whole seconds since the epoch.<br>The install's own stamp, the one its changes are journalled under, so the listing and the history name the same moment. Absent where the record predates it, and on an offer's account of what installing would record, which is not yet stamped. |
+| `granted` | array of [`PluginGrant`](./p-1.mdx#type-PluginGrant) | no | Each credential of another service the operator granted it, as a third-party plugin. |
+| `images` | array of [`Vouch`](./v.mdx#type-Vouch) | no | What each image it pins was vouched for when it was installed: signed by a named key, or unproven and why. Empty where the record carries none. |
+| `installed_at` | [`Instant`](./i.mdx#type-Instant) or `null` | no | When it was installed, as the record stamps every change: whole seconds since the epoch.<br>The install's own stamp, the one its changes are journalled under, so the listing and the history name the same moment. Absent where the record predates it, and on an offer's account of what installing would record, which is not yet stamped. |
 | `manifest` | `string` | no | The SHA-256 of the manifest it was installed from, in lower-case hexadecimal. |
 | `name` | `string` or `null` | no | What the plugin calls itself, for a person to read.<br>Absent on a record written before it was kept, and never filled in from the id: a name is the author's, and one made up here would be lemonfiber's. |
 | `plugin` | `string` | yes | The plugin's id: the name it is installed and journalled under. |
 | `provides` | array of `string` | no | Every core capability its services fill, as the install settled them, core names only, which is what a removal reads to say what would go unfilled. Defaulted for a register written before the field existed, which reads as filling nothing. |
-| `recipes` | array of [`PluginRecipe`](./types-p.mdx#type-PluginRecipe) | no | Every recipe it declares: each call in order with the adapter it reaches through, and every value that could leave for somewhere else.<br>Empty for a plugin that declares none and for a record written before these were kept, so a list is always there to read. |
-| `request_proofs` | array of [`PluginRequestProof`](./types-p.mdx#type-PluginRequestProof) | no | Every proof it declares that asks one of its services a question. |
+| `recipes` | array of [`PluginRecipe`](./p-1.mdx#type-PluginRecipe) | no | Every recipe it declares: each call in order with the adapter it reaches through, and every value that could leave for somewhere else.<br>Empty for a plugin that declares none and for a record written before these were kept, so a list is always there to read. |
+| `request_proofs` | array of [`PluginRequestProof`](./p-1.mdx#type-PluginRequestProof) | no | Every proof it declares that asks one of its services a question. |
 | `revision` | `string` | no | The commit it was installed at, where it came from a git source.<br>The one commit the revision named at install resolved to, so what was installed can be told from whatever that source serves now. Empty for a plugin installed from a directory, which has no revision to name, and for a record written before this was kept. |
-| `run_proofs` | array of [`PluginRunProof`](./types-p.mdx#type-PluginRunProof) | no | Every proof it declares that runs the image's own program. |
-| `services` | array of [`PluginPlaced`](./types-p.mdx#type-PluginPlaced) | yes | What was placed, one entry per service the plugin declares. |
+| `run_proofs` | array of [`PluginRunProof`](./p-1.mdx#type-PluginRunProof) | no | Every proof it declares that runs the image's own program. |
+| `services` | array of [`PluginPlaced`](./p-1.mdx#type-PluginPlaced) | yes | What was placed, one entry per service the plugin declares. |
 | `signed` | `string` | no | What signed it: the key the catalogue index it was resolved through verified against, named with its fingerprint; empty where nothing signed it. |
 | `tree` | `string` | no | The digest of the plugin's tree it was installed from, `sha256:<hex>`; empty where the tree could not be read whole, or the record predates it. |
 | `version` | `string` | yes | The plugin's own content version, as it stood when it was installed. |
@@ -610,19 +608,19 @@ One answer for the reading and for the verb, because they are one question: an o
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `agreement` | `string` or `null` | no | What this run's reading names itself, so an answer to it can say which reading it answered; nothing on the reading of what is installed, which offers nothing.<br>Named part by part, so an answer refused because something moved is told which part did. |
-| `demand` | [`PluginDemand`](./types-p.mdx#type-PluginDemand) or `null` | no | What asking for one of a plugin's demand recipes came to, or nothing where none was asked for.<br>Boxed for the reason the install is: it carries a whole recipe, and every other run's report would otherwise be as large as the one run that asks for one. |
-| `guards` | array of [`StackMoveTaken`](./types-s.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this run moved onto its plugin after its own change, or on a reading would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
-| `install` | [`PluginInstall`](./types-p.mdx#type-PluginInstall) or `null` | no | What this run's install came to, or nothing where it only read.<br>Boxed for the reason the update is: it carries a whole account, and every other run's report would otherwise be as large as the one run that installs. |
-| `installed` | array of [`PluginInstalled`](./types-p.mdx#type-PluginInstalled) | yes | Every plugin the record holds.<br>What it holds, rather than what it would hold: a rehearsal wrote nothing, so what it settled is in `install` and not here. A listing that counted it would report an install that did not happen. |
-| `nonconforming` | array of [`PluginNonconforming`](./types-p.mdx#type-PluginNonconforming) | no | Every answer an installed plugin's adapter gave outside its contract, kept until a proof it passes clears it: the plugin fills none of those capabilities meanwhile.<br>Filled on the reading of what is installed, as `substituted` is. |
-| `proof` | [`PluginReproof`](./types-p.mdx#type-PluginReproof) or `null` | no | What proving a plugin again came to, or nothing where nothing was proved. |
+| `demand` | [`PluginDemand`](./p-1.mdx#type-PluginDemand) or `null` | no | What asking for one of a plugin's demand recipes came to, or nothing where none was asked for.<br>Boxed for the reason the install is: it carries a whole recipe, and every other run's report would otherwise be as large as the one run that asks for one. |
+| `guards` | array of [`StackMoveTaken`](./s-1.mdx#type-StackMoveTaken) | no | Each of lemonfiber's own guards this run moved onto its plugin after its own change, or on a reading would move, for good and with no yes of its own; one it could not move stays on offer and says why. |
+| `install` | [`PluginInstall`](./p-1.mdx#type-PluginInstall) or `null` | no | What this run's install came to, or nothing where it only read.<br>Boxed for the reason the update is: it carries a whole account, and every other run's report would otherwise be as large as the one run that installs. |
+| `installed` | array of [`PluginInstalled`](./p-1.mdx#type-PluginInstalled) | yes | Every plugin the record holds.<br>What it holds, rather than what it would hold: a rehearsal wrote nothing, so what it settled is in `install` and not here. A listing that counted it would report an install that did not happen. |
+| `nonconforming` | array of [`PluginNonconforming`](./p-1.mdx#type-PluginNonconforming) | no | Every answer an installed plugin's adapter gave outside its contract, kept until a proof it passes clears it: the plugin fills none of those capabilities meanwhile.<br>Filled on the reading of what is installed, as `substituted` is. |
+| `proof` | [`PluginReproof`](./p-1.mdx#type-PluginReproof) or `null` | no | What proving a plugin again came to, or nothing where nothing was proved. |
 | `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
-| `removal` | [`PluginRemoval`](./types-p.mdx#type-PluginRemoval) or `null` | no | What this run's removal came to, or nothing where it removed nothing.<br>Beside the install rather than in place of it, and never both at once: an install and a removal are two verbs with two accounts, and a field that held whichever happened would make a reader ask which one this was before they could read it. |
-| `sources` | array of [`PluginSource`](./types-p.mdx#type-PluginSource) | no | Whether each installed plugin's source can still be fetched, asked now.<br>Filled on the reading of what is installed and nowhere else, for the reason `substituted` is: it is the one read an operator makes of what each plugin is doing, and the one moment this machine asks anybody where a plugin came from. A run that installs, updates or removes one leaves it empty. |
-| `substituted` | array of [`PluginSubstituted`](./types-p.mdx#type-PluginSubstituted) | no | Every capability the operator chose an installed plugin's service to fill.<br>Filled on the reading of what is installed, which is the one read of what each plugin is doing; a run that installs, updates or removes one leaves it empty, because none of them changes a choice. |
+| `removal` | [`PluginRemoval`](./p-1.mdx#type-PluginRemoval) or `null` | no | What this run's removal came to, or nothing where it removed nothing.<br>Beside the install rather than in place of it, and never both at once: an install and a removal are two verbs with two accounts, and a field that held whichever happened would make a reader ask which one this was before they could read it. |
+| `sources` | array of [`PluginSource`](./p-1.mdx#type-PluginSource) | no | Whether each installed plugin's source can still be fetched, asked now.<br>Filled on the reading of what is installed and nowhere else, for the reason `substituted` is: it is the one read an operator makes of what each plugin is doing, and the one moment this machine asks anybody where a plugin came from. A run that installs, updates or removes one leaves it empty. |
+| `substituted` | array of [`PluginSubstituted`](./p-2.mdx#type-PluginSubstituted) | no | Every capability the operator chose an installed plugin's service to fill.<br>Filled on the reading of what is installed, which is the one read of what each plugin is doing; a run that installs, updates or removes one leaves it empty, because none of them changes a choice. |
 | `unproxied` | `boolean` | no | Whether the stack runs no proxy, so a proxied service is reached on this machine alone. |
-| `unvetted` | [`Unvetted`](./types-t-z.mdx#type-Unvetted) or `null` | no | The operator's overlay and every service it changes, where there is one: merged over the project this run would start, and held to nothing lemonfiber vets. |
-| `update` | [`PluginUpdate`](./types-p.mdx#type-PluginUpdate) or `null` | no | What this run's update came to, or nothing where it updated nothing.<br>A third field rather than an install and a removal filled in together, for the reason those two are apart: an update is one operation with one account.<br>Boxed because it carries a whole install's account beside the reversal, and every other run's report would otherwise be as large as the one run that updates. |
+| `unvetted` | [`Unvetted`](./u.mdx#type-Unvetted) or `null` | no | The operator's overlay and every service it changes, where there is one: merged over the project this run would start, and held to nothing lemonfiber vets. |
+| `update` | [`PluginUpdate`](./p-2.mdx#type-PluginUpdate) or `null` | no | What this run's update came to, or nothing where it updated nothing.<br>A third field rather than an install and a removal filled in together, for the reason those two are apart: an update is one operation with one account.<br>Boxed because it carries a whole install's account beside the reversal, and every other run's report would otherwise be as large as the one run that updates. |
 
 ### `PluginNonconforming` {#type-PluginNonconforming}
 
@@ -630,7 +628,7 @@ One answer a plugin's adapter gave outside a contract it speaks.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `at` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it answered so. |
+| `at` | [`Instant`](./i.mdx#type-Instant) | yes | When it answered so. |
 | `capability` | `string` | yes | The capability it was asked as. |
 | `operation` | `string` | yes | The operation it was asked. |
 | `plugin` | `string` | yes | The plugin whose adapter answered. |
@@ -664,14 +662,14 @@ One service of an installed plugin, as it was placed.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `asks` | array of [`PluginAsking`](./types-p.mdx#type-PluginAsking) | no | Every capability it asks for. |
+| `asks` | array of [`PluginAsking`](./p-1.mdx#type-PluginAsking) | no | Every capability it asks for. |
 | `asks_for` | `string` or `null` | no | What it asks for there, where it says. |
-| `built_on` | [`PluginBuiltOn`](./types-p.mdx#type-PluginBuiltOn) or `null` | no | The upstream image and release its image is built on, where its manifest says. |
+| `built_on` | [`PluginBuiltOn`](./p-1.mdx#type-PluginBuiltOn) or `null` | no | The upstream image and release its image is built on, where its manifest says. |
 | `config_path` | `string` | yes | Where inside the container its one configuration directory is mounted.<br>Resolved rather than optional. The record answers where the directory is, and a run that re-derived the fallback would answer for a container it did not write the day that fallback moved. |
 | `contract` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port inside its container it speaks its contracts on, where it declared one apart from where it listens. |
 | `description` | `string` | no | The line its dashboard entry shows beside it: the one its wiring names, or what the plugin says it does for the operator. |
 | `digest` | `string` | yes | The digest that fixes what runs. |
-| `fields` | [`ServiceFields`](./types-s.mdx#type-ServiceFields) | no | Its container fields beyond those above. |
+| `fields` | [`ServiceFields`](./s-1.mdx#type-ServiceFields) | no | Its container fields beyond those above. |
 | `fronts` | `string` or `null` | no | The service of the same plugin it stands in front of, as an adapter. |
 | `health` | `string` or `null` | no | The path it answers over HTTP to say it is up, where its health is asked that way. |
 | `hidden` | `boolean` | no | Whether its wiring hid it from the dashboard. |
@@ -683,11 +681,11 @@ One service of an installed plugin, as it was placed.
 | `native` | `string` or `null` | no | The API it answers the stack's other services in, where it names one. |
 | `networks` | array of `string` | no | Networks an older record named for it. Nothing reads them: each service's place on the networks is derived with the project, and a record written now holds none. |
 | `provides` | array of `string` | no | Every core capability this one service fills, which is what makes it a candidate when the stack asks for one.<br>Per service rather than read off the plugin's whole list, because a wiring reaches a service and not a plugin: of a plugin's two services, the one that fills a capability is the one an ask for it would reach. Defaulted for a record written before this was kept, which reads as filling nothing — a service nothing is wired to, rather than one wired to on a guess. |
-| `reached` | [`PluginReached`](./types-p.mdx#type-PluginReached) or `null` | no | How it is reached, or nothing where it has no listener. |
+| `reached` | [`PluginReached`](./p-1.mdx#type-PluginReached) or `null` | no | How it is reached, or nothing where it has no listener. |
 | `reaches` | `string` or `null` | no | Where it reaches outside the machine, where it says. |
 | `replaces` | `string` or `null` | no | The stack's own service it moves in place of, where it names one. |
 | `service` | `string` | yes | The service's id, which is the name its container is written under. |
-| `shape` | [`PluginShape`](./types-p.mdx#type-PluginShape) or `null` | no | The privileged shape lemonfiber writes for it, where it took one. |
+| `shape` | [`PluginShape`](./p-1.mdx#type-PluginShape) or `null` | no | The privileged shape lemonfiber writes for it, where it took one. |
 | `speaks` | array of `string` | no | Each capability contract it answers as an adapter, as its manifest names it: `capability@major`, or `capability@major.minor` where it declares a minor. |
 | `starting` | `string` or `null` | no | The digest of the starting files kept for its run proofs, where it has any. |
 | `tag` | `string` | yes | The readable name that digest went by when it was installed. |
@@ -700,7 +698,7 @@ One placeholder a starting file names a secret by, as the plugin ships it.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `form` | [`PluginPlaceholderForm`](./types-p.mdx#type-PluginPlaceholderForm) | yes | The form its value is written in. |
+| `form` | [`PluginPlaceholderForm`](./p-1.mdx#type-PluginPlaceholderForm) | yes | The form its value is written in. |
 | `secret` | `string` | yes | The secret it names, by its id. |
 
 ### `PluginPlaceholderForm` {#type-PluginPlaceholderForm}
@@ -720,7 +718,7 @@ One proof that has to hold before a plugin is reported installed.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `asks` | `string` | yes | What it asks, as the method and the path it is asked at. |
-| `came_to` | [`PluginVerdict`](./types-p.mdx#type-PluginVerdict) or `null` | no | What asking it came to, or nothing where it was not asked.<br>Absent on a rehearsal, which asks nothing. That is a different fact from a proof that was asked and established nothing, and the two must not read alike: one is an account of what would happen, the other is a service that did not answer. |
+| `came_to` | [`PluginVerdict`](./p-2.mdx#type-PluginVerdict) or `null` | no | What asking it came to, or nothing where it was not asked.<br>Absent on a rehearsal, which asks nothing. That is a different fact from a proof that was asked and established nothing, and the two must not read alike: one is an account of what would happen, the other is a service that did not answer. |
 | `establishes` | `string` | yes | What it establishes, in one line. |
 | `of` | `string` or `null` | no | Which of the plugin's services it asks, where the manifest settles that.<br>Nothing where it does not, which is a manifest the reader has already refused — carried as an absence rather than as a guess, so that a report built from a manifest nobody held to the reader says this was not settled instead of naming whichever service came first. |
 | `proof` | `string` | yes | The proof's id, which its verdict is reported against. |
@@ -770,10 +768,10 @@ One recipe, as an operator agrees to what it does.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The recipe's id within the plugin. |
-| `inputs` | array of [`PluginRecipeInput`](./types-p.mdx#type-PluginRecipeInput) | no | Every value it asks the operator for when it runs, in the order it declares them. |
-| `on` | [`PluginRecipeOn`](./types-p.mdx#type-PluginRecipeOn) | no | When it runs: as part of an install and an update, only when asked for by name, or once the part its plugin claims is lemonfiber's. |
-| `pairs` | array of [`PluginPair`](./types-p.mdx#type-PluginPair) | yes | Every value it could carry, and where to. |
-| `steps` | array of [`PluginStep`](./types-p.mdx#type-PluginStep) | yes | Every call, in the order the recipe makes them. |
+| `inputs` | array of [`PluginRecipeInput`](./p-1.mdx#type-PluginRecipeInput) | no | Every value it asks the operator for when it runs, in the order it declares them. |
+| `on` | [`PluginRecipeOn`](./p-1.mdx#type-PluginRecipeOn) | no | When it runs: as part of an install and an update, only when asked for by name, or once the part its plugin claims is lemonfiber's. |
+| `pairs` | array of [`PluginPair`](./p-1.mdx#type-PluginPair) | yes | Every value it could carry, and where to. |
+| `steps` | array of [`PluginStep`](./p-1.mdx#type-PluginStep) | yes | Every call, in the order the recipe makes them. |
 | `title` | `string` | yes | What it accomplishes, in one line. |
 | `why` | `string` | yes | Why it is worth running. |
 
@@ -807,7 +805,7 @@ What one recipe came to.
 | --- | --- | --- | --- |
 | `held` | `boolean` | yes | Whether every step it made came to what it should. |
 | `recipe` | `string` | yes | The recipe's id. |
-| `steps` | array of [`PluginStepRan`](./types-p.mdx#type-PluginStepRan) | yes | Every step it declares, in order, with what each came to. |
+| `steps` | array of [`PluginStepRan`](./p-1.mdx#type-PluginStepRan) | yes | Every step it declares, in order, with what each came to. |
 | `why` | `string` or `null` | no | Why it did not, where it did not. |
 
 ### `PluginRemoval` {#type-PluginRemoval}
@@ -817,10 +815,10 @@ What taking a plugin off the machine came to, or would come to.
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `interrupts` | array of `string` | yes | Every service that stops when it goes, named before any of them does.<br>By service rather than by plugin, because a service is what an operator notices stopping: a plugin that brought two containers takes two things away, and the plugin's name alone would not say which of the addresses they use goes quiet. None of them comes back — a removal is not a restart — which is why this is stated before the run rather than discovered after it. |
-| `leaves` | array of [`PluginUnfilled`](./types-p.mdx#type-PluginUnfilled) | yes | Every capability that would have nothing filling it afterwards.<br>Stated before it happens rather than reported after, which is the requirement and also the only useful order: an operator told afterwards that their requests no longer reach anything has been informed rather than asked. |
+| `leaves` | array of [`PluginUnfilled`](./p-2.mdx#type-PluginUnfilled) | yes | Every capability that would have nothing filling it afterwards.<br>Stated before it happens rather than reported after, which is the requirement and also the only useful order: an operator told afterwards that their requests no longer reach anything has been informed rather than asked. |
 | `plugin` | `string` | yes | The plugin this is about. |
 | `removed` | `boolean` | yes | Whether the record of what is installed was written without it.<br>False on a rehearsal and on a run that got as far as putting the files back and no further, which are two different machines and are told apart by what the reversal says rather than by a second flag here. |
-| `went_back` | [`UndoReversal`](./types-t-z.mdx#type-UndoReversal) | yes | What putting its changes back came to, or would come to.<br>The rollback layer's own report rather than a shape of this verb's: a removal is a reversal with a name on it, and an account of its own would be a second description of the same work. |
+| `went_back` | [`UndoReversal`](./u.mdx#type-UndoReversal) | yes | What putting its changes back came to, or would come to.<br>The rollback layer's own report rather than a shape of this verb's: a removal is a reversal with a name on it, and an account of its own would be a second description of the same work. |
 
 ### `PluginReproof` {#type-PluginReproof}
 
@@ -830,9 +828,9 @@ What asking an installed plugin's adapters again came to.
 | --- | --- | --- | --- |
 | `asked` | `boolean` | yes | Whether its adapters were asked, rather than only said to be. |
 | `cleared` | `boolean` | yes | Whether every answer kept against the plugin was cleared, which a proof that did not hold never does. |
-| `kept` | array of [`PluginNonconforming`](./types-p.mdx#type-PluginNonconforming) | yes | Every answer kept against the plugin when it was proved, which a pass clears. |
+| `kept` | array of [`PluginNonconforming`](./p-1.mdx#type-PluginNonconforming) | yes | Every answer kept against the plugin when it was proved, which a pass clears. |
 | `plugin` | `string` | yes | The plugin proved. |
-| `proofs` | array of [`PluginProving`](./types-p.mdx#type-PluginProving) | yes | Each proof asked, or that would be asked, with what it came to. |
+| `proofs` | array of [`PluginProving`](./p-1.mdx#type-PluginProving) | yes | Each proof asked, or that would be asked, with what it came to. |
 
 ### `PluginRequest` {#type-PluginRequest}
 
@@ -856,9 +854,9 @@ One proof that asks one of the plugin's services a question, kept so the doctor 
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `expect` | [`Expect`](./types-d-h.mdx#type-Expect) | yes | What the answer must be. |
+| `expect` | [`Expect`](./e.mdx#type-Expect) | yes | What the answer must be. |
 | `proof` | `string` | yes | The proof's id. |
-| `request` | [`PluginRequest`](./types-p.mdx#type-PluginRequest) | yes | What it asks. |
+| `request` | [`PluginRequest`](./p-1.mdx#type-PluginRequest) | yes | What it asks. |
 | `service` | `string` | yes | The service it asks. |
 | `title` | `string` | yes | What it establishes, in one line. |
 | `why` | `string` | yes | Why it is worth asserting. |
@@ -869,9 +867,9 @@ One starting file whose placeholders an update changes, as the version installed
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `becomes` | array of [`PluginPlaceholder`](./types-p.mdx#type-PluginPlaceholder) | yes | Its placeholders as the version coming ships it, none where it ships none. |
+| `becomes` | array of [`PluginPlaceholder`](./p-1.mdx#type-PluginPlaceholder) | yes | Its placeholders as the version coming ships it, none where it ships none. |
 | `path` | `string` | yes | Where the file is, in full. |
-| `was` | array of [`PluginPlaceholder`](./types-p.mdx#type-PluginPlaceholder) | yes | Its placeholders as the version installed shipped it, none where it shipped none. |
+| `was` | array of [`PluginPlaceholder`](./p-1.mdx#type-PluginPlaceholder) | yes | Its placeholders as the version installed shipped it, none where it shipped none. |
 
 ### `PluginRestored` {#type-PluginRestored}
 
@@ -898,9 +896,9 @@ One proof that runs the image's own program, kept so the doctor and a later proo
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `expect` | [`Expect`](./types-d-h.mdx#type-Expect) | yes | What the run must come to. |
+| `expect` | [`Expect`](./e.mdx#type-Expect) | yes | What the run must come to. |
 | `proof` | `string` | yes | The proof's id. |
-| `run` | [`PluginRun`](./types-p.mdx#type-PluginRun) | yes | What the image's own program is handed. |
+| `run` | [`PluginRun`](./p-1.mdx#type-PluginRun) | yes | What the image's own program is handed. |
 | `service` | `string` | yes | The service whose image it runs. |
 | `title` | `string` | yes | What it establishes, in one line. |
 | `why` | `string` | yes | Why it is worth asserting. |
@@ -917,7 +915,7 @@ One credential a plugin says it will hold, without a value and with no place for
 | `lapses_s` | `integer` or `null` (uint32, ≥ 0) | no | How many seconds a code the operator enters to claim a part holds, where it is one: asked for only to claim the part, and held no longer than the claim or this. |
 | `minted` | `boolean` | no | Whether lemonfiber made the value at install. |
 | `needed_to_start` | `boolean` | no | Whether only the operator holds the value and the service reading it needs one to start. |
-| `needs` | map of array of [`ServiceConstant`](./types-s.mdx#type-ServiceConstant) | no | The values of the plugin's settings under which it is asked for and written. |
+| `needs` | map of array of [`ServiceConstant`](./s-1.mdx#type-ServiceConstant) | no | The values of the plugin's settings under which it is asked for and written. |
 | `of` | `string` | yes | Whose credential it is. |
 | `was` | `string` or `null` | no | The variable an earlier release kept its value under in the stack's environment file. |
 | `why` | `string` | yes | What holding it is for. |
@@ -949,7 +947,7 @@ Whether one installed plugin's source can still be fetched.
 | --- | --- | --- | --- |
 | `from` | `string` | yes | The source the record says it came from. |
 | `plugin` | `string` | yes | The plugin, by its id. |
-| `standing` | [`PluginSourceStanding`](./types-p.mdx#type-PluginSourceStanding) | yes | What asking it came to. |
+| `standing` | [`PluginSourceStanding`](./p-1.mdx#type-PluginSourceStanding) | yes | What asking it came to. |
 
 ### `PluginSourceStanding` {#type-PluginSourceStanding}
 
@@ -983,311 +981,12 @@ What one step came to.
 
 | Field | Type | Required | What it is |
 | --- | --- | --- | --- |
-| `came` | [`StepCame`](./types-s.mdx#type-StepCame) | yes | What it came to. |
+| `came` | [`StepCame`](./s-2.mdx#type-StepCame) | yes | What it came to. |
 | `landed` | `boolean` | yes | Whether it reached somewhere other than this plugin's own services, which an install going back cannot undo. |
 | `status` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The status its last answer carried, where anything answered. |
 | `step` | `string` | yes | The step's id. |
 | `to` | `string` | yes | Where it calls, by the name the manifest gives it. |
 | `tries` | `integer` (uint32, ≥ 0) | yes | How many times it was made. |
 | `why` | `string` or `null` | no | Why it came to what it did, where that wants saying. |
-
-### `PluginStopped` {#type-PluginStopped}
-
-One recipe step refusing a host stops.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `recipe` | `string` | yes | The recipe's id. |
-| `step` | `string` | yes | The step's id. |
-| `title` | `string` | yes | What the recipe accomplishes, in its author's words. |
-
-### `PluginStopping` {#type-PluginStopping}
-
-What refusing one host a plugin's recipes reach stops.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `host` | `string` | yes | The host, as the recipes name it. |
-| `said` | `string` or `null` | no | What stops, in its author's words, where the manifest says. |
-| `steps` | array of [`PluginStopped`](./types-p.mdx#type-PluginStopped) | no | Every recipe step refusing it stops: each calling it, and each depending on one. |
-
-### `PluginSubstituted` {#type-PluginSubstituted}
-
-A capability the operator chose one of a plugin's services to fill.
-
-The only way anything a plugin brought comes to fill what the stack asks for in place of the stack's own: a plugin cannot choose, and wiring by name is not something a plugin can introduce. So what a plugin substituted is what the operator substituted with it, and it is read off the recorded choices rather than off the plugin.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `capability` | `string` | yes | The capability it fills. |
-| `plugin` | `string` | yes | The plugin whose service it is. |
-| `service` | `string` | yes | The service chosen. |
-
-### `PluginTaking` {#type-PluginTaking}
-
-One service taking a privileged shape, as the reading states it.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `approval` | `string` | yes | What approving it is written as, apart from the offer. |
-| `devices` | array of `string` | yes | The devices it is given. |
-| `grants` | array of `string` | yes | The kernel capabilities it is given. |
-| `grouped` | `boolean` | yes | Whether it is added to the group owning those devices on the engine's host. |
-| `service` | `string` | yes | The service taking it. |
-| `shape` | [`PluginShape`](./types-p.mdx#type-PluginShape) | yes | The shape it takes. |
-
-### `PluginUnfilled` {#type-PluginUnfilled}
-
-A capability that would have nothing filling it.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `capability` | `string` | yes | The core name nothing would fill. |
-| `filled_by` | `string` | yes | The plugin that is filling it now, which is the one going.<br>Named rather than left to the reader, because the sentence an operator has to act on is this is the only thing filling it and a capability on its own does not say that. |
-
-### `PluginUpdate` {#type-PluginUpdate}
-
-What updating a plugin came to, or would come to, as one account.
-
-One account, because it is one operation. An update is the version installed going back and another coming on, and a report that gave those as a removal and an install side by side would invite reading them as two things that might each have happened. What an operator has to be able to read off this is which version the machine is on, and there are exactly two answers: the new one, where `install.recorded` is true, or the one it replaced, which `restored` says the state of.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `from` | `string` | yes | The version the record named before this run. |
-| `install` | [`PluginInstall`](./types-p.mdx#type-PluginInstall) | yes | The new version's own account: what it writes, what it has to prove, what it proved and what the stack's checks made of it — the same one an install gives, because it is the same work. `recorded` is whether the update holds. |
-| `interrupts` | array of `string` | yes | Every service of the installed version that stops, named before any of them does. |
-| `plugin` | `string` | yes | The plugin this is about. |
-| `reshipped` | array of [`PluginReshipped`](./types-p.mdx#type-PluginReshipped) | yes | Each starting file whose placeholders the new version changes, as the installed version shipped it and as the new one ships it. The file on the machine is left as it is, so this is what it was seeded from set against what the new version would seed it from. |
-| `restored` | [`PluginRestored`](./types-p.mdx#type-PluginRestored) or `null` | no | Where the update did not hold, what putting the version it replaced back came to. Absent on a rehearsal and on an update that held. |
-| `stopped` | `string` or `null` | no | What stopped the new version before its proofs could be asked, where something did: a write that would not land, a container that would not start, or a record that could not be written. A proof or a check that did not hold is in `install`. |
-| `to` | `string` | yes | The version this run installs, or would. |
-| `went_back` | [`UndoReversal`](./types-t-z.mdx#type-UndoReversal) | yes | What putting the installed version's changes back came to, or would come to.<br>Where the plugin's own configuration directory holds what its service wrote, it is named here as still standing, which on an update is the point: the new version is started against the same directory, and an update that took it would be a reinstall that lost everything the old one knew. |
-
-### `PluginVerdict` {#type-PluginVerdict}
-
-What one assertion came to, whatever answered it.
-
-One of these:
-
-- `outcome: "passed"`: The recording answers what the binding declares.
-- `outcome: "failed"`: It does not, in every way it does not.
-  - `faults`, array of `string`: Every way the recorded answer is not the declared one.
-- `outcome: "unproven"`: It could not be run, and so established nothing either way.
-  - `why`, `string`: What stopped it being run.
-- `outcome: "failing-as-declared"`: It fails on the recordings its manifest declares it fails on, on the constraint each declaration names and on nothing else, and holds on every other recording it was run against. Apart from passed and from failed, and counted as neither. The assertion does not hold there, so a pass would say the opposite of what the recording shows; and the failure is the one its author described and gave a reason for, so it does not fail the run. Only ever reached against recordings: the live service is held to the expectation as it is written.
-  - `declared`, array of [`PluginFailingAsDeclared`](./types-p.mdx#type-PluginFailingAsDeclared): Each declared recording, what it held, and why it is one the assertion fails on.
-- `outcome: "open"`: The part an adapter claims is left open, because nobody entered the code its claim takes: whoever reaches it first can claim it. Apart from passed and from failed, and counted as neither: the adapter holds to its contract, and the part is not yet the household's. Only ever reached against the live service, by an install's or a re-proof's claim.
-  - `why`, `string`: The part, and the code its claim takes.
-
-### `PluginVerification` {#type-PluginVerification}
-
-What the stack's own checks made of an install.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `broke` | array of [`PluginChangedCheck`](./types-p.mdx#type-PluginChangedCheck) | yes | Every check this install made worse.<br>Empty is the answer an install needs, and it is the common one. What is here is what takes the install back. |
-| `unsettled` | array of [`PluginChangedCheck`](./types-p.mdx#type-PluginChangedCheck) | yes | Every check nothing could be concluded about across the two readings.<br>Reported and never acted on. I could not tell is not it is still broken, and an install reversed because a check could not reach a provider it also could not reach an hour ago would be punishing a plugin for the weather. It is said out loud rather than dropped, because the assurance an operator thought they had is the thing that went. |
-
-### `Policy` {#type-Policy}
-
-What happens to what a household member asks for.
-
-Three, and they are the three the request service can actually be put into. A household is in one of them because of two settings taken together — whether requests arrive unseen, and whether a period limits how many — so the words here are a reading of that pair rather than a fourth setting kept beside it.
-
-Choosing per person is not a fourth policy. It is one of these three chosen for one member rather than for the house, which is why what a surface offers is a policy and, separately, who it is for.
-
-One of these:
-
-- `"trusted"`: Everything asked for arrives, and nothing is counted against anybody.
-- `"within-a-limit"`: Everything asked for arrives until the period's limit is spent, and what would go past it is refused at the moment of asking.
-- `"everything-waits"`: Everything asked for waits for the operator to rule on it.
-
-### `PresetChoice` {#type-PresetChoice}
-
-One preset in force, and what it means for the media it applies to — the operator's question answered in their own terms, with no scoring vocabulary.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `means` | `string` | yes | What it means, in the operator's terms rather than the tool's. |
-| `needs_transcoding_here` | `boolean` | yes | Whether this host would have to transcode it in software — the caution stated before a choice a household cannot smoothly play. |
-| `preset` | `string` | yes | The preset's plain-language name. |
-| `resolution` | `string` | yes | The resolution and encode it targets. |
-| `scope` | `string` | yes | What this applies to: `everything`, or a specific media type. |
-| `size_per_hour` | `string` | yes | Roughly how much disk an hour of it takes. |
-| `transcoding` | `string` | yes | What playback costs, in plain terms. |
-
-### `Preview` {#type-Preview}
-
-What a restore would do, shown before anything is overwritten.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `agreement` | `string` | yes | What this listing is, so consent given for it can name which listing it read.<br>Carried on every listing rather than only on the ones that would re-point something: a surface that has to look for it is a surface that can fail to find it, and a restore that would overwrite the same configuration in place is still one somebody may agree to. |
-| `downgrade` | `boolean` | yes | Whether the archive is old enough that a compatibility warning applies. |
-| `manifest` | [`BackupManifest`](./types-a-c.mdx#type-BackupManifest) | yes | The archive's own account of itself — its scope, version and contents. |
-| `relocation` | [`Relocation`](./types-q-r.mdx#type-Relocation) or `null` | no | The data-root difference, where the archive was taken against another one. |
-
-### `ProbeRan` {#type-ProbeRan}
-
-One probe a claim binds, and what running it against its recording came to.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `probe` | `string` | yes | The probe the vocabulary declares, by name. |
-| `verdict` | [`PluginVerdict`](./types-p.mdx#type-PluginVerdict) | yes | What the recording said about it. |
-
-### `Problem` {#type-Problem}
-
-Something that went wrong, in the form an operator can act on.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `cause` | [`Problem`](./types-p.mdx#type-Problem) or `null` | no | The problem that produced this one, where several share a root. |
-| `code` | [`Code`](./types-a-c.mdx#type-Code) | yes | The stable identifier for this kind of problem. |
-| `detail` | `string` or `null` | no | The underlying technical detail, available but never leading. |
-| `meaning` | `string` | yes | What it means for the operator. |
-| `remedies` | array of [`Remedy`](./types-q-r.mdx#type-Remedy) | yes | What to do, most likely first. |
-| `retry_after` | `integer` or `null` (uint64, ≥ 0) | no | How many whole seconds to wait before asking again, where the refusal says. |
-| `severity` | [`ProblemSeverity`](./types-p.mdx#type-ProblemSeverity) | yes | How much it matters. |
-| `state` | [`ProblemState`](./types-p.mdx#type-ProblemState) | yes | Where it stands with respect to being fixed. |
-| `steps` | array of [`ProblemStep`](./types-p.mdx#type-ProblemStep) | no | Every step a run declares, with what each came to, where the problem ended a run of steps part-way; absent from every other problem.<br>Data beside the detail rather than in it, so a client reads what changed somewhere going back cannot reach without parsing a sentence written for a person. |
-| `summary` | `string` | yes | What happened, in one plain sentence. |
-
-### `ProblemSeverity` {#type-ProblemSeverity}
-
-How much a problem matters.
-
-Four levels, deliberately. More would not be applied consistently, and inconsistent severity is worse than coarse severity.
-
-One of these:
-
-- `"advisory"`: Informational; nothing is required.
-- `"warning"`: Degraded or risky, still working.
-- `"error"`: Something is broken.
-- `"critical"`: Consequences outside the machine, or data at risk.
-
-### `ProblemState` {#type-ProblemState}
-
-Where a problem stands with respect to being fixed.
-
-One of these:
-
-- `"actionable"`: A remedy is available here.
-- `"guided"`: The operator must act, somewhere else.
-- `"remediable"`: lemonfiber can fix this itself.
-- `"unknown"`: No known remedy; escalation is offered instead.
-- `"suppressed"`: Acknowledged, and not re-shown until it recurs.
-
-### `ProblemStep` {#type-ProblemStep}
-
-What one step of a run that stopped part-way came to.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `came` | [`StepCame`](./types-s.mdx#type-StepCame) | yes | What it came to. |
-| `landed` | `boolean` | yes | Whether it reached somewhere other than the plugin's own services, which going back cannot undo. |
-| `recipe` | `string` | yes | The recipe the step belongs to. |
-| `step` | `string` | yes | The step's id within it. |
-
-### `ProfileLimit` {#type-ProfileLimit}
-
-Which of a quality profile's two limits a change is to.
-
-One of these:
-
-- `"minimum"`: The least total a release must score to be taken.
-- `"cutoff"`: The total past which nothing is upgraded.
-
-### `Programme` {#type-Programme}
-
-A programme on a channel.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `certificate` | `string` or `null` | no | Its certificate, as the server holds it, where it has one. |
-| `ends` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When it ends, where the server knows. |
-| `title` | `string` | yes | What it is called. |
-
-### `Proof` {#type-Proof}
-
-Whether an automation works, in the one shape every automation's read carries it.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `against` | `string` | yes | What it ran against, named. |
-| `checked` | `integer` or `null` (uint64, ≥ 0) | no | When it last ran, in whole Unix seconds; absent where it never has. |
-| `state` | [`ProofState`](./types-p.mdx#type-ProofState) | yes | What the proof came to. |
-| `why` | `string` or `null` | no | Why it is not working, in the operator's words; absent where it is. |
-
-### `ProofState` {#type-ProofState}
-
-What a proof came to.
-
-One of these:
-
-- `"working"`: It held against real data.
-- `"unproven"`: It has not held, or has not run.
-- `"unknown"`: It could not be told.
-
-### `Propagation` {#type-Propagation}
-
-One consumer, and how far the rotation reached it.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `consumer` | `string` | yes | What authenticates with the credential. |
-| `reach` | [`CredentialReach`](./types-a-c.mdx#type-CredentialReach) | yes | How far the rotation reached it. |
-
-### `Protection` {#type-Protection}
-
-The honest account of what the credential store protects against.
-
-Two lists and a sentence, carried as data rather than printed here, so the API serves the same words the terminal prints and neither can drift into a claim the other does not make.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `against` | array of `string` | yes | What it protects against. |
-| `not_against` | array of `string` | yes | What it does not protect against. |
-| `summary` | `string` | yes | What the storage is, before any claim about it. |
-
-### `Protocols` {#type-Protocols}
-
-Which download protocols the operator actually has accounts for.
-
-A form names both, because a form describes what it does rather than what this operator has paid for. Narrowing happens afterwards, so a tunnel is never started with credentials that were never supplied.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `torrent` | `boolean` | yes | A VPN and torrent client are configured. |
-| `usenet` | `boolean` | yes | A Usenet provider is configured. |
-
-### `ProvenanceReport` {#type-ProvenanceReport}
-
-Where every service in this stack comes from.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `services` | array of [`ServiceProvenance`](./types-s.mdx#type-ServiceProvenance) | yes | The services, in the order the stack declares them.<br>Every service the manifest holds rather than the ones some form would start: what is in this stack is the question being asked, and an answer narrowed to what is running would leave the operator unable to ask about the service they are deciding whether to run. |
-
-### `Pulling` {#type-Pulling}
-
-Whether a client is fetching at all, where a cap made it a question.
-
-Apart from the limits above rather than folded in with them, because it answers a different question and a client held to a crawl is not a client that stopped. A word that named both would be the vocabulary this whole path exists to avoid.
-
-One of these:
-
-- `"fetching"`: It is fetching, or would start on the next thing handed to it.
-- `"stopped"`: Nothing is moving and nothing new would start.
-
-### `PushEndpointListing` {#type-PushEndpointListing}
-
-Every push endpoint, and what became of a removal.
-
-| Field | Type | Required | What it is |
-| --- | --- | --- | --- |
-| `endpoints` | array of [`ListedPushEndpoint`](./types-i-o.mdx#type-ListedPushEndpoint) | yes | In the order they were registered. |
-| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what removing would come to, with nothing removed. |
-| `removed` | `string` or `null` | no | The endpoint this request removed, where it removed one. |
 
 {/* end of list */}
