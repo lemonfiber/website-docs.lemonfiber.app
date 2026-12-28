@@ -6,13 +6,205 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised where lemonfiber asks the media server something for one member: their
 shelf, a title on it and its pictures, what they were part-way through, the
 progress a player records for them, and the grant that signs one of their
 devices in.
 
-<CodeTable family="PLAY" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes PLAY */}
+
+## `PLAY-1`
+
+**Error.** A run that raises it exits with `1`.
+
+That does not name anything the media server holds. A title is named by the identifier the shelf lists it under, which is thirty-two letters and digits.
+
+**What to do:** Name a title by the id the shelf answered with.
+
+## `PLAY-2`
+
+**Error.** A run that raises it exits with `1`.
+
+That title is not on this member's shelf. Either the household does not hold it, or it is outside what this member may watch, and the two are answered alike.
+
+**What to do:** Choose a title from the shelf this member is shown.
+
+## `PLAY-3`
+
+**Error.** A run that raises it exits with `1`.
+
+That does not name a device. A player names the device it plays on with an id it chose once and keeps: eight to sixty-four letters, digits and dashes.
+
+**What to do:** Send the id the player keeps for this device.
+
+## `PLAY-4`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no media server to play from, or its own account was never recorded, so nothing can be asked of it for a member.
+
+**What to do:** Add a media server to the stack and run lemonfiber setup.
+
+## `PLAY-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server did not answer, so nothing was read or recorded for this member. Nothing was changed.
+
+**What to do:** Check the media server is running with lemonfiber status, then ask again.
+
+## `PLAY-6`
+
+**Error.** A run that raises it exits with `1`.
+
+Nobody was named. A grant and a player's progress are a member's own, so they are given for somebody in the household.
+
+**What to do:** Name the member, as the household lists them.
+
+## `PLAY-7`
+
+**Error.** A run that raises it exits with `1`.
+
+Nobody in this household is known by that, so there is nobody to grant or to record progress for.
+
+**What to do:** Name somebody the household lists, by their name or their id.
+
+## `PLAY-8`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server has signing devices in by code turned off, so no session can be opened for the member's device without their password. Nothing was changed.
+
+**What to do:** Turn Quick Connect on in the media server's dashboard, then grant again.
+
+## `PLAY-9`
+
+**Error.** A run that raises it exits with `1`.
+
+That title has no picture of that kind the media server serves as an image of at most two megabytes, so there is nothing to show.
+
+**What to do:** Draw the title by its name where it has no picture.
+
+## `PLAY-10`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no live TV for this member. Either their account may not watch it, or the media server has none, so no channel was opened.
+
+**What to do:** Ask whoever looks after the household to let this member watch live TV.
+
+## `PLAY-11`
+
+**Error.** A run that raises it exits with `1`.
+
+That live stream is not one opened for this member, or it has already closed, so there is nothing to renew or stop.
+
+**What to do:** Choose the channel again to open it anew.
+
+## `PLAY-12`
+
+**Error.** A run that raises it exits with `1`.
+
+That pass is not this member's for this title, so no new one was made from it.
+
+**What to do:** Choose the title again to start playing it anew.
+
+## `PLAY-13`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server named this item by something that is not an item id, so no location is built for it and nothing about it is served through the front door.
+
+**What to do:** Check the media server with lemonfiber doctor, and update its plugin if it keeps happening.
+
+## `PLAY-14`
+
+**Warning.** A run that raises it exits with `1`.
+
+The media server would not say where it serves each title, or declared it in a way the front door cannot hold it to, so nothing is located at the front door.
+
+**What to do:** Check the media server is running with lemonfiber status, then read the shelf again.
+
+## `PLAY-15`
+
+**Warning.** A run that raises it exits with `1`.
+
+The front door has no certificate to present, so nothing can be pinned to it and nothing is served through it. Its certificate is made when the stack starts.
+
+**What to do:** Start the stack with lemonfiber up, and run lemonfiber doctor if it says this again.
+
+## `PLAY-16`
+
+**Warning.** A run that raises it exits with `1`.
+
+The address the household reaches this machine at is not known, so nothing can be located at its front door.
+
+**What to do:** Record the address the household reaches this machine at, and every title says where it is served.
+
+## `PLAY-17`
+
+**Warning.** A run that raises it exits with `1`.
+
+The pass service could not issue, seal or renew a pass, so nothing is located at the front door for this. Its key is made when the stack starts with a guard in front of the media server.
+
+**What to do:** Start the stack with lemonfiber up, check the project directory can be written, and run lemonfiber doctor if it says this again.
+
+## `PLAY-18`
+
+**Warning.** A run that raises it exits with `1`.
+
+The paths the media server answered or declared do not stay on the front door's address once the item is filled in, or none of the paths it declared covers them, so nothing is located at the front door for it.
+
+**What to do:** Update the media server's plugin, then read the shelf again.
+
+## `PLAY-19`
+
+**Warning.** A run that raises it exits with `1`.
+
+A browser has no address with a certificate it trusts to play from: no proxy fronts the household's services, the guard in front of the media server publishes no route, or no domain is configured for the household's proxy.
+
+**What to do:** Install the household's proxy and set the household's domain, and every title plays in a browser.
+
+## `PLAY-20`
+
+**Error.** A run that raises it exits with `1`.
+
+That does not name a language. A subtitle's language is named by its ISO 639-1 code, two lowercase letters.
+
+**What to do:** Name the language by its ISO 639-1 code.
+
+## `PLAY-21`
+
+**Error.** A run that raises it exits with `1`.
+
+The subtitle was not flagged: the media server or every curator the subtitle finder watches answers no catalogue reference for the title, the finder does not answer watching the curator holding it, or the finder refused the flag or cannot act on one episode. The member is told none of this.
+
+**What to do:** Read where the subtitle finder stands with lemonfiber subtitles show, and update the media server's, the curator's or the finder's plugin where it answers no catalogue reference or cannot act on one episode.
+
+## `PLAY-22`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server approved no device with that code: it holds no such code, the code lapsed, or it was approved already. Which of these it was is not said.
+
+**What to do:** Show a new code on the device and type it as the device shows it.
+
+## `PLAY-23`
+
+**Error.** A run that raises it exits with `1`.
+
+The media server's plugin cannot approve a code another device shows, so a member cannot let a device in this way. Nothing was changed.
+
+**What to do:** Sign the device in on the media server itself, or install a media server plugin that approves codes devices show.
+
+## `PLAY-24`
+
+**Warning.** A run that raises it exits with `1`.
+
+This member has asked to approve as many device codes as they may for now, so this code was not tried. The message says how long is left, and so does the answer's Retry-After header.
+
+**What to do:** Wait as long as it says, then type the code again.
+
+{/* end of list */}

@@ -6,8 +6,6 @@ sidebar:
   order: 1
 ---
 
-import Envelope from "../../../components/Envelope.astro";
-
 Every machine-readable answer arrives in the same wrapper. There is no second
 shape for a second surface: a script piping a command's output and a client
 fetching the equivalent endpoint receive the same document.
@@ -16,7 +14,17 @@ fetching the equivalent endpoint receive the same document.
 { "api_version": 1, "kind": "walkthrough", "data": {} }
 ```
 
-<Envelope />
+{/* list: envelope */}
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `api_version` | `integer` (uint32, ≥ 0) | yes | The output contract's version. |
+| `data` | the payload `kind` names | yes | The payload. |
+| `host` | `string` or `null` | no | The machine this answer is about, where it is not the one lemonfiber runs on. |
+| `job` | `string` or `null` | no | The work that said this, by the name its accepting reply gave it. |
+| `kind` | `string` | yes | Which payload this is, so a consumer can branch before parsing `data`. |
+
+{/* end of list */}
 
 `api_version`, `kind` and `data` are always there; `host` and `job` only where
 they apply. `kind` comes before `data` in importance rather than in

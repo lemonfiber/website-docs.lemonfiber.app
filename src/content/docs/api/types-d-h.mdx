@@ -1,0 +1,1059 @@
+---
+title: "Payload types, D to H"
+topic: build
+description: Every type a payload is built from whose name starts with D to H, field by field.
+sidebar:
+  order: 11
+---
+
+Every type a payload is built from, by name. [The payload reference](./reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types d-h */}
+
+### `DashboardProtocol` {#type-DashboardProtocol}
+
+Which protocol a transfer is moving over, since the same download reads differently on each — a Usenet download has no peers, a torrent has no server.
+
+One of these:
+
+- `"usenet"`: A Usenet download.
+- `"torrent"`: A torrent download.
+
+### `DashboardReading` {#type-DashboardReading}
+
+A figure a source reports, kept apart from the two ways it can be missing.
+
+Zero is a value a source gave; stale is the last value a source that has since gone quiet gave; unknown is a source that never answered at all. Collapsing any two of them sends an operator after the wrong problem — a stalled download and a dashboard that simply stopped polling look identical only if the code lets them.
+
+One of these:
+
+- `reading: "known"`: The source answered this refresh with a value — which may legitimately be zero.
+  - `value`, `integer` (uint64, ≥ 0)
+- `reading: "stale"`: The source did not answer this refresh; this is the last value it gave.
+  - `value`, `integer` (uint64, ≥ 0)
+- `reading: "unknown"`: The source has never answered, so nothing can be said about it.
+
+### `DecisionKey` {#type-DecisionKey}
+
+The setting an answer setup writes is held in.
+
+One of these:
+
+- `"DATA_ROOT"`
+- `"MEDIA_SERVER_MODE"`
+- `"LEMONFIBER_USENET"`
+- `"LEMONFIBER_TORRENT"`
+- `"LEMONFIBER_VPN"`
+- `"PUID"`
+- `"PGID"`
+- `"VPN_PROVIDER"`
+- `"INDEXER_URL"`
+- `"INDEXER_APIKEY"`
+- `"USENET_HOST"`
+- `"USENET_PORT"`
+- `"USENET_USER"`
+- `"USENET_PASS"`
+- `"USENET_TLS"`
+- `"LEMONFIBER_FRONT_DOOR"`
+- `"TZ"`
+- `"LEMONFIBER_LOCALE"`
+
+### `DecisionReport` {#type-DecisionReport}
+
+One answer setup writes, as it can be changed afterwards.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `affects` | `string` | yes | What changing it affects, in the core's words. |
+| `cost` | [`Cost`](./types-a-c.mdx#type-Cost) | yes | What changing it costs. |
+| `credential` | `boolean` | yes | Whether its value is withheld as a credential. |
+| `held` | `boolean` | yes | Whether the answer is held, in the configuration or the settings store. |
+| `key` | [`DecisionKey`](./types-d-h.mdx#type-DecisionKey) | yes | The setting the answer is kept in. |
+| `setting` | `string` or `null` | no | The name `settings set` takes, where the settings store keeps the answer. Absent where `config set` takes it. |
+
+### `Described` {#type-Described}
+
+What a certificate says about itself.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fingerprint` | `string` | yes | What a phone pins: SHA-256 over the certificate's DER encoding, lower-case hex. |
+| `issuer` | `string` | yes | Who signed it, as an RFC 4514 string, cut where it is too long to show. |
+| `issuer_cut` | `boolean` | yes | Whether the issuer was cut, being too long to show whole. |
+| `names` | array of `string` | yes | The names it is made out to, its subject alternative names, each whole; those too many or too long to show, or not written as text, are left out. |
+| `names_more` | `integer` (uint, ≥ 0) | yes | How many of the names it is made out to are left out, being too many or too long to show, or not written as text. |
+| `self_signed` | `boolean` | yes | Whether it was signed by its own key under its own name. |
+| `subject` | `string` | yes | Who it is made out to, as an RFC 4514 string, cut where it is too long to show. |
+| `subject_cut` | `boolean` | yes | Whether the subject was cut, being too long to show whole. |
+| `valid_from` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it begins to hold. |
+| `valid_until` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it stops holding. |
+
+### `Device` {#type-Device}
+
+A kind of device somebody in the house might watch on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `caution` | `string` or `null` | no | What is worth knowing before starting, where anything is. |
+| `client` | `string` | yes | What to use on it. |
+| `deep_link` | `string` or `null` | no | A link that opens the app already pointed at this server, where the app is known to take one, with `{address}` where the server's address goes. Absent otherwise, and a hand-off then carries the address alone as its code, which the app is pointed at by scanning or typing. |
+| `device` | `string` | yes | What somebody would call the device they are holding. |
+| `instead` | `string` or `null` | no | What to do instead where this is a bad device to be stuck with. |
+| `open_source` | `boolean` | yes | Whether the app named is open source. A closed one may be named, with this false beside it, and is never the one recommended. |
+| `support` | [`Support`](./types-s.mdx#type-Support) | yes | How well served it is. |
+
+### `DeviceChallenge` {#type-DeviceChallenge}
+
+A challenge, as the phone is handed it to sign.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `challenge` | `string` | yes | The challenge, in base64url, signed as it is written here. |
+| `expires` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it stops standing, one minute after it was issued. |
+
+### `DeviceKeyBacking` {#type-DeviceKeyBacking}
+
+Where a device key lives, as its attestation says.
+
+One of these:
+
+- `"strongbox"`: A separate secure chip on an Android phone, as the hardware attested.
+- `"enclave"`: The Secure Enclave of an iPhone: App Attest vouched that the genuine app placed the key there, not that the hardware proved it.
+- `"tee"`: The processor's trusted environment on an Android phone, as the hardware attested; outside the operating system's reach, without a chip of its own.
+
+### `DeviceKeyListing` {#type-DeviceKeyListing}
+
+Every device key this machine has registered, and what became of a revoke.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `keys` | array of [`ListedDeviceKey`](./types-i-o.mdx#type-ListedDeviceKey) | yes | In the order they were registered. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what revoking would come to, with nothing revoked. |
+| `revoked` | `string` or `null` | no | The device key this request revoked, where it revoked one. |
+
+### `Disposition` {#type-Disposition}
+
+What a quality command did to the stored choice.
+
+One of these:
+
+- `"shown"`: The choice was only shown; nothing was asked to change.
+- `"recorded"`: The choice was recorded.
+- `"rehearsed"`: The choice would be recorded; this was a rehearsal, so it was not.
+- `"held"`: The choice needs transcoding this host cannot do well, so it was held rather than recorded without explicit confirmation.
+- `"reapplied"`: The recorded preset was re-asserted over the quality sync config, overwriting a hand-edit where an ordinary run would have preserved it.
+- `"would-reapply"`: A re-assert that was a rehearsal: it reports whether it would overwrite a hand-edit, and writes nothing.
+- `"synced"`: Each curator's diff was recorded and applied.
+- `"would-sync"`: A sync that was a rehearsal: each curator's diff is answered, and nothing written.
+
+### `Disruptive` {#type-Disruptive}
+
+What checking a finding disturbs, and the narrowing a diagnosis runs it under.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bounded` | `integer` or `null` (uint64, ≥ 0) | no | The whole seconds the disturbance is bounded to, where the stack bounds it. |
+| `disturbs` | `string` | yes | What checking it disturbs, in the stack's words. |
+| `only` | `string` | yes | The check or group a `diagnose` action takes as `only` to run it. |
+
+### `Disturbances` {#type-Disturbances}
+
+What acting on this stack would take away, one answer per way of acting.
+
+Named by the situation rather than by the verb, because the verb has two spellings: the command line stops named services with `stop` and the HTTP surface spells that same operation `down`. These bytes are what both surfaces answer with, so a table keyed by verb would be right for one caller and wrong for the other. A field each caller maps its own word onto is right for both.
+
+Carried on the status reading because a surface deciding whether to stop something has already read that, and because none of these lengths depends on what the stack is currently doing — they are the clocks the run is held to, which is a property of the configuration. A second read to learn a length is a read a surface would skip, and then it would estimate.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `fetching` | [`TakesAway`](./types-t-z.mdx#type-TakesAway) | yes | Fetching a form's images. |
+| `restarting` | [`TakesAway`](./types-t-z.mdx#type-TakesAway) | yes | Restarting services. |
+| `starting` | [`TakesAway`](./types-t-z.mdx#type-TakesAway) | yes | Bringing services up, whether a whole form or named services inside one. |
+| `stopping` | [`TakesAway`](./types-t-z.mdx#type-TakesAway) | yes | Taking services down, interrupting anything still arriving. |
+| `stopping_after_downloads` | [`TakesAway`](./types-t-z.mdx#type-TakesAway) | yes | Taking the stack down once everything still arriving has landed.<br>Whole forms only: stopping named services has no such wait to ask for, and a caller that asks for both at once is refused. |
+| `switching` | [`TakesAway`](./types-t-z.mdx#type-TakesAway) | yes | Changing the running set, which stops whatever falls outside the new one. |
+
+### `DoctorCategory` {#type-DoctorCategory}
+
+The family a check belongs to, so a run can be narrowed to one of them.
+
+These are the diagnostic categories the product recognises; the checks that fill each one arrive over time, so a category may name more than lemonfiber can yet establish.
+
+One of these:
+
+- `"environment"`: Docker present, the daemon reachable, the platform understood.
+- `"storage"`: The data root: reachable, writable, one filesystem, room to grow.
+- `"network"`: Ports free, bindings matching policy, services reachable.
+- `"vpn"`: Torrent traffic genuinely leaves through the tunnel.
+- `"credentials"`: Each credential still valid.
+- `"services"`: Health, crash loops, version skew, the wiring between services.
+- `"providers"`: Provider quota, subscription validity, indexer responsiveness.
+- `"queue"`: Stuck items, repeated import failures, orphaned downloads.
+- `"config"`: Drift from lemonfiber-managed state, permissions, manifest validity.
+
+### `DoctorReport` {#type-DoctorReport}
+
+What a diagnostic run found, and what it amounts to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `findings` | array of [`Finding`](./types-d-h.mdx#type-Finding) | yes | Each finding, in the order the checks produced them. |
+| `overall` | [`Overall`](./types-i-o.mdx#type-Overall) | yes | What the findings amount to, as one word. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+
+### `DoctorVerdict` {#type-DoctorVerdict}
+
+How a single check turned out.
+
+"Could not check" (`Unverified`) is its own variant rather than a level of severity, so a check that could not run can never be mistaken for one that passed — the dishonesty this whole subsystem exists to prevent.
+
+One of these:
+
+- `outcome: "pass"`: Verified working, with the evidence worth showing.
+  - `note`, `string` or `null`, optional: What was observed, where stating it helps — an address, a port.
+- `outcome: "warn"`: Working, but degraded or risky.
+  - `cause`, [`Problem`](./types-p.mdx#type-Problem) or `null`, optional: The problem that produced this one, where several share a root.
+  - `code`, [`Code`](./types-a-c.mdx#type-Code): The stable identifier for this kind of problem.
+  - `detail`, `string` or `null`, optional: The underlying technical detail, available but never leading.
+  - `meaning`, `string`: What it means for the operator.
+  - `remedies`, array of [`Remedy`](./types-q-r.mdx#type-Remedy): What to do, most likely first.
+  - `retry_after`, `integer` or `null` (uint64, ≥ 0), optional: How many whole seconds to wait before asking again, where the refusal says.
+  - `severity`, [`ProblemSeverity`](./types-p.mdx#type-ProblemSeverity): How much it matters.
+  - `state`, [`ProblemState`](./types-p.mdx#type-ProblemState): Where it stands with respect to being fixed.
+  - `steps`, array of [`ProblemStep`](./types-p.mdx#type-ProblemStep), optional: Every step a run declares, with what each came to, where the problem ended a run of steps part-way; absent from every other problem. Data beside the detail rather than in it, so a client reads what changed somewhere going back cannot reach without parsing a sentence written for a person.
+  - `summary`, `string`: What happened, in one plain sentence.
+- `outcome: "fail"`: Not working.
+  - `cause`, [`Problem`](./types-p.mdx#type-Problem) or `null`, optional: The problem that produced this one, where several share a root.
+  - `code`, [`Code`](./types-a-c.mdx#type-Code): The stable identifier for this kind of problem.
+  - `detail`, `string` or `null`, optional: The underlying technical detail, available but never leading.
+  - `meaning`, `string`: What it means for the operator.
+  - `remedies`, array of [`Remedy`](./types-q-r.mdx#type-Remedy): What to do, most likely first.
+  - `retry_after`, `integer` or `null` (uint64, ≥ 0), optional: How many whole seconds to wait before asking again, where the refusal says.
+  - `severity`, [`ProblemSeverity`](./types-p.mdx#type-ProblemSeverity): How much it matters.
+  - `state`, [`ProblemState`](./types-p.mdx#type-ProblemState): Where it stands with respect to being fixed.
+  - `steps`, array of [`ProblemStep`](./types-p.mdx#type-ProblemStep), optional: Every step a run declares, with what each came to, where the problem ended a run of steps part-way; absent from every other problem. Data beside the detail rather than in it, so a client reads what changed somewhere going back cannot reach without parsing a sentence written for a person.
+  - `summary`, `string`: What happened, in one plain sentence.
+- `outcome: "unverified"`: Could not be established. Never a pass.
+  - `reason`, `string`: Why it could not be determined.
+  - `remedy`, [`Remedy`](./types-q-r.mdx#type-Remedy): What the operator can do to get an answer.
+- `outcome: "skipped"`: A prerequisite was absent, so the check did not apply.
+  - `reason`, `string`: Why the check did not apply.
+
+### `Downloader` {#type-Downloader}
+
+One download client, and whether it is paused.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `client` | `string` | yes | The client, by the name the stack knows it under. |
+| `state` | [`DownloaderState`](./types-d-h.mdx#type-DownloaderState) | yes | Whether it is paused, as the client reads it back. |
+
+### `DownloaderState` {#type-DownloaderState}
+
+Whether a download client is fetching, as it reads it back.
+
+One of these:
+
+- `"paused"`: It said it is paused.
+- `"fetching"`: It said it is fetching.
+- `"unknown"`: It could not be asked, which is a different thing from either.
+
+### `Dropped` {#type-Dropped}
+
+A profile left out of a closure, and what it would have needed.
+
+The provider travels with the profile because a name on its own sends the operator looking for a fault. What they have is a stack not configured for one of the two ways of downloading, which is a sentence rather than a word.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | [`StackProtocol`](./types-s.mdx#type-StackProtocol) | yes | The provider it cannot run without. |
+| `profile` | `string` | yes | The profile that will not run. |
+
+### `Duration` {#type-Duration}
+
+The published file says nothing more about it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `nanos` | `integer` (uint32, ≥ 0) | yes |  |
+| `secs` | `integer` (uint64, ≥ 0) | yes |  |
+
+### `Edited` {#type-Edited}
+
+A setting changed outside lemonfiber since it last wrote one.
+
+Both sides, so the operator chooses between them rather than being told one of them lost. Values a listing withholds are withheld here too — a report a script can log must not be the one place a password is printed.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `found` | `string` | yes | What the file holds now. |
+| `secret` | `boolean` | yes | Whether either value was withheld rather than shown. |
+| `wrote` | `string` | yes | What lemonfiber last wrote there. |
+
+### `Elsewhere` {#type-Elsewhere}
+
+A request one of the stack's services makes, which is not lemonfiber's.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `destination` | `string` | yes | Where its requests go, in the terms an operator would recognise.<br>Empty means it reaches nothing, which is an answer. It never means and we do not know: that is `Self::recorded`, and the two must not be read as one — an unknown service rendered as an empty destination would be this product claiming nothing leaves the machine on the strength of having no idea. |
+| `origin` | [`ValueOrigin`](./types-t-z.mdx#type-ValueOrigin) | yes | Whose request it is: the stack's own, or an installed plugin's, named.<br>A column in this account rather than an account of its own, because what leaves this machine is one question however many parties are asking it. |
+| `purpose` | `string` | yes | What it asks for. |
+| `recorded` | `boolean` | yes | Whether lemonfiber ships a record of what this service reaches.<br>False for a service that arrived in the stack after this build was made, or from an operator's own fork. It is listed anyway, because the alternative — leaving it out — is a privacy inventory that is complete-looking and short, and a reader counting the services on their machine against the ones on this list is the reader this surface exists for. |
+| `service` | `string` | yes | The service, by the id the stack declares it under. |
+
+### `Ended` {#type-Ended}
+
+Work that ended before it finished: its name, what it was, and why it ended.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `string` | yes | The action that was asked for, as it was named. |
+| `ended` | [`JobEnding`](./types-i-o.mdx#type-JobEnding) | yes | Why it ended. |
+| `job` | `string` | yes | The name the work was answered with. |
+
+### `Ending` {#type-Ending}
+
+How one service's update ended.
+
+One of these:
+
+- `"updated"`: Updated, and answering again afterwards.
+- `"not-fetched"`: The newer image was never fetched, so nothing about this service changed.
+- `"not-started"`: It was started on the newer image and did not come back.
+- `"not-reached"`: The run halted before reaching it, so it is standing where it was.
+
+### `Entry` {#type-Entry}
+
+One change, as a reader meets it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `reference` | `string` or `null` | no | Where it was reviewed, where it was reviewed anywhere. |
+| `requirements` | array of `string` | yes | The requirements it served, which are the link rather than the headline. |
+| `summary` | `string` | yes | What changed, in the words it was written in. |
+
+### `Episode` {#type-Episode}
+
+One episode, with where it is served.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backdrop` | `string` or `null` | no | Where its backdrop is served, where it has one. |
+| `door` | [`Pinned`](./types-p.mdx#type-Pinned) or `null` | no | The certificate the door presents, which a client pins, beside any location. |
+| `id` | `string` | yes | The identifier the server tells it apart by, which is what asking to play one of them names. |
+| `medium` | [`Medium`](./types-i-o.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. |
+| `minutes` | `integer` or `null` (uint32, ≥ 0) | no | How long it runs, in whole minutes, where the server knows. |
+| `number` | `integer` or `null` (uint32, ≥ 0) | no | Its number in the season, where it has one. |
+| `overview` | `string` or `null` | no | What happens in it, where the server holds a description. |
+| `poster` | `string` or `null` | no | Where its poster is served, where it has one. |
+| `stream_from` | `string` or `null` | no | Where it streams from, where it plays. |
+| `title` | `string` | yes | What it is called, in the words the server holds it under. |
+| `unlocated` | [`Obstacle`](./types-i-o.mdx#type-Obstacle) or `null` | no | Why no location is stated, where none is, by the code that names it. |
+| `year` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The year it came out, where the server knows one. Absent rather than guessed: two films share a title far more often than they share a title and a year. |
+
+### `EpisodeNumbers` {#type-EpisodeNumbers}
+
+Where one episode falls in its series.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `number` | `integer` (uint32, ≥ 0) | yes | Its number in that season. |
+| `season` | `integer` (uint32, ≥ 0) | yes | The season it is in. |
+
+### `Estimate` {#type-Estimate}
+
+About how much room one request will want.
+
+Carried as a number and a word rather than as a rendered string, so a surface can put it in a column and still say what it is. The word is not decoration: a figure with nothing hedging it is a promise, and this cannot keep one.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | About how many bytes it will take. |
+| `measured` | `boolean` | yes | Whether this was measured. Always false — nothing here has measured anything, and the field is present so that a surface rendering it cannot forget to say so. |
+
+### `ExceptionReport` {#type-ExceptionReport}
+
+One event kind the operator set apart from the preset.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | `string` | yes | The kind of event, by the name a finding gives it. |
+| `wanted` | `boolean` | yes | Whether it is heard about, whatever the preset would say. |
+
+### `Expect` {#type-Expect}
+
+What the answer has to be.
+
+A status is a claim about the network path rather than about the service: Docker publishes a port by putting a proxy in front of it, and that proxy accepts a connection before knowing whether anything inside is listening. So a status alone is not evidence — except for a refusal or a redirect to HTTPS, answers no port proxy produces.
+
+A key of the four key-wise constraints is a place rather than a name. A plain name is a top-level member, and one beginning with `/` is a JSON Pointer, extended with a step that picks an entry of a list by a field it holds. A flat name was enough while every service answered a flat object, and the only thing it could say about a service that nests its payload was that the envelope was there — which is a probe that passes by observing that something replied.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `body_starts_with` | `string` or `null` | no | What the body must begin with, where it is not JSON. |
+| `content_type` | `string` or `null` | no | A substring of the content type the answer was served as. |
+| `exit` | `integer` or `null` (int64) | no | The exit status a run must end with. Not sufficient alone. |
+| `json` | map of [`Expected`](./types-d-h.mdx#type-Expected) or `null` | no | Places the answer must carry, each with the exact value it must hold. |
+| `json_array_min` | `integer` or `null` (uint64, ≥ 0) | no | The answer read as an array, with at least this many entries.<br>A catalogue is very often a list rather than an object, and none of the object-shaped constraints can say anything about one. |
+| `json_at_least` | map of `integer` (int64) or `null` | no | Places the answer must carry, each with a number it must not be below. |
+| `json_has_keys` | array of `string` or `null` | no | Places the answer must carry, whatever they hold. |
+| `json_is_absent` | `boolean` or `null` | no | The answer did not parse as JSON at all.<br>Which is what a service that serves its application shell for every path it does not implement answers — and the reason a status alone proves nothing against one: the shell comes back `200` whether the API behind it exists or not, so what has to be said is that the body was not a document. |
+| `json_types` | map of [`ExpectedKind`](./types-d-h.mdx#type-ExpectedKind) or `null` | no | Places the answer must carry, each with the kind of value it must be. |
+| `status` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The status the answer must carry. |
+| `stdout_starts_with` | `string` or `null` | no | What a run's standard output must begin with. |
+
+### `Expected` {#type-Expected}
+
+Exactly what a place must hold.
+
+Three kinds and no nesting: a flag that must be set, a number that must match, or a word. A value deeper than this is asking about a document rather than about a claim — and where the thing worth asserting is deeper in the answer, the key reaches it rather than the value growing to match.
+
+One of these:
+
+- `boolean`: A true or a false.
+- `integer` (int64): A whole number.
+- `string`: A word.
+
+### `ExpectedKind` {#type-ExpectedKind}
+
+The kind of value a key must hold.
+
+Five, and closed. A name outside them is one no runner could evaluate, and an assertion nothing evaluates is a proof that silently checks less than it says — which is worse than one that fails.
+
+Named for what it is the kind of, rather than `Kind`, because this is published and whoever generates from it flattens every definition into one scope. `Kind` is the one name there a generator is certain to want for itself: every envelope this contract describes is keyed by its `kind`, so the union of them is a `Kind` too, and two of them in one module is a definition nothing can be compiled against.
+
+One of these:
+
+- `"bool"`: A true or a false.
+- `"int"`: A whole number.
+- `"str"`: A string.
+- `"list"`: An array.
+- `"dict"`: An object.
+
+### `Facing` {#type-Facing}
+
+What a service published to the local network is to the people in the house.
+
+One of these:
+
+- `"asking"`: Where asking for something begins, and where what was asked for is followed. It links onward to the library, which is what makes it a place to start rather than one more address to be sent.
+- `"watching"`: The library, where what arrived is watched. A place to start only where there is nothing to ask for, because somebody sent there has no way to ask.
+- `"shelf"`: One kind of media and no other, reached from the library rather than instead of it.
+- `"operators"`: An index over every service, including the ones nobody in the house should learn exist.
+- `"carriage"`: How the others are reached, rather than one of them.
+- `"unstated"`: Published to the household, and nothing here says what it is to them.
+
+### `Failed` {#type-Failed}
+
+A service none of whose recordings was written, and why.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `log` | array of `string` | yes | The last lines its container wrote, scrubbed and with nothing a terminal obeys. |
+| `service` | `string` | yes | The service. |
+| `step` | `string` | yes | The step it failed at. |
+| `why` | `string` | yes | Why. |
+
+### `FetchOutcome` {#type-FetchOutcome}
+
+What a fetch came to.
+
+One of these:
+
+- `state: "fetched"`: The finder fetched.
+  - `placed`, array of [`SubtitlePlacement`](./types-s.mdx#type-SubtitlePlacement): Each subtitle placed.
+  - `unfound`, array of [`UnfoundSubtitle`](./types-t-z.mdx#type-UnfoundSubtitle): Each wanted language none was found in.
+- `state: "rehearsed"`: A rehearsal: the fetch a real run would ask for.
+- `state: "unanswered"`: The finder did not fetch.
+  - `why`, `string`: Why, in the finder's words.
+
+### `Filenames` {#type-Filenames}
+
+Whether media filenames are shown as they are.
+
+Replaced unless asked otherwise. A library's contents are not a credential, but they are the one thing in a bundle that says something about the person rather than about the machine, and replacing them costs a diagnostic a reader can still follow — the marks keep two mentions of one file recognisable as one file.
+
+Read from the bare flag a surface carries rather than from a name of its own, because that is what both surfaces have: `--filenames` on a command line and a `filenames` in a request body are one word that is there or is not. Which way round it reads is decided here, once — a surface that read it the other way round would put a library's contents in a file people post in public.
+
+It is `boolean`.
+
+### `Filling` {#type-Filling}
+
+What asking for a capability comes to.
+
+Carried as one word and its subject rather than as three shapes, so a reader of the machine-readable form branches on `answer` and finds the rest where the word says.
+
+One of these:
+
+- `answer: "by"`: Exactly one candidate claims it, and it is what a wiring reaches.
+  - `service`, `string`: The service that fills it.
+- `answer: "contested"`: More than one does. Refused until the operator chooses, and every one of them is named — resolving it by install order, precedence or recency is the thing this answer exists instead of.
+  - `claimants`, array of `string`: Every candidate, named.
+- `answer: "unfilled"`: Nothing installed claims it, or everything that does has been refuted or is unproven.
+
+### `Filtered` {#type-Filtered}
+
+A service a closure asked for that the configuration leaves out, and why.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `forms` | array of `string` | yes | The forms that asked for it, in the order the stack declares them. |
+| `id` | `string` | yes | The service's identifier. |
+| `name` | `string` | yes | What it is called in front of an operator. |
+| `needs` | [`StackProtocol`](./types-s.mdx#type-StackProtocol) | yes | The provider it cannot run without. |
+| `profile` | `string` | yes | The profile it belongs to, which is what the configuration leaves out. |
+
+### `Finding` {#type-Finding}
+
+One thing a check established, and how it turned out.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `category` | [`DoctorCategory`](./types-d-h.mdx#type-DoctorCategory) | yes | The family this belongs to. |
+| `caused_by` | `string` or `null` | no | The check whose finding explains this one, where another does.<br>Set after the run rather than by the check itself: a check is independent by construction and cannot see what any other found, which is a property worth keeping. |
+| `check` | `string` | yes | A stable identifier for the thing checked, such as `vpn.egress-match`. |
+| `disruptive` | [`Disruptive`](./types-d-h.mdx#type-Disruptive) or `null` | no | What checking it disturbs, where the read left it unverified because checking it disturbs something, and how a diagnosis is asked to run it. |
+| `onset` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the stack first saw this check wrong since it last saw it right, in whole seconds since the epoch.<br>Set after the run from the store of conditions, like `Self::said`, so it is the moment the health summary names for the same check and a restart does not move it. Absent where the finding says nothing is wrong, and where the checks ran for something other than a diagnosis. |
+| `origin` | [`ValueOrigin`](./types-t-z.mdx#type-ValueOrigin) | yes | Whose check this is: one this build ships, or one a named plugin contributed.<br>Carried rather than read off the identifier. A contributed check's id is namespaced with the plugin's, and a reader could decode that from the colon — but an origin a reader has to decode is one a reader gets wrong, and the day a bundled id grew a colon every such reader would misattribute it in silence. |
+| `said` | `string` or `null` | no | What the service said for itself, lately.<br>Carried on the finding rather than left for the operator to go and fetch, because the explanation is almost always in it: a check can say a service is not answering, and only the service can say why. Absent where the finding is not about a service, where the service is fine, or where the engine would not say — an empty section would be a promise of evidence that is not there.<br>Set after the run, like `Self::caused_by`, since reading a service's output is not the check's own business and a check that did it would be doing two things. |
+| `service` | `string` or `null` | no | The service this is about, where it is about one.<br>Absent for the checks that are about the machine rather than about something running on it — the environment, the filesystem, the operator's own choices. Carried so that one service's trouble can be attributed to the service underneath it rather than counted as one more independent thing wrong. |
+| `service_name` | `string` or `null` | no | What the stack calls that service in front of an operator.<br>Carried beside the id rather than left for a surface to derive, because the id is a key and not a name: capitalising `qbittorrent` does not arrive at `qBittorrent`, and the stack has already written the name down. Absent where the finding is about no service, and where the stack declares no service by that id — an id standing in for a name would put the key back in front of the operator.<br>Set after the run, like `Self::caused_by`, from the same manifest that says which service depends on which. |
+| `title` | `string` | yes | The one-line summary of what was checked. |
+| `verdict` | [`DoctorVerdict`](./types-d-h.mdx#type-DoctorVerdict) | yes | How it turned out. |
+
+### `Findings` {#type-Findings}
+
+What a proposed change comes to on this machine.
+
+Empty on every change that comes to nothing beyond its value, which is most of them: a report full of empty lists about a timezone would teach the operator to skip the one that matters.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `active` | array of [`Active`](./types-a-c.mdx#type-Active) | yes | What is still coming down, where a reduction would interrupt it. |
+| `edited` | [`Edited`](./types-d-h.mdx#type-Edited) or `null` | no | The hand-edit found in the configuration file, where one was found. |
+| `keeps` | array of `string` | yes | What this change leaves exactly as it is, said in full — because an operator dropping a way of downloading is weighing whether they lose what they built with it. |
+| `library` | array of [`LibraryPath`](./types-i-o.mdx#type-LibraryPath) | yes | The library paths the services hold, and what moving the data location does to each. Empty for every change that does not move it. |
+| `opens` | array of [`Opening`](./types-i-o.mdx#type-Opening) | yes | What this change newly asks the operator for, in the order they meet it. |
+| `stops` | array of `string` | yes | What this change stops running, by service name. |
+
+### `Footprint` {#type-Footprint}
+
+The memory the stack estimates a set of services needs.
+
+An estimate by name as well as by description, because a figure read as a measurement is one an operator believes and acts on. It is the sum of what each service declares; nothing here has looked at anything running.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `estimated_mib` | `integer` (uint64, ≥ 0) | yes | The sum of the estimates the services declare, in MiB. |
+| `unestimated` | array of `string` | yes | The services that declare no estimate, and so are not in the sum. |
+
+### `Foreign` {#type-Foreign}
+
+Something beneath the data location that the stack did not put there.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | The directory it is in, relative to the data location — or the file itself, where it sits directly in the data location. |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | What they occupy. |
+| `files` | `integer` (uint64, ≥ 0) | yes | How many files were found under it. |
+
+### `FormatContribution` {#type-FormatContribution}
+
+One custom format a release matches, and what the profile gives it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `format` | `string` | yes | The custom format, by name. |
+| `score` | `integer` (int32) | yes | What the profile gives it; zero where it gives it nothing. |
+
+### `FormReport` {#type-FormReport}
+
+One form the stack declares, as a listing shows it.
+
+The manifest's own words rather than lemonfiber's: forms come from the stack, so a stack of somebody's own names and describes them however it likes, and a listing that paraphrased would be describing a different stack from the one being run.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `composable` | `boolean` | yes | Whether it can be started alongside another form.<br>Worth saying in the listing rather than only when a combination is refused: an operator choosing between two forms is exactly who needs to know they are a choice. |
+| `description` | `string` | yes | What it is for, in one line. |
+| `id` | `string` | yes | What to type to start it. |
+| `name` | `string` | yes | What it is called. |
+
+### `FormsReport` {#type-FormsReport}
+
+Every form this stack declares.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `forms` | array of [`FormReport`](./types-d-h.mdx#type-FormReport) | yes | The forms, in the order the stack declares them. |
+
+### `Forwarded` {#type-Forwarded}
+
+The VPN's forwarded port across a start.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `now` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port the guard forwards now, where it forwards one. |
+| `pushed` | `boolean` | yes | Whether every client inside the guard takes peers on it. |
+| `was` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port every client last took, where they took one. |
+
+### `Freshness` {#type-Freshness}
+
+How much a reading can be relied on.
+
+One of these:
+
+- `as: "live"`: Read off a local disk, so it is true as of now.
+- `as: "as_of"`: Read across a network share, which answers with what it was last told — carrying the moment it was taken, so a figure nobody can refresh is at least dated.
+  - `at`, [`Instant`](./types-i-o.mdx#type-Instant)
+
+### `FrontDoorBeside` {#type-FrontDoorBeside}
+
+A service the household can reach that is not the front door, and why it is not.
+
+Carried rather than left out, because the decision is the useful part: an operator who can see that the index over every service was considered and refused has been told something, where one shown a single name has only been given an answer.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `address` | [`Address`](./types-a-c.mdx#type-Address) or `null` | no | The address to hand somebody for this service, read from this machine at the moment of asking rather than remembered.<br>Carried because not-the-door is not nowhere. A household member wanting to watch something, or to ask for something, wants the service that faces them — and which of the two happens to be the front door is an operator's arrangement, not an answer to their question. Without this a surface can hand them only whichever one the door turned out to be, and say nothing at all about the other.<br>Absent where the stack declares no port for it, for the reason the door's own address is absent then: an address with no port on it is one a browser answers with a refusal, and the manifest is where a port is declared. |
+| `because` | `string` | yes | Why it is not somewhere to begin, or for a household member what it is to them. |
+| `facing` | [`Facing`](./types-d-h.mdx#type-Facing) | yes | What it is to the household. |
+| `reaches` | [`FrontDoorReaches`](./types-d-h.mdx#type-FrontDoorReaches) | yes | Whether the address answers from where the asking came from. |
+| `service` | `string` | yes | The service, by the name it shows itself under, or for a household member by what it is to them. |
+| `unaddressed` | `string` or `null` | no | Why there is no address, where there is none. |
+
+### `FrontDoorReaches` {#type-FrontDoorReaches}
+
+Whether an address answers from the network a request came from.
+
+One of these:
+
+- `"here"`: It answers from there.
+- `"not-here"`: It does not answer from there.
+- `"unknown"`: Nothing here can tell.
+
+### `FrontDoorReport` {#type-FrontDoorReport}
+
+The household's one front door: which service it is, where it stands, and what else they can reach that is not it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `address` | [`Address`](./types-a-c.mdx#type-Address) or `null` | no | The address to hand them, read from this machine at the moment of asking rather than remembered. Absent where there is no door, and where there is one on a machine that will say neither what it is called nor where it is. |
+| `beside` | array of [`FrontDoorBeside`](./types-d-h.mdx#type-FrontDoorBeside) | yes | Everything else the household can reach, and why none of it is the door. |
+| `chosen` | [`Chosen`](./types-a-c.mdx#type-Chosen) or `null` | no | How this came to be the door: worked out from what the stack declares, named by the operator, or named by them and refused.<br>Carried as a state rather than left to the sentence beneath it, for the reason the standing is: an operator whose setting was refused reads the sentence, and a browser, a script or a dashboard reads this.<br>Absent for a household member. |
+| `facing` | [`Facing`](./types-d-h.mdx#type-Facing) or `null` | no | What that service is to them. Absent for the same reason. |
+| `meaning` | `string` | yes | What this comes to, in the words an operator would say it in, or a household member's for one — including, where there is no door, that there is none. |
+| `reaches` | [`FrontDoorReaches`](./types-d-h.mdx#type-FrontDoorReaches) | yes | Whether the address answers from where the asking came from. |
+| `service` | `string` or `null` | no | The service the household begins at, by the name it shows itself under, or for a household member by what it is to them. Absent where this stack publishes nothing they could begin at. |
+| `standing` | [`FrontDoorStanding`](./types-d-h.mdx#type-FrontDoorStanding) | yes | Where the front door stands. |
+| `unaddressed` | `string` or `null` | no | Why there is no address, where there is a door and none. |
+
+### `FrontDoorStanding` {#type-FrontDoorStanding}
+
+Where the household's one front door stands.
+
+One of these:
+
+- `"established"`: The door is the request surface, and it is running.
+- `"library-only"`: This stack has no request surface, so the library is the door — there is nothing here to ask for.
+- `"unreachable"`: There is a door and it is not answering. The service's own state. What fixes it is starting the service.
+- `"stranded"`: There is a door, it is answering, and nothing here can say where another device would reach it. The other way a door is unreachable, and a different thing to do about it: the service is fine and the way to it is what is missing. Told apart from `Standing::Unreachable` because the two are fixed at opposite ends — one by starting a service, the other by giving this machine an address the household's devices can use — and a household member who cannot arrive needs to know which of the two they are looking at before they start blaming their own device.
+- `"none"`: Nothing at all is published to the household: an operator-only configuration.
+
+### `Gone` {#type-Gone}
+
+What became of a download the client was asked to let go.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | What it occupied, as the client reported it. |
+| `name` | `string` | yes | What the client is no longer holding. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal, which asks the client for nothing. |
+
+### `GrantReport` {#type-GrantReport}
+
+A grant to play on a member's own account, the token the device plays with, and how long it lasts.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `granted` | `boolean` | yes | Whether a session was opened for the device. A rehearsal opens none. |
+| `lasts_until` | `string` | yes | The last day the grant holds unless the member's client speaks to the core before then, as `YYYY-MM-DD`. |
+| `member` | `string` | yes | The member the device now plays as, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+| `token` | `string` or `null` | no | The token the device presents at the guarded front door, as `Authorization: Bearer <token>`. Answered once, here, and kept by nothing in the core; absent where nothing was granted. |
+
+### `Group` {#type-Group}
+
+The entries of one kind, under the name an operator reads them by.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `entries` | array of [`Entry`](./types-d-h.mdx#type-Entry) | yes | The changes, in the order they were made. |
+| `title` | `string` | yes | What this group of changes is: new, fixed, faster, or maintenance. |
+
+### `GuardQuestion` {#type-GuardQuestion}
+
+One question the VPN step asks of the service filling `network.egress-guard`.
+
+Asked in order. A choice offers only the values whose needs the answers before it meet, and a value or a secret is asked only where its own needs are met.
+
+One of these:
+
+- `asks: "choice"`: One of a setting's values.
+  - `choices`, array of [`Choosable`](./types-a-c.mdx#type-Choosable): Every value it accepts, each with what it is a choice under.
+  - `default`, `string` or `null`, optional: What it holds where it is left unanswered.
+  - `setting`, `string`: The setting.
+- `asks: "value"`: A setting's value, which only the operator holds.
+  - `needs`, map of array of `string`: The values of other settings under which it is asked.
+  - `setting`, `string`: The setting.
+- `asks: "secret"`: A secret, entered without being shown.
+  - `needs`, map of array of `string`: The values of settings under which it is asked.
+  - `secret`, `string`: The name the secret store holds it under.
+  - `why`, `string`: What holding it is for.
+
+### `Guidance` {#type-Guidance}
+
+The guidance in full, for a surface that shows all of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `devices` | array of [`Device`](./types-d-h.mdx#type-Device) | yes | Every device, in the order somebody is likely to be holding one. |
+| `nothing_is_installed` | `string` | yes | What this will not do for them. |
+| `only_at_home` | `string` | yes | True of every device, said once. |
+| `straining` | [`Straining`](./types-s.mdx#type-Straining) or `null` | no | Why playback here is likely to struggle before any app is chosen, or `None` where the preset in force asks for nothing this platform cannot serve.<br>Absent far more often than present, and it must be: a caution shown to everybody says nothing about anybody's machine, and a reader who meets one every time stops reading it. |
+| `trouble` | array of [`Trouble`](./types-t-z.mdx#type-Trouble) | yes | What to do when it does not work, keyed by the symptom. |
+
+### `Guided` {#type-Guided}
+
+One channel in a member's guide.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `guide_until` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the last programme the media server's guide holds on it inside the window ends; none where it holds none. |
+| `id` | `string` | yes | The identifier the server tells it apart by. |
+| `name` | `string` | yes | What it is called. |
+| `number` | `string` or `null` | no | Its number, where it has one. |
+| `programmes` | array of [`Airing`](./types-a-c.mdx#type-Airing) | yes | Each programme on it from now across the guide window, in the order they air, the one on now first; one outside the member's limits is left out, a gap. |
+
+### `GuideReport` {#type-GuideReport}
+
+The live TV guide one member may watch: each channel with its programmes from now across the guide window.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `channels` | array of [`Guided`](./types-d-h.mdx#type-Guided) | yes | Each channel their own account may watch whose programme now is within their limits. Empty where their account may not watch live TV. |
+| `id` | `string` | yes | The identifier the media server files them under. |
+| `member` | `string` | yes | The member this was asked for, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+
+### `HandoffClient` {#type-HandoffClient}
+
+One app a device can be pointed at the stack with, and the code that points it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `client` | `string` | yes | What to use on it. |
+| `code` | `string` | yes | What the code for this app carries: a link that opens the app at this server where the app takes one, and the server's address otherwise. |
+| `deep_link` | `boolean` | yes | Whether `code` is such a link rather than the address alone. |
+| `device` | `string` | yes | What somebody would call the device they are holding. |
+| `open_source` | `boolean` | yes | Whether that app is open source. A closed one is never the recommended path. |
+
+### `HandoffRemedy` {#type-HandoffRemedy}
+
+What there is to do next about a hand-off, which each surface says in its own words.
+
+Carried as a name rather than as a sentence because the act is the same everywhere and the way to take it is not: a terminal names a command, and an app offers a control. A sentence written here would have to pick one of them, and every other surface would then be showing somebody an instruction it cannot carry out.
+
+One of these:
+
+- `"invite"`: Invite them, which makes the account and is where what they may watch is chosen.
+- `"ask-again"`: Ask again: once they have signed in on the device, or once the media server answers the question it would not.
+- `"start-server"`: See whether the media server is running, and start it where it is not.
+- `"record-address"`: Record the address the household reaches this machine at.
+
+### `HandoffReport` {#type-HandoffReport}
+
+Where one person's hand-off stands, and what to hand them.
+
+The code is an address and nothing more. Whoever holds a copy of it can find the server and still has to sign in as somebody, so a code sent to the wrong phone, or photographed over a shoulder, gives away where the server is and nothing else.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `address` | `string` or `null` | no | The address the code carries. Absent where there is no address to carry, which is one of the ways a hand-off fails. |
+| `caution` | `string` or `null` | no | What is worth knowing about that address, where anything is: most often that it answers only on the home network. |
+| `clients` | array of [`HandoffClient`](./types-d-h.mdx#type-HandoffClient) | yes | The apps to point a device at the stack with, each with its code. |
+| `issued` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When a code was first issued for them. Absent until one is. |
+| `name` | `string` | yes | Who it is for, as the media server spells their account where it holds one, and as it was asked for otherwise. |
+| `quick_connect` | `boolean` | yes | Whether the media server offers the sign-in by short code, where one account already signed in approves another device. |
+| `reason` | `string` or `null` | no | Why it stands there, where that is not the state itself: why an account that is not there stops it, and what stopped one that failed. In words any surface can show, so it names no command; what to do about it is `remedy`. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal, in which no issue was written down. |
+| `remedy` | [`HandoffRemedy`](./types-d-h.mdx#type-HandoffRemedy) or `null` | no | What there is to do next, where there is anything: named rather than said, so that each surface offers it in its own way. |
+| `sessions` | array of [`HandoffSession`](./types-d-h.mdx#type-HandoffSession) | yes | The devices signed in to the account now, as the media server lists them. |
+| `state` | [`HandoffState`](./types-d-h.mdx#type-HandoffState) | yes | Where it stands. |
+| `steps` | array of `string` | yes | How the person signs in on the new device, one step at a time.<br>Every step is something the person does on their device, in words any surface can show. Asking again afterwards is not one of them: that is `remedy`.<br>Guidance and never an approval. Where the sign-in asks for a short code to be approved from a device they are already signed in on, that approval is theirs: it is the step that proves the person holding the new device is the person the account is for, and a program that took it for them would have proved nothing. |
+
+### `HandoffSession` {#type-HandoffSession}
+
+One device the media server lists as signed in to the account.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `client` | `string` | yes | The app it signed in with. |
+| `device` | `string` | yes | What the device calls itself. |
+| `last_seen` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the media server last heard from it, where it says. |
+
+### `HandoffState` {#type-HandoffState}
+
+Where one person's hand-off stands.
+
+Read from the media server each time rather than remembered, apart from when a code was first issued and which devices were signed in then: whether a device is signed in is the server's to say, and a copy kept here would go on saying it after the person signed out.
+
+One of these:
+
+- `"unprovisioned"`: Nobody by that name holds an account yet, so there is nothing to sign in to. No account is made here. Making one is an invitation, which is where what the person may watch is chosen; an account made on the way to handing over a phone would be one nobody chose anything for.
+- `"ready"`: The account is there and the code was issued by this run.
+- `"pending"`: The code went out on an earlier run and no device of theirs has signed in since. Told apart from `Failed` because nothing has gone wrong: the next step is on the person's device, and until they take it there is nothing to prove.
+- `"connected"`: The media server lists a device signed in to their account now that was not signed in when the code was first given. A phone they already had proves nothing about the one just handed over, so the devices signed in at that moment are not counted.
+- `"failed"`: The hand-off could not go ahead, for the reason given beside it.
+
+### `Handover` {#type-Handover}
+
+Where a finished walkthrough leaves the operator.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `next` | array of [`Next`](./types-i-o.mdx#type-Next) | yes | What to do next, in order. |
+
+### `Hardlink` {#type-Hardlink}
+
+Whether imports are hardlinking or copying — the difference between an import that is free and one that doubles the disk it uses.
+
+One of these:
+
+- `"linking"`: Imports hardlink, as they should.
+- `"copying"`: Imports copy, doubling space and slowing every import.
+- `"unknown"`: It could not be established which.
+
+### `Healed` {#type-Healed}
+
+One item a run acted on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `acts` | array of [`ActTaken`](./types-a-c.mdx#type-ActTaken) | yes | Each act, in the order they were taken. |
+| `release` | `string` | yes | The release, by its name in the client. |
+| `service` | `string` | yes | The curator it was queued with, or the client holding it where none was. |
+| `title` | `string` or `null` | no | The title it was for, where a curator held it. |
+| `why` | `string` | yes | Why it was acted on. |
+
+### `HealingSwitch` {#type-HealingSwitch}
+
+Whether healing acts.
+
+One of these:
+
+- `"on"`: It acts on what has struck out.
+- `"off"`: It only classifies.
+
+### `HealRun` {#type-HealRun}
+
+One run: a pass that could act.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `integer` (uint64, ≥ 0) | yes | When, in seconds since the Unix epoch. |
+| `items` | array of [`Healed`](./types-d-h.mdx#type-Healed) | no | Every item it acted on, or would have. |
+| `rehearsed` | `boolean` | yes | Whether it was a rehearsal, which acted on nothing. |
+
+### `HealthStanding` {#type-HealthStanding}
+
+What the stack amounts to.
+
+Ordered from best to worst, so the worst of several is a `max` and there is no second place to encode the ranking.
+
+One of these:
+
+- `"healthy"`: Nothing is wrong.
+- `"stopped"`: Nothing is running, and that was on purpose.
+- `"unconfigured"`: Nothing is set up.
+- `"advisory"`: Worth knowing, nothing to do.
+- `"degraded"`: Working, with something wrong.
+- `"broken"`: Something is broken.
+- `"critical"`: Something is wrong outside this machine, or data is at risk.
+- `"unknown"`: It could not be established. Never reported as healthy.
+
+### `HealthSummary` {#type-HealthSummary}
+
+The one-line summary, and what it expands to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `affected` | array of [`Affected`](./types-a-c.mdx#type-Affected) | yes | Everything that is wrong, worst first, so the line expands to the affected items and their remedies rather than to a number nobody can act on. |
+| `standing` | [`HealthStanding`](./types-d-h.mdx#type-HealthStanding) | yes | The one word. |
+| `wanting_attention` | `integer` (uint, ≥ 0) | yes | How many things are wrong — root causes, counted once each, so a disk that filled and the nine imports that then failed is one thing and not ten. |
+| `worst` | `string` or `null` | no | The worst thing, named, so the line says something rather than only grading. Absent where nothing is wrong. |
+
+### `Heard` {#type-Heard}
+
+Which service told of an event.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `service` | `string` | yes | The service whose key it presented. |
+
+### `Heartbeat` {#type-Heartbeat}
+
+A heartbeat's interval and grace, and its last check-in.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `every_s` | `integer` (uint64, ≥ 0) | yes | The seconds between the check-ins it expects. |
+| `grace_s` | `integer` (uint64, ≥ 0) | yes | The seconds past its interval it waits before it alarms. |
+| `last_check_in` | `integer` or `null` (uint64, ≥ 0) | no | When it last checked in, in seconds since the Unix epoch, where it ever has. |
+
+### `Held` {#type-Held}
+
+One thing the household holds, as a member is shown it.
+
+What a person recognises and nothing else. There is no file path, no container, no bitrate and no library id: a member deciding what to watch is not choosing a transcode, and a surface handed those would have to decide not to draw them.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backdrop` | `string` or `null` | no | Where its backdrop is served, where it has one. |
+| `door` | [`Pinned`](./types-p.mdx#type-Pinned) or `null` | no | The certificate the door presents, which a client pins, beside any location. |
+| `id` | `string` | yes | The identifier the server tells it apart by, which is what asking to play one of them names. |
+| `medium` | [`Medium`](./types-i-o.mdx#type-Medium) | yes | Which of the kinds this product deals in it is. |
+| `poster` | `string` or `null` | no | Where its poster is served, where it has one. |
+| `stream_from` | `string` or `null` | no | Where it streams from, where it plays. |
+| `title` | `string` | yes | What it is called, in the words the server holds it under. |
+| `unlocated` | [`Obstacle`](./types-i-o.mdx#type-Obstacle) or `null` | no | Why no location is stated, where none is, by the code that names it. |
+| `year` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The year it came out, where the server knows one. Absent rather than guessed: two films share a title far more often than they share a title and a year. |
+
+### `HeldReport` {#type-HeldReport}
+
+What one member can watch, and who they are.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `available` | `boolean` | yes | Whether the shelf could be read at all.<br>An empty shelf and an unread one are different answers, and collapsing them would tell a household they own nothing on the day the media server rebooted. Anything that could not be read is said in `findings` and this goes false. |
+| `findings` | array of [`Obstacle`](./types-i-o.mdx#type-Obstacle) | yes | What stood in the way of reading this shelf, each by the code that names it.<br>Always written, empty or not. A field the schema requires and the document sometimes omits is one a reader has to guess about, and an empty list already says the thing it would say: nothing stood in the way. |
+| `holdings` | array of [`Held`](./types-d-h.mdx#type-Held) | yes | What they hold, newest first. |
+| `id` | `string` | yes | The identifier the media server files them under. |
+| `member` | `string` | yes | The member this was asked for, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+
+### `HistoryReport` {#type-HistoryReport}
+
+Everything lemonfiber changed, most recent first.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `changes` | array of [`ChangeReport`](./types-a-c.mdx#type-ChangeReport) | yes | The changes, newest first. |
+| `horizon` | `string` | yes | How far back the record goes, in the operator's terms.<br>Stated rather than left to be inferred from the oldest entry: a record that has been trimmed and one that has always been short look identical from the entries alone, and only one of them means something is missing. |
+
+### `Holding` {#type-Holding}
+
+One download client, and what became of the limits it was given.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `answer` | [`Answer`](./types-a-c.mdx#type-Answer) | yes | What it said. |
+| `client` | `string` | yes | The client, by the name the stack knows it under. |
+| `pulling` | [`Pulling`](./types-p.mdx#type-Pulling) or `null` | no | Whether it is fetching at all, where a declared cap made that a question.<br>Absent on a stack with no cap rather than assumed to be fetching: asking every client whether it has stopped, on a stack where nothing would ever stop it, is traffic spent on a figure nothing would act on. |
+
+### `HostedCommand` {#type-HostedCommand}
+
+One long-running command, and what stands between it and this machine.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `command` | `string` | yes | How it is typed in a terminal, which is what hosting installs. |
+| `definition` | `string` or `null` | no | The service definition installed for it, where there is one. |
+| `guarantees` | `string` | yes | What it does for as long as it runs, in one sentence. |
+| `missing` | `string` or `null` | no | The program the definition names, where nothing is there any more. |
+| `name` | `string` | yes | lemonfiber's own name for it. |
+| `output` | `string` or `null` | no | Where a hosted run writes the words it would have said on a terminal. |
+| `runs` | `string` or `null` | no | The whole command line that definition runs. |
+| `standing` | [`Hosting`](./types-d-h.mdx#type-Hosting) | yes | What stands between it and the machine. |
+
+### `Hosting` {#type-Hosting}
+
+What stands between one long-running command and the machine.
+
+Written with hyphens because these are the words the operator reads and the requirement names, and a reading that spelled them differently would be a second vocabulary for one set of facts.
+
+One of these:
+
+- `"not-hosted"`: Nothing is installed; it runs only while a terminal holds it.
+- `"hosted"`: Installed, and the manager confirms it is running.
+- `"installed-unverified"`: Installed, and the manager would not say whether it is running.
+- `"stopped"`: Installed, and the manager says it is not running.
+- `"orphaned"`: Installed against a program that is no longer there.
+- `"unsupported"`: This platform has no service manager lemonfiber configures.
+
+### `HostingReport` {#type-HostingReport}
+
+What this machine keeps running on lemonfiber's behalf.
+
+Defaultable so a test can read one out of a `Result` without a branch it can never take: a closure standing in for the impossible arm is a region no passing run enters, and the coverage gate counts those.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `caveat` | `string` or `null` | no | What is true of this manager and worth knowing before it is relied on. |
+| `changed` | [`Changed`](./types-a-c.mdx#type-Changed) or `null` | no | What this run changed, where it was asked to change something. |
+| `commands` | array of [`HostedCommand`](./types-d-h.mdx#type-HostedCommand) | yes | Every long-running command there is, hosted or not. |
+| `instruction` | `string` or `null` | no | What to do instead, where lemonfiber cannot configure this platform. |
+| `manager` | [`Manager`](./types-i-o.mdx#type-Manager) | yes | The service manager this platform has, or the absence of one. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+
+### `HouseholdMember` {#type-HouseholdMember}
+
+One household member: who they are, what they may watch, when they were last seen, and everything they have asked for.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `access` | [`MemberAccess`](./types-i-o.mdx#type-MemberAccess) | yes | What they may watch. |
+| `asking` | [`MemberAsking`](./types-i-o.mdx#type-MemberAsking) or `null` | no | What they may ask for, and what their period has left of it.<br>Absent where the request service holds no account for them, and where it could not be asked — an unread answer is not an unlimited member, and reporting one as the other would tell an operator their quota was never applied. |
+| `claimed` | `boolean` | yes | Whether somebody has set a password on the account. False is an invitation nobody has taken up rather than a member who is not here. |
+| `last_seen` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the media server last saw them. Absent where nobody has ever signed in, which is exactly the unclaimed invitations. |
+| `name` | `string` | yes | The member, by the name their account is held under. |
+| `requests` | array of [`MemberRequest`](./types-i-o.mdx#type-MemberRequest) | yes | What they asked for, newest first. |
+| `standing` | [`MemberStanding`](./types-i-o.mdx#type-MemberStanding) | yes | Where the account stands: an invitation still out or run out, a member who can sign in, or one switched off. |
+| `to_hand_over` | array of `string` | yes | What this member would be told, in the words they would read it in.<br>Everything a household member is owed at the moment of asking and cannot be shown where they ask: what happens to what they ask for, what their period has left and when it makes room, what is still waiting on an answer, and what was refused and why. Written to them rather than about them, in the household's own words, so it can be handed over as it stands.<br>Empty where there is nothing to tell them — a member the request service holds no account for has no standing to report and nothing waiting. |
+
+### `HouseholdRemoval` {#type-HouseholdRemoval}
+
+What removing somebody costs, and what it did.
+
+Read before anything is written: the whole point of the unconfirmed run is that every figure here is knowable without removing anybody.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `asks-through-the-request-service` | `boolean` | yes | Whether the request service holds an account for them at all.<br>False where they never signed in there, which is nothing to revoke rather than a revocation that failed. |
+| `confirmed` | `boolean` | yes | Whether it was carried out, or only described pending confirmation. |
+| `findings` | array of `string` | yes | What could not be done, and anything else worth the operator's attention. |
+| `name` | `string` | yes | The name their account is held under, as the media server spells it rather than as the operator typed it. |
+| `offer` | `string` | yes | The name of this reading, which the removal takes as its yes. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `requests` | `integer` (uint, ≥ 0) | yes | How many of their requests go with them.<br>They are destroyed, not reassigned. The request service removes them by hand so that a title still waiting goes back to being unrequested rather than pointing at nobody — so this is a count of things that will stop existing. |
+| `revoked` | [`Revoked`](./types-q-r.mdx#type-Revoked) | yes | How far it got. |
+| `watch-history` | `string` | yes | What removing them does to their watch history, in the stack's words. |
+
+### `HouseholdReport` {#type-HouseholdReport}
+
+Who is in the household, what each may watch, and what each has asked for.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `allows` | `string` or `null` | no | What that policy allows in a period, in the words a household says it in.<br>Absent where nothing limits the household, which is not the same as a policy that could not be read: that one leaves `Self::policy` absent too. |
+| `available` | `boolean` | yes | Whether the household could be read at all. A false here is why the list is empty, and keeps an unread record from being mistaken for an empty house — the same honesty a trace keeps about a silence it did not hear. |
+| `filtering` | `string` or `null` | no | What the limits on this household are and are not, where anybody carries one.<br>Absent on a household nobody has limited, because there is no claim to be modest about. Present the moment there is one, because a parent who has set a limit is exactly the reader who might take it for a lock. |
+| `findings` | array of [`Obstacle`](./types-i-o.mdx#type-Obstacle) | yes | What could not be read, each by the code that names it. |
+| `members` | array of [`HouseholdMember`](./types-d-h.mdx#type-HouseholdMember) | yes | Everybody the media server holds an account for, in name order — including those who have never asked for anything, and the invitations nobody has taken up yet. |
+| `noted` | array of `string` | yes | What else is worth the operator's attention about the household: who has used their limit, what is waiting on them, what nobody has claimed. Written for the operator alone, so a member's own reading carries none. |
+| `policy` | [`Policy`](./types-p.mdx#type-Policy) or `null` | no | What happens to what the household asks for where nobody chose otherwise for one person. Absent where the request service could not be asked. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+
+{/* end of list */}

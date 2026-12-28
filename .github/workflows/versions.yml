@@ -3,7 +3,9 @@
 #
 # A release's day is over at midnight UTC, and the schedule runs after it: a
 # minor whose first release was published on an earlier day and that has no tag
-# yet is tagged at the head of `main`. A tag that exists is never moved.
+# yet is tagged at the head of `main`. A tag that exists is never moved. A minor
+# newer than the release the lists on the pages are read from waits until they are
+# read from it, since a tag would keep the older lists for good.
 name: versions
 
 on:
@@ -35,6 +37,8 @@ jobs:
           today=$(date -u +%F)
           have=$(gh api "repos/$REPO/git/matching-refs/tags/docs-v" --jq '.[].ref')
           head=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          listed=$(gh api "repos/$REPO/contents/scripts/lemonfiber.toml?ref=$head" --jq .content \
+            | base64 --decode | sed -n 's/^version = "\([0-9]*\.[0-9]*\)\..*"$/\1/p')
           released=$(gh api --paginate repos/lemonfiber/lemonfiber/releases \
             --jq '.[] | select(.draft | not) | select(.tag_name | contains("-") | not) | "\(.tag_name) \(.published_at)"')
           while read -r name published; do
@@ -45,6 +49,10 @@ jobs:
             if [ "${published%%T*}" \> "$today" ] || [ "${published%%T*}" = "$today" ]; then continue; fi
             tag="docs-v$minor"
             case $'\n'"$have"$'\n' in *$'\n'"refs/tags/$tag"$'\n'*) continue ;; esac
+            if [ "$(printf '%s\n%s\n' "$minor" "$listed" | sort -V | head -n1)" != "$minor" ]; then
+              echo "::notice title=Waiting::$tag waits for the lists on the pages, which are read from $listed"
+              continue
+            fi
             gh api "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$head" > /dev/null
             have="$have"$'\n'"refs/tags/$tag"
             echo "::notice title=Tagged::$tag at $head, for $name"

@@ -6,10 +6,146 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised about the manifest that describes what would be started. See [the stack manifest](../../advanced/the-stack-manifest.mdx).
 
-<CodeTable family="STACK" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes STACK */}
+
+## `STACK-1`
+
+**Error.** A run that raises it exits with `5`.
+
+No readable manifest was found where a stack was expected. A stack directory holds a stack.toml describing its services.
+
+**What to do:** Point at a directory containing stack.toml, with lemonfiber --stack-dir \<path\>.
+
+## `STACK-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The manifest is readable and was written for a different version of lemonfiber.
+
+**What to do:** Update lemonfiber, or point at a stack this version reads.
+
+## `STACK-4`
+
+**Error.** A run that raises it exits with `1`.
+
+There is nowhere to write the stack, because no location has been chosen.
+
+**What to do:** Run lemonfiber setup.
+
+## `STACK-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The stack could not be written to disk, so nothing can start. Usually a permission problem or a full disk.
+
+**What to do:** Check the location is writable and has space.
+
+## `STACK-6`
+
+**Error.** A run that raises it exits with `5`.
+
+The manifest parses and contradicts itself: it says things about itself that cannot all be true.
+
+**What to do:** Fix the faults listed under the message. All of them were found in one pass.
+
+## `STACK-7`
+
+**Error.** A run that raises it exits with `5`.
+
+The file is not written in the format a stack.toml uses, so nothing in it has been read. The message names the line the reader stopped on.
+
+**What to do:** Fix the file at the line the message names.
+
+## `STACK-8`
+
+**Error.** A run that raises it exits with `5`.
+
+The file is well formed and declares things in words this version of lemonfiber has no meaning for — usually a stack from a newer lemonfiber, or one with something of its own added. Starting it would quietly leave out whatever was named.
+
+**What to do:** Update lemonfiber, or change the named declarations to ones it knows. Every one of them is listed, found in a single pass.
+
+## `STACK-9`
+
+**Error.** A run that raises it exits with `1`.
+
+The stack names the oldest lemonfiber it works with, and the one running is older. It relies on something this version cannot do, so nothing in it is started rather than started in part. The message names both versions.
+
+**What to do:** Update lemonfiber to the version named, with lemonfiber update self. Or point at a stack this version runs, with lemonfiber --stack-dir \<path\>.
+
+## `STACK-10`
+
+**Error.** A run that raises it exits with `5`.
+
+The stack's manifest files are not laid out as a stack is: a stack.toml whose include list names one file per service under services/, each describing one service. Which services the stack holds cannot be told, so nothing in it was started. A stack that keeps every service in stack.toml itself is refused this way.
+
+**What to do:** Fix the files named under the message. All of them were found in one pass.
+
+## `STACK-11`
+
+**Error.** A run that raises it exits with `1`.
+
+The project lemonfiber generates no longer holds what lemonfiber last wrote there: somebody edited it. A change that has to write the project again would discard that edit, so nothing was changed. The message names the file.
+
+**What to do:** Move the edit into overlay.yml in lemonfiber's configuration directory, which is merged over the project and kept, then run lemonfiber reset to put the project back and make the change again.
+
+## `STACK-12`
+
+**Error.** A run that raises it exits with `1`.
+
+A service kept its state in a volume the container engine holds, and from now on it keeps it in its own directory. The state could not be copied there, so nothing was started: starting it now would start it on nothing and its old state would never be read again. The volume is as it was.
+
+**What to do:** Check the container engine is running and the project directory can be written, then start again. The message names the volume and the directory.
+
+## `STACK-13`
+
+**Error.** A run that raises it exits with `1`.
+
+That agreement was given for a different reading of what a reset would revert: since it was read, an edit or a connection changed. Agreeing to it now would be agreeing to lose something nobody read, so nothing was reverted; the message names what moved.
+
+**What to do:** Read what a reset would revert again, and answer the name it prints.
+
+## `STACK-14`
+
+**Error.** A run that raises it exits with `1`.
+
+A service declares a certificate lemonfiber makes for it before it starts, and that certificate could not be made, or what is kept in its place is not a certificate and its key, or only one of the two is there. Starting the service would start it without the certificate it serves with, so nothing was started.
+
+**What to do:** The message names the service and the file. Where only one of the two is there, or either is not what it should be, move both aside and start again, and lemonfiber makes a new pair.
+
+## `STACK-15`
+
+**Error.** A run that raises it exits with `1`.
+
+The service declares itself fenced or held inside the stack: it runs inside a fence lemonfiber writes beside it, which refuses every connection it opens to a private address or to the host, or, holding it inside the stack, to anything outside the stack's own networks. No fence can be written for it here, so it was not started: starting it unfenced would let it reach what its fence refuses.
+
+**What to do:** The message names why. Where the engine's host was not asked its addresses, check the container engine is running and the fence's image can be fetched, then start again.
+
+## `STACK-16`
+
+**Error.** A run that raises it exits with `1`.
+
+lemonfiber creates every network of the project through the container engine before a start, and keeps one the engine already holds in the shape the project gives it. A network could not be listed, created, or taken away to be created again in that shape, so nothing was started: a service started now would start on a network the project does not describe, or on none.
+
+**What to do:** Check the container engine is running, then start again. The message names the network and why.
+
+## `STACK-17`
+
+**Error.** A run that raises it exits with `1`.
+
+lemonfiber decides which containers a start creates again and takes each away before the start, so the program running the project creates it from the project as written. One could not be taken away, so nothing was started: starting now would leave it running as it was created, outside the fence or on the image the project no longer names.
+
+**What to do:** Check the container engine is running, then start again. The message names the services and why.
+
+## `STACK-18`
+
+**Error.** A run that raises it exits with `1`.
+
+The service declares egress: it reaches outside the machine only through an egress lemonfiber writes beside it, which carries it to the hosts it names and to no other, and it is given no route off the host of its own. No egress can be written for it here, so it was not started: it would start unable to reach what it needs.
+
+**What to do:** The message names why. Where this build's bundle pins no egress image, update lemonfiber to a release whose bundle pins one; where another service holds the egress's name, remove that service, then start again.
+
+{/* end of list */}

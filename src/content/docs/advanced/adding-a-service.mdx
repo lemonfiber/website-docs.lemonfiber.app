@@ -6,8 +6,6 @@ sidebar:
   order: 2
 ---
 
-import Vendored from "../../../components/Vendored.astro";
-
 Adding a service to a stack of your own requires no lemonfiber change and no
 lemonfiber release. It is two data edits in its stack directory.
 
@@ -61,11 +59,30 @@ index the tag named, which is what Compose runs.
 
 This is a Sonarr file from the stack directory lemonfiber's own tests read:
 
-<Vendored
-  repo="lemonfiber"
-  path="crates/lemonfiber-core/tests/fixtures/somebody-elses-stack/services/sonarr.toml"
-  lang="toml"
-/>
+{/* list: example */}
+
+```toml
+[[service]]
+id           = "sonarr"
+name         = "Sonarr"
+profile      = "tv"
+image        = "linuxserver/sonarr"
+tag          = "4.0.10"
+digest = "sha256:abababababababababababababababababababababababababababababababab"
+port         = 8989
+listens      = 8989
+bind         = "loopback"
+criticality  = "core"
+license      = "GPL-3.0-only"
+upstream     = "https://github.com/Sonarr/Sonarr"
+last_release = "2026-01-01"
+describes    = "Watches for series and files them into the library."
+without_it   = "Nothing files series; you move the downloads yourself."
+reaches      = "television metadata providers"
+asks_for     = "Reads series, season and episode information for what this operator's library holds."
+```
+
+{/* end of list */}
 
 ## What is checked
 

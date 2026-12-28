@@ -1,0 +1,1216 @@
+---
+title: "Payload types, A to C"
+topic: build
+description: Every type a payload is built from whose name starts with A to C, field by field.
+sidebar:
+  order: 10
+---
+
+Every type a payload is built from, by name. [The payload reference](./reference.mdx)
+maps each `kind` to the type its `data` is, and says how to read these.
+
+{/* list: types a-c */}
+
+### `Act` {#type-Act}
+
+One of the three acts a run takes on an item that struck out.
+
+One of these:
+
+- `"remove"`: Drop the download from its client.
+- `"blocklist"`: Keep its release from being grabbed again.
+- `"search"`: Search for the title again.
+
+### `Action` {#type-Action}
+
+What an undo does.
+
+Tagged by what it does rather than by the field it sits in, so a reader parsing one branches on a word rather than on which keys are present.
+
+One of these:
+
+- `does: "remove"`: Remove the resource that was created.
+  - `id`, `string`: The identifier to remove.
+  - `resource`, `string`: The kind of resource.
+- `does: "restore"`: Restore a value, or remove it where there was none before (`None`).
+  - `key`, `string`: The setting to restore.
+  - `value`, `string` or `null`, optional: What to restore it to, or `None` to remove it.
+  - `wrote`, `string`: What lemonfiber put there, which has to still be there for putting the old value back to be putting anything back. Carried so that a reversal can ask whether it is undoing its own work. Without it a reversal knows only what it would like the setting to say, and a setting the operator has since chosen for themselves reads exactly like one nobody has touched.
+- `does: "delete"`: Remove a path that was created.
+  - `path`, `string`: The path to remove.
+- `does: "withdraw"`: Take a region lemonfiber wrote back out of the file it was written into. Only where the region is still what was written. One that was edited since, or whose markers were, is somebody else's work now, and is left exactly as it is.
+  - `key`, `string`: The same file beneath the stack directory, as the record of what lemonfiber materialised names it.
+  - `owner`, `string`: Whose region it is, as its markers name it.
+  - `path`, `string`: The file the region is in.
+  - `written`, `integer` (uint32, ≥ 0): The checksum of what was written between the markers, which has to still be what is there for taking it out to be taking out lemonfiber's own work.
+- `does: "rewind"`: Write a file back to what it held before lemonfiber wrote over it. Only where it still holds what was written. One written since is somebody else's work now, and is left exactly as it is.
+  - `path`, `string`: The file to write back.
+  - `previous`, `string`: What to write back into it.
+  - `written`, `integer` (uint32, ≥ 0): The checksum of what lemonfiber wrote, which has to still be what is there for writing the old text back to be undoing lemonfiber's own work.
+- `does: "reseed"`: Write the value the secret store holds of a plugin's minted secret back into a starting file, where the shipped file puts the placeholder. Only where it still holds what was written. One written since is somebody else's work now, and is left exactly as it is.
+  - `path`, `string`: The file to write back.
+  - `plugin`, `string`: The plugin the secret is of.
+  - `secret`, `string`: The secret, by its id.
+  - `written`, `integer` (uint32, ≥ 0): The checksum of what lemonfiber wrote, which has to still be what is there.
+- `does: "move-back"`: Move a service's state back to where it was. Only where nothing has taken its old place, and only from where it was moved to.
+  - `from`, `string`: Where it goes back to.
+  - `to`, `string`: Where it is now.
+- `does: "rename-back"`: Move a value in the environment file back to the key it was under. Only where the key it is under now holds a value and the one it goes back to holds none.
+  - `from`, `string`: The key it goes back to.
+  - `to`, `string`: The key it is under now.
+- `does: "keep-copy"`: Keep the copy of a volume where it is: the volume was never changed, so nothing is put back.
+  - `to`, `string`: Where the copy is.
+  - `volume`, `string`: The volume it was copied from.
+- `does: "repin"`: Pin a service back to the version it was standing on. The one reversal nothing in this product carries out. Which version runs is decided by the materialised stack and by what Compose was told to start, and a reversal of settings and files reaches neither — so this is worked out, reported, and left for the operator rather than attempted.
+  - `current`, `string`: The version this run moved it to, which has to still be the one running for putting the old one back to be putting anything back.
+  - `previous`, `string`: The version to put back.
+- `does: "reconfigure"`: Put one field of a service's own resource back to what it held. The only reversal that needs the service itself: the value lives inside it, and nothing on the host can write it. A reversal that cannot reach the service says so rather than reporting the field restored.
+  - `field`, `string`: The field to put back.
+  - `id`, `string`: The identifier to change.
+  - `resource`, `string`: The kind of resource.
+  - `value`, `string` or `null`, optional: What to put back, or `None` where it held nothing.
+- `does: "revoke"`: Revoke the key a mint made.
+  - `name`, `string`: The key's name.
+- `does: "reinstate"`: Make a revoked key good again. Worked out so the record of a revoke has a reversal to name, and never carried out: a key is revoked because something should stop holding it, and reinstating it would hand back what the revoke took away. Whatever still needs a key is minted a new one.
+  - `name`, `string`: The key's name.
+- `does: "revoke-device"`: Revoke the device key a registration made.
+  - `name`, `string`: The device key's name.
+- `does: "reinstate-device"`: Make a revoked device key good again. Worked out so the record of a revoke has a reversal to name, and never carried out, for the reason `Action::Reinstate` never is.
+  - `name`, `string`: The device key's name.
+- `does: "push-endpoint"`: Leave a push endpoint as it stands. Worked out so the record of a registration or a removal has a reversal to name, and never carried out: only the phone holds what a registration is made from.
+  - `name`, `string`: The endpoint's name.
+- `does: "let-in"`: Leave a device a member let in as it stands. Worked out so the record of an approval has a reversal to name, and never carried out: the device holds its own session at the media server.
+  - `member`, `string`: The member, by the name they are known by.
+- `does: "resettle"`: Put a setting in the settings store back to what it held.
+  - `filed`, `string` or `null`, optional: The environment file's setting it goes back to, where it was moved out of one.
+  - `name`, `string`: The setting's name.
+  - `recorded`, `string` or `null`, optional: What lemonfiber recorded, which has to still be there.
+  - `value`, `string` or `null`, optional: What to put back, or `None` to clear it.
+- `does: "regrab"`: Ask a curator to grab a release again by its fingerprint and lift its blocklist entry.
+  - `kind`, [`VideoKind`](./types-t-z.mdx#type-VideoKind): The kind of media the curator files it as.
+  - `release`, `string`: The release's fingerprint.
+  - `title`, `integer` (int64): The curator's id for the title.
+- `does: "unask"`: Ask a curator to remove what a member asked it for, and take the ask the core keeps for it off the household list; nothing where the curator held some of it before.
+  - `kept`, `string`: The ask the core keeps for it, by its reference.
+  - `reference`, `string`: The curator's reference for it.
+  - `unit`, [`Unit`](./types-t-z.mdx#type-Unit): What was asked for.
+  - `whole`, `boolean`: Whether the curator held none of it before.
+- `does: "regrant"`: Give a grant back to a plugin, or end one it was given.
+  - `give`, `boolean`: Whether to give it, rather than end it.
+  - `grant`, [`PluginGrant`](./types-p.mdx#type-PluginGrant): The grant, by the setting the credential is held under.
+  - `plugin`, `string`: The plugin the grant is of.
+- `does: "rehold"`: Put a secret in the secret store back to the value it held.
+  - `earlier`, `string` or `null`, optional: The fingerprint of the value to put back, or `None` to forget it.
+  - `filed`, `string` or `null`, optional: The environment file's setting it goes back to, where it was moved out of one.
+  - `kept`, `string` or `null`, optional: The fingerprint of what lemonfiber kept, which has to still be there.
+  - `name`, `string`: The secret's name.
+- `does: "unreplaced"`: Leave the media server's internal certificate as it is. Worked out so the record of a replacement has a reversal to name, and never carried out: the certificate is put back only by replacing it again.
+  - `service`, `string`: The media server's service.
+- `does: "unmoved"`: Leave one of lemonfiber's own guards on its plugin. Worked out so the record of the move has a reversal to name, and never carried out: the release that moved the guard moves it for good.
+  - `service`, `string`: The stack's own service the guard's plugin took the place of.
+- `does: "run"`: Start a service again, or stop it again.
+  - `running`, `boolean`: Whether it is left running.
+  - `service`, `string`: The service.
+- `does: "unsynced"`: Leave a curator as a quality sync left it. Worked out so the record of a sync has a reversal to name, and never carried out: a curator is put back by syncing it again.
+  - `curator`, `string`: The curator, by name.
+- `does: "leave"`: Leave the operator's overlay as it is. Worked out so the record of a change to it has a reversal to name, and never carried out: lemonfiber does not write the operator's own file.
+  - `path`, `string`: The overlay.
+
+### `Active` {#type-Active}
+
+One download still coming down when a reduction was asked for.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | What it is, as the client names it. |
+| `progress` | `integer` (uint8, ≥ 0, ≤ 255) | yes | How far along, from zero to a hundred. |
+| `protocol` | `string` | yes | Which client has it. |
+
+### `ActOutcome` {#type-ActOutcome}
+
+What became of one act.
+
+One of these:
+
+- `"done"`: It was done.
+- `"would"`: It would have been done; the run was a rehearsal.
+- `"refused"`: It was not done.
+- `"fell-back"`: Something weaker was done in its place.
+
+### `ActTaken` {#type-ActTaken}
+
+One act as a run took it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `act` | [`Act`](./types-a-c.mdx#type-Act) | yes | The act. |
+| `instead` | [`Act`](./types-a-c.mdx#type-Act) or `null` | no | What was done in its place, where something weaker was. |
+| `outcome` | [`ActOutcome`](./types-a-c.mdx#type-ActOutcome) | yes | What became of it. |
+| `why` | `string` or `null` | no | Why, where it was refused or fell back. |
+
+### `Address` {#type-Address}
+
+Where the front door is reached, and what is worth knowing about the address.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `caution` | `string` or `null` | no | What is worth knowing about the address itself, where anything is. Absent for one that keeps working on its own. |
+| `url` | `string` | yes | The whole address, as it would be typed or followed. |
+
+### `Admitted` {#type-Admitted}
+
+A session opened, and the moment it stops being one.
+
+The ending is carried rather than left for a client to work out, because a client that guessed would be a second opinion about who is admitted — and the two would disagree on the day somebody's clock is wrong.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `member` | `string` or `null` | no | The household member this session is for, where it is a member's.<br>Absent is the operator, which is the whole of the discriminator. A second field naming which kind of person this is could disagree with this one, and the day they disagreed a client would have to choose which to believe. |
+| `name` | `string` or `null` | no | The member's display name as the media server holds it, where it is a member's. |
+| `token` | `string` | yes | The secret this session is carried by, sent in the header the per-run token is. |
+| `until` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it stops being one. |
+
+### `AdoptReport` {#type-AdoptReport}
+
+What adopting a setup already here came to, or would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `back_up` | array of `string` | yes | The host paths those services keep their data in, so a backup can be taken of exactly the right thing. |
+| `backed_up` | `string` or `null` | no | Where the capture of those paths was written, once one has been taken.<br>Absent on a rehearsal, which captures nothing, and absent where the setup mounted nothing worth capturing. Present on an adoption that went through, because an operator told a backup was taken is owed the path to it. |
+| `project` | `string` or `null` | no | The project lemonfiber would manage, where exactly one could be adopted. |
+| `refusal` | `string` or `null` | no | Why nothing was done, where nothing was. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `stance` | [`Stance`](./types-s.mdx#type-Stance) | yes | Where the act stands. |
+| `upgrades` | array of [`CarryingReport`](./types-a-c.mdx#type-CarryingReport) | yes | The services whose databases a newer version would upgrade, and whose data therefore has to be backed up before anything opens it. |
+
+### `Affected` {#type-Affected}
+
+One thing that is wrong, as the expanded summary lists it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `acknowledged` | `boolean` | no | Whether the operator has acknowledged it by declining its fix. It still stands and is still counted. |
+| `check` | `string` | yes | The check that raised it. |
+| `downstream` | array of `string` | yes | What is also wrong because of this, counted with it rather than again. |
+| `exit` | `integer` or `null` (int32) | no | How the service it is about exited, where it has and the engine said.<br>The technical half of what happened, kept out of the summary so the plain words lead, and here for whoever wants the code. |
+| `meaning` | `string` | yes | What it costs the operator. The line expands to items an operator can act on, and an item that states only the event leaves the judgement it was supposed to save them. |
+| `onset` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When the stack first saw it wrong since it last saw it right, in whole seconds since the epoch.<br>The condition's own stamp, kept between runs, so every surface that reports the check names the same moment and a restart does not make an old fault new. |
+| `remedies` | array of `string` | yes | What to do about it, most likely first. |
+| `severity` | [`ProblemSeverity`](./types-p.mdx#type-ProblemSeverity) | yes | How bad it is. |
+| `summary` | `string` | yes | What is wrong, in one line. |
+
+### `Airing` {#type-Airing}
+
+A programme in a channel's guide.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `certificate` | `string` or `null` | no | Its certificate, as the server holds it, where it has one. |
+| `ends` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it ends. |
+| `starts` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it starts. |
+| `title` | `string` | yes | What it is called. |
+
+### `Alert` {#type-Alert}
+
+One interruption: what happened, which way, and how much it matters.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `affected` | array of `string` | yes | Every check this alert speaks for, the first being `Self::check`. More than one where the same event was grouped across several services. |
+| `check` | `string` | yes | The check this came from, so an alert and its condition cannot drift apart. Where several were grouped, the first of them. |
+| `exit` | `integer` or `null` (int32) | no | How the service it is about exited, where it has and the engine said; where several were grouped, how the first of them did.<br>The technical half of what happened, kept out of the summary so the plain words lead, and here for whoever wants the code. |
+| `id` | `string` or `null` | no | What names this alert rather than this event: the same on an onset and on the resolution that ends it, and different the next time the same thing goes wrong — the check and which recurrence of it this is.<br>So a client can close what it opened without comparing sentences. Absent on an alert recorded before alerts carried one. |
+| `kind` | `string` | yes | What kind of event it is, shared by every instance of it. |
+| `meaning` | `string` | yes | What it costs the operator, which is the half between the event and the fix. "The tunnel dropped" and "restart the gateway" leave whoever reads them to work out for themselves whether anything leaked. |
+| `moment` | [`Moment`](./types-i-o.mdx#type-Moment) | yes | Which way it went. |
+| `notification` | `"problem"` or `"completion"` or `"update"` or `"backup"` or `"request"` or `"member"` or `"ready"` | no | Which of the closed list of notification kinds this alert is, so a client can offer a switch for it. A problem on an alert recorded before alerts carried one. |
+| `remedies` | array of `string` | yes | What to do about it, most likely first. An alert that says what happened and not what to do is a notification, which is a different and worse thing. |
+| `severity` | [`ProblemSeverity`](./types-p.mdx#type-ProblemSeverity) | yes | How much it matters. A resolution takes the severity of what resolved, because "the critical thing is over" is itself worth the attention the critical thing had. |
+| `summary` | `string` | yes | What happened, in the words the condition was raised with. |
+
+### `AlertReport` {#type-AlertReport}
+
+What the operator will be told about, and what changing it came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `changed` | `boolean` | yes | Whether this call changed the answer. |
+| `exceptions` | array of [`ExceptionReport`](./types-d-h.mdx#type-ExceptionReport) | yes | Events set apart from the preset, quietest name first. |
+| `kinds` | array of [`NotificationKind`](./types-i-o.mdx#type-NotificationKind) | yes | The notification kinds this stack raises as it is configured, so a client offers a switch for each of those and for nothing else. |
+| `means` | `string` | yes | What that preset means, in the operator's terms. |
+| `preset` | `string` | yes | The preset in force for events with no exception of their own. |
+| `rehearsed` | `boolean` | yes | Whether it only reported what it would have written. |
+
+### `Answer` {#type-Answer}
+
+How one download client answered about the limits on it.
+
+One of these:
+
+- `answered: "held"`: It answered, in both directions.
+  - `down`, [`BandwidthHeld`](./types-a-c.mdx#type-BandwidthHeld): What became of the download limit.
+  - `period`, [`Period`](./types-p.mdx#type-Period) or `null`, optional: Which side of the household's day it says it is on, where it keeps the hours itself.
+  - `up`, [`BandwidthHeld`](./types-a-c.mdx#type-BandwidthHeld): And of the upload one.
+- `answered: "silent"`: It did not answer, and this is what it said. Its own line rather than an absence, because a client nobody could reach is a client whose limits are unknown, and an unknown limit rendered as no limit is the report reading better than the stack is.
+  - `said`, `string`: What went wrong, in the words of whatever refused.
+
+### `Apis` {#type-Apis}
+
+The published file says nothing more about it.
+
+It is `string` or array of `string`.
+
+### `ApprovalReport` {#type-ApprovalReport}
+
+What a member's approval of the code another device shows came to, in the household's words alone: never the code, a token or a session.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `approved` | `boolean` | yes | Whether the device may play now on the member's own account. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+
+### `Askable` {#type-Askable}
+
+One title a member's search found.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `by` | `string` or `null` | no | Its artist or author, where it is music or books and one is known. |
+| `cover` | `string` or `null` | no | Where its cover is published, where it is music or books and has one. |
+| `found` | `string` or `null` | no | The token vouching that this member's search offered it, for their ask to hand back, where the core could sign one. |
+| `id` | `string` | yes | The id it is asked for by. |
+| `kind` | [`TitleKind`](./types-t-z.mdx#type-TitleKind) | yes | Whether it is a series, a film, music or books. |
+| `stands` | [`Stands`](./types-s.mdx#type-Stands) | yes | Where it stands in the house. |
+| `title` | `string` | yes | What it is called. |
+| `unit` | [`TitleUnit`](./types-t-z.mdx#type-TitleUnit) or `null` | no | What it is within music or books, and nothing for a series or a film. |
+| `year` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The year it came out, where that is known. |
+
+### `AskableKind` {#type-AskableKind}
+
+One kind a member may ask for now, with the units it is asked for in.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | [`TitleKind`](./types-t-z.mdx#type-TitleKind) | yes | The kind. |
+| `units` | array of [`TitleUnit`](./types-t-z.mdx#type-TitleUnit) | yes | The units a title of it is asked for in, none for series and films. |
+
+### `AskableKindsReport` {#type-AskableKindsReport}
+
+Which kinds a member may ask for now.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kinds` | array of [`AskableKind`](./types-a-c.mdx#type-AskableKind) | yes | Each kind they may ask for now, series first. |
+| `member` | `string` | yes | The member asked about, by the name they are known by. |
+
+### `AskableReport` {#type-AskableReport}
+
+One page of what a member's search found, under their limits.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `approval` | `string` | yes | Whether what they ask for waits for whoever runs the house, as one sentence. |
+| `asking` | [`MemberAsking`](./types-i-o.mdx#type-MemberAsking) | yes | What the member may ask for: what their period allows and has left of each kind. |
+| `kinds` | array of [`TitleKind`](./types-t-z.mdx#type-TitleKind) | yes | The kinds of title the house can fetch now, which are the kinds searched. |
+| `member` | `string` | yes | The member the search was made for, by the name they are known by. |
+| `next` | `string` or `null` | no | Where the next page begins, absent on the last. |
+| `term` | `string` | yes | The words searched for, trimmed. |
+| `titles` | array of [`Askable`](./types-a-c.mdx#type-Askable) | yes | The titles on this page, in the order they were found. |
+
+### `AskedReport` {#type-AskedReport}
+
+What asking for one title came to, or would come to under a rehearsal.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | [`TitleKind`](./types-t-z.mdx#type-TitleKind) | yes | Whether it is a series, a film, music or books. |
+| `leaves` | [`LeftAfter`](./types-i-o.mdx#type-LeftAfter) | yes | What is left of the member's allowance once it is counted. |
+| `member` | `string` | yes | The member it was asked for, by the name they are known by. |
+| `outcome` | [`Became`](./types-a-c.mdx#type-Became) | yes | What it came to. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+| `released` | `boolean` | yes | Whether the title has come out yet. One that has not is asked for, and arrives once it is out. |
+| `request` | `string` or `null` | no | The reference the ask is named by on the household list, where the core keeps it. |
+| `said` | `string` | yes | All of it, in one household sentence. |
+| `seasons` | array of `integer` (uint32, ≥ 0) | yes | The seasons asked for, none for a film, music or books. |
+| `title` | `string` | yes | The id of the title asked for. |
+| `unit` | [`TitleUnit`](./types-t-z.mdx#type-TitleUnit) or `null` | no | What it is within music or books, and nothing for a series or a film. |
+
+### `AskingStanding` {#type-AskingStanding}
+
+Where one member stands against what a period allows them.
+
+Four, and the one worth having is the middle: somebody told only when they have run out has been told too late to do anything but wait, which is the answer this whole feature exists to avoid handing anybody.
+
+One of these:
+
+- `"unlimited"`: Nothing is counted against them.
+- `"within-quota"`: There is room, and comfortably.
+- `"near-quota"`: A fifth of the period's limit or less is left, and at least one of it.
+- `"quota-exhausted"`: Nothing is left, so the next thing they ask for is refused as they ask.
+
+### `Asserted` {#type-Asserted}
+
+One assertion that is not a probe, and what its recording came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | What a verdict is reported against. |
+| `kind` | [`Assertion`](./types-a-c.mdx#type-Assertion) | yes | Which of the two it is. |
+| `says` | `string` | yes | What it establishes, in one line. |
+| `service` | `string` | yes | The service it asks. |
+| `verdict` | [`PluginVerdict`](./types-p.mdx#type-PluginVerdict) | yes | What the recording said about it. |
+
+### `Assertion` {#type-Assertion}
+
+Which kind of assertion a verdict is about.
+
+A probe is reported against the capability it demonstrates and is not here. These two are, because neither belongs to a capability: one gates the install of this plugin and the other is a row in a register that runs every day afterwards.
+
+One of these:
+
+- `"proof"`: What must hold before this plugin is installed.
+- `"check"`: A check this plugin adds to the doctor's register.
+
+### `Assessment` {#type-Assessment}
+
+Whether a pass could assess drift — whether it had the record of what lemonfiber last wrote to compare against.
+
+One of these:
+
+- `"assessed"`: The expected-state record was read, or genuinely absent as on a first seed, so each connection was judged against it.
+- `"unassessable"`: The expected-state record was there but could not be read — lost. Drift could not be judged this pass, and re-baselining from the current state is offered.
+
+### `Automation` {#type-Automation}
+
+One automation this stack runs.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | [`AutomationKind`](./types-a-c.mdx#type-AutomationKind) | yes | What it does. |
+| `name` | `string` | yes | What runs it, by the service id it runs under. |
+| `proof` | [`Proof`](./types-p.mdx#type-Proof) | yes | Whether it works. |
+
+### `AutomationKind` {#type-AutomationKind}
+
+What an automation does.
+
+One of these:
+
+- `"cross-seed"`: Seeding what is already held to other trackers.
+- `"announce"`: Grabbing a release from an announce line as it is announced.
+- `"quality-sync"`: Holding each curator's quality profiles to the preset chosen.
+- `"cleanup"`: Clearing the library of what nobody watches.
+- `"playback-stats"`: Counting what is played.
+- `"metrics"`: Carrying the stack's metrics to a target.
+
+### `AutomationsReport` {#type-AutomationsReport}
+
+Each automation this stack runs, and none it does not.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `automations` | array of [`Automation`](./types-a-c.mdx#type-Automation) | yes | Each automation, by its kind, its name and its proof. |
+
+### `Awaiting` {#type-Awaiting}
+
+What an operation with no bound on it is waiting for.
+
+A case rather than a sentence, so what an operation is waiting for is a value something can be asked about. The words are built from it in one place below; a phrase carried here instead would be a phrase every later surface had to parse back into the fact it came from.
+
+One of these:
+
+- `"downloads"`: Everything still coming down has finished arriving.
+- `"images"`: A form's images have come down the line.
+
+### `BackupManifest` {#type-BackupManifest}
+
+The record written inside an archive, and read back to decide a restore.
+
+Everything a restore needs to know before it overwrites anything: what made the archive, when, what data root it was taken against, what it covers, whether it is sensitive, and the contents to list. Round-trips through JSON so the same value the capture wrote is the value the restore reads.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `created_at` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it was taken. |
+| `data_root` | `string` | yes | The data root it was taken against, to notice a restore to a different one. |
+| `members` | array of [`Member`](./types-i-o.mdx#type-Member) | yes | What is inside, for a listing shown before anything is overwritten. |
+| `product_version` | `string` | yes | The lemonfiber version that wrote it, checked against the one restoring. |
+| `schema` | `integer` (uint32, ≥ 0) | yes | The archive format, checked before anything inside is trusted. |
+| `scope` | [`Scope`](./types-s.mdx#type-Scope) | yes | What it covers. |
+| `sensitive` | `boolean` | yes | Whether it carries credentials, and so must be handled as sensitive. |
+
+### `BackupReport` {#type-BackupReport}
+
+What a capture produced.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `pace` | [`Pace`](./types-p.mdx#type-Pace) | yes | What the capture moved, against what a capture is meant to stay inside.<br>Read off the room check that already ran, so saying it costs nothing: the trees were walked to decide whether the archive would fit, and this is the same number put to a second use. |
+| `path` | `string` | yes | Where the archive was written, or — on a run that only said what it would capture — where it would have gone. |
+| `pruned` | array of `string` | yes | The older backups retention pruned, oldest first — or would prune. |
+| `rehearsed` | `boolean` | yes | Whether this run only said what it would capture.<br>A flag rather than a second shape, because every other field means the same thing either way: a capture is settled before it is written — the room is measured, the manifest described, the name and the path derived, and retention worked out — so what a rehearsal reports is what a real run would report, with the one write left out. What changes is the tense a surface says it in. |
+| `scope` | [`Scope`](./types-s.mdx#type-Scope) | yes | What the backup covers. |
+| `sensitive` | `boolean` | yes | Whether it carries credentials, and so must be handled as sensitive. |
+
+### `BandwidthHeld` {#type-BandwidthHeld}
+
+One direction on one client: what it was asked for, took, and is doing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `accepted` | `integer` or `null` (uint64, ≥ 0) | no | What it reports as in force. |
+| `asked` | `integer` or `null` (uint64, ≥ 0) | no | What it was asked to hold to, in bytes a second, where anything was. |
+| `moving` | `integer` or `null` (uint64, ≥ 0) | no | What it is moving right now, where it reported a figure. |
+| `verdict` | [`BandwidthVerdict`](./types-a-c.mdx#type-BandwidthVerdict) | yes | What that adds up to. |
+
+### `BandwidthReading` {#type-BandwidthReading}
+
+One direction's limit, as declared and as it comes to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `limit` | [`Limit`](./types-i-o.mdx#type-Limit) | yes | The limit as it was expressed. |
+| `resolved` | [`Resolved`](./types-q-r.mdx#type-Resolved) | yes | What it comes to against the measured line. |
+| `says` | `string` | yes | The limit and the line it was measured against, in one sentence.<br>Carried rather than left to each surface, so the rule that a share is never shown without the figure it is a share of is kept in one place instead of three. |
+
+### `BandwidthVerdict` {#type-BandwidthVerdict}
+
+What became of one limit, in one direction, on one client.
+
+One of these:
+
+- `"unasked"`: Nothing was asked for, so there is nothing to hold to.
+- `"nothing-to-limit"`: This client has no such direction to limit at all. Apart from a limit that was ignored, and deliberately: a Usenet client does not upload, so an upload limit on one is not a setting it refused.
+- `"holding"`: It took the limit and is inside it.
+- `"ignored"`: It reports a figure other than the one it was given.
+- `"overrunning"`: It reports the right figure and is moving faster than it.
+
+### `Based` {#type-Based}
+
+What a service says its image is built on, and what this build makes of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `image` | `string` | yes | The upstream image, as the manifest names it. |
+| `release` | `string` | yes | The upstream's release, as the manifest names it. |
+
+With it, one of these:
+
+- `basis: "recorded"`: The build of every platform's image is recorded as starting from it.
+  - `digests`, array of `string`: The digest of the upstream image each build is recorded as starting from.
+- `basis: "unproven"`: The build provenance could not be asked for.
+  - `why`, `string`: What stopped it being asked for.
+- `basis: "refused"`: The build of some platform's image is not recorded as starting from it.
+  - `why`, `string`: What each such build is recorded as starting from.
+
+### `Became` {#type-Became}
+
+What asking for a title came to.
+
+One of these:
+
+- `"asked"`: Asked for, and on its way without anybody saying yes first.
+- `"waiting"`: Asked for, and waiting for whoever runs the house to say yes.
+- `"on-its-way"`: Somebody already asked for it, so nothing new was asked for.
+
+### `BesideReport` {#type-BesideReport}
+
+What standing lemonfiber beside an existing setup came to, or would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ports` | array of [`MovedReport`](./types-i-o.mdx#type-MovedReport) | yes | Where each service would listen instead, lowest original port first. |
+| `refusal` | `string` or `null` | no | Why nothing was written, where nothing was. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `stance` | [`Stance`](./types-s.mdx#type-Stance) | yes | Where the act stands. |
+| `written` | `string` or `null` | no | The settings file the moves were recorded in. |
+
+### `Beyond` {#type-Beyond}
+
+A repair that has run out of chances, and where to go instead.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `check` | `string` | yes | The check whose fault has outlasted every attempt at it. |
+| `remedy` | [`Remedy`](./types-q-r.mdx#type-Remedy) | yes | What to do about it now that lemonfiber has stopped offering to. |
+
+### `BookUnit` {#type-BookUnit}
+
+What a member asks a curator of books for.
+
+One of these:
+
+- `"book"`: One book: a work.
+- `"author"`: A whole author: every book, and those that come later.
+- `"series"`: A series: every book of it, and those that come later.
+
+### `BootOutcome` {#type-BootOutcome}
+
+What a run at boot came to.
+
+One of these:
+
+- `"passed"`: The stack came back, tunnel and forwarded port included.
+- `"failed"`: The stack, or its tunnel, did not come back.
+- `"waiting-for-install"`: The rest came back, and a part waits for its install from this build.
+
+### `BootReport` {#type-BootReport}
+
+When this machine last started, what the run after it came to, and how long the stack has failed to come back.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `booted_at` | `integer` or `null` (uint64, ≥ 0) | no | When this machine last started, in seconds since the Unix epoch, where it says. |
+| `declined` | `string` or `null` | no | Why a run after that start started nothing, where one did. |
+| `failed_boots` | `integer` or `null` (uint32, ≥ 0) | no | How many starts it has failed to come back after since then. |
+| `failing_since` | `integer` or `null` (uint64, ≥ 0) | no | Since when the stack has failed to come back, in seconds since the Unix epoch. |
+| `last_verified` | [`BootVerification`](./types-a-c.mdx#type-BootVerification) or `null` | no | The newest verification kept against any start. |
+| `verified` | [`BootVerification`](./types-a-c.mdx#type-BootVerification) or `null` | no | The verification kept against that start, where one ran after it. |
+
+### `BootTunnel` {#type-BootTunnel}
+
+Whether the tunnel came back with the stack.
+
+One of these:
+
+- `state: "held"`: Its checks passed.
+- `state: "not-established"`: A check of it failed.
+  - `said`, `string`: Which, in the stack's words.
+- `state: "not-checked"`: Nothing checked it: the stack runs no tunnel, did not come up, or could not be read.
+
+### `BootVerification` {#type-BootVerification}
+
+What one run at boot that reached the stack came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `against` | `integer` or `null` (uint64, ≥ 0) | no | When the machine started that the run came after, where it said. |
+| `at` | `integer` (uint64, ≥ 0) | yes | When the run finished. |
+| `not_back` | array of `string` | no | Each service that did not come back. |
+| `outcome` | [`BootOutcome`](./types-a-c.mdx#type-BootOutcome) | yes | What it came to. |
+| `port` | [`Forwarded`](./types-d-h.mdx#type-Forwarded) or `null` | no | The forwarded port before the start and after it, where the stack forwards one. |
+| `said` | `string` or `null` | no | The sentence the run raised, where it raised one. |
+| `tunnel` | [`BootTunnel`](./types-a-c.mdx#type-BootTunnel) | yes | Whether the tunnel came back with the stack. |
+
+### `Bundle` {#type-Bundle}
+
+What a support request said: what a bundle holds, and where it is if it exists.
+
+One record with an absent path rather than two shapes, because the two answers are the same answer at two moments: both list what goes in the file and say how large it is, and only one of them has a file to point at. A caller reads whether there is a path to know which it has.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | How large the file is, or would be. |
+| `contents` | [`Contents`](./types-a-c.mdx#type-Contents) | yes | Everything it holds, gathered, redacted and read back. |
+| `path` | `string` or `null` | no | Where it was written, or nothing where a run that writes nothing described it. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `would_go` | `string` or `null` | no | Where it would be written, on the run that only describes one.<br>The other half of what a description is for. What goes in the file and how large it is answer whether to make it; where it lands answers where to find it, and an operator deciding at a shell needs both at the one moment the answer can still change what they do. Resolved by the same function the run that writes resolves it with, so the path shown and the path written are one.<br>Absent on a run that wrote one — `path` is then where it went — and absent on a machine that would not say where lemonfiber keeps its own files, which is the one destination of the three that needs that answer. |
+
+### `Caller` {#type-Caller}
+
+Who is calling.
+
+One of these:
+
+- `as: "operator"`: The operator, on a session opened with the machine's password.
+- `as: "member"`: A household member, on a session of their own.
+  - `id`, `string`: The id the media server files them under.
+- `as: "key"`: A program, on a key the operator or a member minted for it.
+  - `name`, `string`: The key's name.
+  - `scope`, `string`: What it admits: `read`, `act` or `member:<name>`.
+
+### `Calling` {#type-Calling}
+
+What the session or key a request carried came to.
+
+One of these:
+
+- `standing: "known"`: Somebody this run admits.
+  - `caller`, [`Caller`](./types-a-c.mdx#type-Caller): Who they are.
+- `standing: "nobody"`: Nobody this run admits.
+- `standing: "unconfirmed"`: A member the media server could not be asked about.
+- `standing: "held"`: A key held back by too many wrong answers.
+  - `retry_after`, `integer` (uint64, ≥ 0): How many whole seconds are left to wait.
+- `standing: "exposed"`: A key that crossed a network in the clear.
+
+### `Candidate` {#type-Candidate}
+
+One completed download, and what reclaiming it would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `bytes` | `integer` (uint64, ≥ 0) | yes | What it occupies. |
+| `consequence` | `string` or `null` | no | What removing it costs, where it costs anything. |
+| `name` | `string` | yes | What both sides call it. |
+| `standing` | [`SeedingStanding`](./types-s.mdx#type-SeedingStanding) | yes | Where it stands. |
+
+### `Cap` {#type-Cap}
+
+A monthly allowance, and what to do at the end of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `exceeded` | [`WhenExceeded`](./types-t-z.mdx#type-WhenExceeded) | yes | What happens when it is reached, chosen when the cap was declared. |
+| `monthly` | `integer` (uint64, ≥ 0) | yes | The allowance, in bytes. |
+
+### `Capabilities` {#type-Capabilities}
+
+Every capability this stack has, by the path its request is served at.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capabilities` | map of [`CapabilityState`](./types-a-c.mdx#type-CapabilityState) | yes | What each comes to for the credential that asked. A request this stack does not have is absent rather than listed as anything. |
+| `scope` | [`CredentialScope`](./types-a-c.mdx#type-CredentialScope) | yes | Whose credential asked. |
+| `stack` | `string` or `null` | no | The stack's own identifier, the one pairing material carries, to every credential alike: what tells two credentials apart from two stacks. Never the address or the certificate, which re-pairing exists to change. Absent only where this machine has nowhere to keep one. |
+
+### `CapabilityState` {#type-CapabilityState}
+
+What one capability comes to for the credential that asked.
+
+One of these:
+
+- `"available"`: This stack can do it, and this credential may.
+- `"unconfigured"`: The stack has it, and a setting this machine has switched off has to be turned back on first.
+- `"unpermitted"`: The stack has it, and this credential may not ask for it.
+
+### `Capacity` {#type-Capacity}
+
+What the line was measured to carry.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `down` | `integer` (uint64, ≥ 0) | yes | Bytes a second down. |
+| `source` | [`Source`](./types-s.mdx#type-Source) | yes | Where the figure came from. |
+| `taken` | `integer` (uint64, ≥ 0) | yes | When it was taken, in seconds since the epoch. |
+| `through_tunnel` | `boolean` | yes | Whether the path it was measured over goes through the VPN tunnel. |
+| `up` | `integer` (uint64, ≥ 0) | yes | Bytes a second up.<br>Measured apart from the download, because a home connection is asymmetric and a single figure for both would make every upload share far larger than the operator meant. |
+
+### `CarryingReport` {#type-CarryingReport}
+
+What adopting one existing service would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `backup_first` | `boolean` | yes | Whether its database must be backed up before lemonfiber opens it. |
+| `because` | `string` | yes | What that means for this service's data, in the operator's terms. |
+| `existing` | `string` | yes | The version standing here now. |
+| `ours` | `string` | yes | The version lemonfiber pins. |
+| `refused` | `boolean` | yes | Whether lemonfiber will not do this at all. |
+| `service` | `string` | yes | The service, by the name lemonfiber runs it under. |
+| `verdict` | `string` | yes | Which of the two is the later, in one word. |
+
+### `CataloguedPlugin` {#type-CataloguedPlugin}
+
+One plugin the catalogue offers.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `description` | `string` | yes | What it does, in its author's words. |
+| `id` | `string` | yes | The plugin's id, which is the name it is installed by. |
+| `installed` | [`InstalledVersion`](./types-i-o.mdx#type-InstalledVersion) or `null` | no | The version installed on this machine. Absent where it is not installed. |
+| `name` | `string` | yes | What it calls itself. |
+| `version` | `string` | yes | The version the catalogue reviewed. |
+| `without_it` | `string` | yes | What the household is without it. |
+
+### `CataloguedService` {#type-CataloguedService}
+
+What one service is for, as the stack declares it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `criticality` | [`Criticality`](./types-a-c.mdx#type-Criticality) | yes | How much its absence matters. |
+| `describes` | `string` | yes | What it does for the operator, in plain language. |
+| `id` | `string` | yes | The service's id, which is also its Compose service name. |
+| `name` | `string` | yes | What it is called in front of an operator. |
+| `without_it` | `string` | yes | What going without it costs.<br>Carried beside the description rather than left to a separate question, because the pair is what turns an inventory into a judgement: knowing that Bazarr finds subtitles says nothing about whether its being down matters. |
+
+### `CatalogueFailure` {#type-CatalogueFailure}
+
+Why the catalogue's index was not read.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | The problem code an install by name would be refused with. |
+| `summary` | `string` | yes | What went wrong, in one line. |
+
+### `CatalogueReport` {#type-CatalogueReport}
+
+What this stack holds, and what it used to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `removed` | array of [`RemovedService`](./types-q-r.mdx#type-RemovedService) | yes | The services this stack has dropped, in the order it records them.<br>Empty for a stack that has never dropped anything, which is a different thing from a stack that keeps no record — and told apart by the fact that a stack keeping no record cannot be read as having dropped something it did. |
+| `services` | array of [`CataloguedService`](./types-a-c.mdx#type-CataloguedService) | yes | The services, in the order the stack declares them.<br>Every service the manifest holds rather than the ones some form would start: what a service is for is the question being asked, and an answer narrowed to what is running would leave the operator unable to ask about the one they are deciding whether to run. |
+
+### `Cause` {#type-Cause}
+
+One thing that could be behind a symptom, and how to tell it from the others.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `because` | `string` | yes | What is wrong. |
+| `fix` | `string` | yes | What to do about it. |
+| `tell` | `string` | yes | How to tell this cause from the others under the same symptom. |
+
+### `CertificateReport` {#type-CertificateReport}
+
+What asking for the certificate to be replaced came to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `consequence` | `string` | yes | What replacing it means for every phone already paired. |
+| `fingerprint` | `string` or `null` | no | What a phone would pin now: the new certificate where it was replaced, the one kept where it was not, and nothing where none has been made. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done.<br>Said in a field of its own so that a rehearsal is never told from the real run by its wording alone. |
+| `replaced` | `boolean` | yes | Whether it was replaced. Unconfirmed, it is not, and what replacing it costs is what is said. |
+
+### `Changed` {#type-Changed}
+
+What one run of this command did to the machine.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `installed` | `boolean` | yes | Whether it installed it, rather than took it back. |
+| `name` | `string` | yes | The command it acted on. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal, in which case nothing above happened. |
+| `started` | `boolean` | yes | Whether it started the command, which only installing does. |
+| `touched` | array of `string` | yes | Everything it wrote or removed, so nothing goes unnamed in either direction. |
+
+### `ChangelogState` {#type-ChangelogState}
+
+Whether the record describes what this build could have shipped.
+
+The three the specification names, and the distinction between the last two is the one worth keeping: being behind the tags is a lag, and contradicting them is a fault.
+
+One of these:
+
+- `"current"`: The record holds this build's release, and claims nothing later.
+- `"pending"`: This build's release has no notes yet, which is where a tag leaves things.
+- `"stale"`: The record and what this build could have shipped disagree.
+
+### `ChangeReport` {#type-ChangeReport}
+
+One change lemonfiber made, and whether it could be put back.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `alongside` | `integer` (uint, ≥ 0) | yes | How many changes that one operation made, this one among them.<br>An operation is the unit an operator agreed to, and undoing half of one leaves a machine in a state nobody chose — so what a single line would take with it is on the line rather than left to be counted off the list. |
+| `at` | [`Instant`](./types-i-o.mdx#type-Instant) | yes | When it was made, in whole seconds since the Unix epoch.<br>`0` means the clock was unreadable when the change was written, not that it was made at the epoch: it is how a machine whose clock would not answer stamps a change. Two changes both stamped `0` were not made at the same moment, and a reader showing it as a date in 1970 would be inventing one. |
+| `because` | `string` or `null` | no | Why it could not go further, where it could not. |
+| `did` | `string` | yes | What it did, in the operator's terms. |
+| `instead` | `string` or `null` | no | What to do instead, where there is something. |
+| `operation` | `string` | yes | The operation that made it — a seed, a reconfigure, an applied fix — so a history reads as what happened rather than as bare diffs. |
+| `reversal` | [`ChangeReversal`](./types-a-c.mdx#type-ChangeReversal) | yes | How far it could be put back. |
+| `target` | `string` | yes | What it was made to. |
+
+### `ChangeReversal` {#type-ChangeReversal}
+
+How far a change can be put back.
+
+Published as the closed set it is, rather than as a word a reader has to trust will be one of three: a surface that lays out a history branches on it, and a set the contract names is one a generated reader can match exhaustively.
+
+One of these:
+
+- `"whole"`: It can be put back exactly.
+- `"partial"`: Some of it can, and the rest is stated rather than attempted.
+- `"none"`: None of it can.
+
+### `Channel` {#type-Channel}
+
+One live TV channel, as one member's account may watch it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The identifier the server tells it apart by. |
+| `name` | `string` | yes | What it is called. |
+| `now` | [`Programme`](./types-p.mdx#type-Programme) or `null` | no | The programme on it now, where the server knows one. |
+| `number` | `string` or `null` | no | Its number, where it has one. |
+
+### `ChannelsReport` {#type-ChannelsReport}
+
+The live TV channels one member may watch, each with the programme on it now.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `channels` | array of [`Channel`](./types-a-c.mdx#type-Channel) | yes | Each channel their own account may watch whose programme now is within their limits. Empty where their account may not watch live TV. |
+| `id` | `string` | yes | The identifier the media server files them under. |
+| `member` | `string` | yes | The member this was asked for, by the name they are known by. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal: what would have happened, with none of it done. |
+
+### `Choosable` {#type-Choosable}
+
+One value a setting accepts.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | map of array of `string` | yes | The values of other settings under which it is a choice: each setting with the values it has to hold one of, and none where it always is. |
+| `open` | `boolean` | yes | Whether it is a choice now. |
+| `value` | `string` | yes | The value. |
+
+### `Chosen` {#type-Chosen}
+
+How the front door came to be the one it is.
+
+One of these:
+
+- `chosen: "derived"`: Worked out from what the stack declares, which is what a stack whose operator has named nothing answers.
+- `chosen: "named"`: Named by the operator, by the id the stack declares it under, and it is the door.
+  - `door`, `string`
+- `chosen: "refused"`: Named by the operator and refused. The worked-out door stands, and this carries what was named and why it is not it.
+  - `door`, [`Refusal`](./types-q-r.mdx#type-Refusal)
+
+### `Claimed` {#type-Claimed}
+
+Everything a plugin's source says, and what this build makes of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `against` | [`PluginEvidence`](./types-p.mdx#type-PluginEvidence) | yes | What every verdict in this report was reached against. |
+| `capabilities` | array of [`Claiming`](./types-a-c.mdx#type-Claiming) | yes | What its services declare they can do. |
+| `checks` | array of [`Asserted`](./types-a-c.mdx#type-Asserted) | yes | The checks it contributes, against the recordings they name.<br>Reported and never counted against the install. A contributed check reports on a running stack rather than gating one, so a check that its own recording refuses is a check doing its job on a machine in the state it was recorded in — which is a different fact from a claim its recordings refute. |
+| `contributions` | array of [`Contributed`](./types-a-c.mdx#type-Contributed) | yes | What it adds to lemonfiber's own registers. |
+| `extension_points_version` | `integer` (uint32, ≥ 0) | yes | The extension points generation it was held to. |
+| `id` | `string` | yes | The plugin's id. |
+| `installable` | `boolean` | yes | Whether this plugin would be installed as it stands.<br>Carried rather than left for a reader to work out. It is one rule over two of the fields above, and a consumer deciding it for itself would be a second copy of that rule — free to disagree with the exit status this same answer produces. |
+| `name` | `string` | yes | Its human-facing name. |
+| `proofs` | array of [`Asserted`](./types-a-c.mdx#type-Asserted) | yes | What must hold before it is installed, against the recordings it ships. |
+| `refusals` | array of [`Violation`](./types-t-z.mdx#type-Violation) | yes | Everything the two published vocabularies refuse, in one pass. |
+| `version` | `string` | yes | The author's own version of it. |
+| `vocabulary_version` | `integer` (uint32, ≥ 0) | yes | The capability vocabulary generation it was held to.<br>Carried for the reason every other read under this word carries one: an author comparing what they were refused for with what they read needs to know whether the difference is their manifest or this build. |
+
+### `Claiming` {#type-Claiming}
+
+One capability a plugin's service declares, and what this build makes of it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `filling` | [`Filling`](./types-d-h.mdx#type-Filling) or `null` | no | What asking for it would come to, or nothing where nothing can ask.<br>A namespaced capability has no answer here rather than an empty one: nothing consumes it, which is what inert means, and reporting it as unfilled would be describing a gap where there is a design. |
+| `name` | `string` | yes | The capability's name. |
+| `own` | `boolean` | yes | Whether it is this plugin's own rather than one from the core vocabulary. |
+| `probes` | array of [`ProbeRan`](./types-p.mdx#type-ProbeRan) | yes | Every probe the claim binds, in the order the vocabulary declares them. |
+| `service` | `string` | yes | The service declaring it. |
+| `shown` | [`Shown`](./types-s.mdx#type-Shown) | yes | How far the claim has been shown. |
+
+### `Code` {#type-Code}
+
+A stable identifier for a kind of problem.
+
+Stability is the whole point: an operator who searches for a code should find the same answer a year later. Every code is declared in the error crate's `codes` module, and a code is never recycled.
+
+It is `string`.
+
+### `Coming` {#type-Coming}
+
+One download still coming down when the removal was asked for.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | What it is, as the client names it. |
+| `progress` | `integer` (uint8, ≥ 0, ≤ 255) | yes | How far along, from zero to a hundred. |
+
+### `Condition` {#type-Condition}
+
+What a whole set of services amounts to.
+
+One of these:
+
+- `"inactive"`: Nothing is running.
+- `"degraded"`: Running, with at least one service in a state that wants attention.
+- `"partial"`: Some services are up and others are not.
+- `"active"`: Everything expected is up and answering.
+
+### `ConfigChange` {#type-ConfigChange}
+
+The difference between the configuration in force and the one proposed.
+
+One setting, because one call changes one setting. What makes it a diff rather than a value is `from`: an operator deciding whether to go ahead is deciding between two things, and a report that showed only the new one would be asking them to remember the old one correctly.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `cost` | [`Cost`](./types-a-c.mdx#type-Cost) | yes | Whether applying it is cheap or consequential. |
+| `from` | `string` or `null` | no | What it holds now, withheld where it is a credential, and absent where the setting holds nothing yet. |
+| `key` | `string` | yes | The setting the change names. |
+| `to` | `string` | yes | What it would hold, withheld the same way. |
+
+### `ConfigReport` {#type-ConfigReport}
+
+The answer to a configuration command.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `changed` | `boolean` | yes | Whether this command changed, or would change, a setting. |
+| `consequence` | `string` or `null` | no | What this change costs, where making it decides something with a consequence — moving the library, turning port forwarding off, or naming a front door. Stated for a change that is only staged as well as one that landed, since the moment before it happens is the moment it is worth reading. Absent for a read, and for a change to a setting nobody catalogued a cost for. |
+| `decisions` | array of [`DecisionReport`](./types-d-h.mdx#type-DecisionReport) | yes | Every answer setup writes, in the catalogue's order, whether or not anything holds it. Never a value: a value is read where it is held, withheld there as it is. |
+| `rehearsed` | `boolean` | yes | Whether this was a rehearsal, so a change that `changed` reports was one that would be made rather than one that was. |
+| `review` | [`Review`](./types-q-r.mdx#type-Review) or `null` | no | The difference between the configuration in force and the one proposed, and where that proposal stands: applied, staged for a confirmation, turned away, or nothing to do. Absent for a read, which proposes nothing. |
+| `settings` | array of [`SettingReport`](./types-s.mdx#type-SettingReport) | yes | The settings asked about — one for a lookup, all of them for a listing. |
+| `unmanaged` | array of [`UnmanagedReport`](./types-t-z.mdx#type-UnmanagedReport) | yes | Each area the operator declared unmanaged, in the order written, with what it covers now. Empty where nothing is declared. An area and a reason are the operator's own text, to be shown as plain text. |
+| `unmanaged_more` | `integer` (uint, ≥ 0) | yes | How many declared areas `unmanaged` leaves out for being too many. |
+
+### `ConflictReport` {#type-ConflictReport}
+
+A port lemonfiber wants for a service that something else already answers on.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `held_by` | `string` | yes | The project already holding it. |
+| `port` | `integer` (uint16, ≥ 0, ≤ 65535) | yes | The host port both want. |
+| `wanted_by` | `string` | yes | The lemonfiber service that would publish it. |
+
+### `Conformed` {#type-Conformed}
+
+What a plugin's recordings say about the contracts its adapters speak.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `cases` | array of [`Judged`](./types-i-o.mdx#type-Judged) | yes | Every case of every contract an adapter speaks, as its recording answered it. |
+| `conforms` | `boolean` | yes | Whether nothing is refused and every case passed. |
+| `id` | `string` | yes | The plugin's id. |
+| `refusals` | array of [`Violation`](./types-t-z.mdx#type-Violation) | yes | Everything the manifest is refused for, which no recording can make up for. |
+
+### `Consumption` {#type-Consumption}
+
+One line of the accounting.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `category` | [`SpaceCategory`](./types-s.mdx#type-SpaceCategory) | yes | What it is about. |
+| `reclaim` | [`Reclaim`](./types-q-r.mdx#type-Reclaim) | yes | What getting it back would cost. |
+| `tally` | [`Tally`](./types-t-z.mdx#type-Tally) | yes | What it occupies, counted both ways. |
+
+### `Contents` {#type-Contents}
+
+Everything gathered for a bundle, and everything that could not be.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `missing` | array of `string` | yes | What could not be collected, named.<br>Named rather than passed over: a bundle from a machine whose diagnostics will not run is exactly the bundle worth having, and a gap nobody mentions reads as an absence of trouble rather than as an absence of information. |
+| `pieces` | array of [`Piece`](./types-p.mdx#type-Piece) | yes | The files, in the order a reader would want them. |
+| `taken` | [`Taken`](./types-t-z.mdx#type-Taken) | yes | Where and when it came from. |
+| `terms` | [`Terms`](./types-t-z.mdx#type-Terms) | yes | How it was made, and what its operator chose. |
+
+### `Contributed` {#type-Contributed}
+
+One row a plugin adds to a register lemonfiber already runs.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | `string` | yes | The point it is made at. |
+| `for` | `string` or `null` | no | The check a remedy is for, where this is one. |
+| `id` | `string` | yes | The identity it holds, namespaced with the plugin's id. |
+| `says` | `string` | yes | What it says, in one line. |
+
+### `Contribution` {#type-Contribution}
+
+A row in a register lemonfiber already runs.
+
+The fields beyond `at` and `id` are the row its point declares, and the point is published — so the required set, the optional set, the closed sets and the bounds are read from `extension-points.json` rather than restated here. What this type fixes is that a contribution is declared in this block and nowhere else, and that it carries nothing outside the union of the rows the published points take.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `string` or `null` | no | What to do, in the imperative. |
+| `at` | `string` | yes | A point the build publishes. One it does not is refused by name. |
+| `category` | `string` or `null` | no | Which family a check is narrowed to. |
+| `detail` | `string` or `null` | no | The technical half of a remedy, which must not lead. |
+| `expect` | [`Expect`](./types-d-h.mdx#type-Expect) or `null` | no | What the answer must be. |
+| `expected` | array of [`PluginExpectedFailure`](./types-p.mdx#type-PluginExpectedFailure) | no | Recordings the check fails on, each with the constraint that fails there and why. |
+| `fixture` | `string` or `null` | no | The recorded response the check is proved against. |
+| `for` | `string` or `null` | no | The check a remedy is for, which must be one this same plugin declared. |
+| `id` | `string` | yes | Namespaced with the declaring plugin's id, always. |
+| `request` | [`PluginRequest`](./types-p.mdx#type-PluginRequest) or `null` | no | Method and path on the plugin's own service.<br>There is no field for a host, so a check cannot be pointed at another service, at the machine, or off it. A plugin wanting to say something about a service it did not install is asking to speak for somebody else's software. |
+| `service` | `string` or `null` | no | Which service the finding is about. Defaults to the plugin's own. |
+| `timeout_s` | `integer` or `null` (uint32, ≥ 0) | no | How long a check may run, within the bounds the point declares. |
+| `title` | `string` or `null` | no | The one-line summary of what was checked. |
+| `why` | `string` or `null` | no | Why this is worth checking. |
+
+### `CopiedScope` {#type-CopiedScope}
+
+What a running copy copies, as its reading names it.
+
+One of these:
+
+- `scope: "whole_stack"`: Every service's configuration, plus lemonfiber's own and the stack.
+- `scope: "service"`: One named service's configuration alone.
+  - `name`, `string`: The service whose configuration it copies.
+- `scope: "existing"`: An existing setup's own configuration.
+  - `project`, `string` or `null`, optional: The Compose project it copies, to the operator alone.
+  - `trees`, array of [`Tree`](./types-t-z.mdx#type-Tree) or `null`, optional: The host trees it copies, to the operator alone.
+
+### `CopyingReport` {#type-CopyingReport}
+
+The backup or restore running on this machine now, or none.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `running` | [`RunningCopy`](./types-q-r.mdx#type-RunningCopy) or `null` | no | The copy running now, or none. |
+
+### `CopyWhat` {#type-CopyWhat}
+
+Whether a copy is a backup or a restore.
+
+One of these:
+
+- `"backup"`: A backup, writing an archive.
+- `"restore"`: A restore, writing an archive back.
+
+### `Cost` {#type-Cost}
+
+What changing a decision costs.
+
+One of these:
+
+- `"cheap"`: Applied with a restart of the services it affects, and nothing else moves.
+- `"consequential"`: Said and confirmed before it is applied: it may move data, invalidate library paths, or take a service away.
+
+### `Counted` {#type-Counted}
+
+One of the two counts the request service keeps, and what it has left.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `limit` | `integer` or `null` (uint32, ≥ 0) | no | How many the period allows. Absent where nothing limits them, which is a different answer from a limit of nought. |
+| `period` | `string` or `null` | no | How long the period is, in the words a household says it in — absent where the count runs from the beginning rather than over a window. |
+| `remaining` | `integer` or `null` (uint32, ≥ 0) | no | How many more they may ask for. Absent where nothing limits them. |
+| `used` | `integer` (uint32, ≥ 0) | yes | How many the period has already counted against them. |
+
+### `Coverage` {#type-Coverage}
+
+How much of a traced series is here, season by season — the aggregate that turns a single furthest stage into an answer about the whole. The counts are of parts someone asked for; what nobody asked for is reported beside them, never folded in.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `have` | `integer` (uint, ≥ 0) | yes | How many wanted parts are here, across every season. |
+| `seasons` | array of [`SeasonCoverage`](./types-s.mdx#type-SeasonCoverage) | yes | Each season, in order. |
+| `unmonitored` | `integer` (uint, ≥ 0) | yes | How many parts nobody asked for, across every season. |
+| `wanted` | `integer` (uint, ≥ 0) | yes | How many parts were asked for, across every season. |
+
+### `CoveredKind` {#type-CoveredKind}
+
+What a thing a declaration covers is, read off where it was found.
+
+Never off its name, since a stack may name a service `config`: one area can cover a service, a file and a setting at once, each listed as what it is.
+
+One of these:
+
+- `"service"`: A service the stack runs, which is not seeded and is observed rather than wired.
+- `"path"`: A file lemonfiber writes, which is not written on any run.
+- `"setting"`: A setting, which `config set` refuses with the operator's reason.
+
+### `CoveredReport` {#type-CoveredReport}
+
+One thing a declaration covers.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | [`CoveredKind`](./types-a-c.mdx#type-CoveredKind) | yes | What it is. |
+| `name` | `string` | yes | Its name: a service's id, a file's place in the stack or the project, or a setting's key. |
+
+### `Covers` {#type-Covers}
+
+What a monitor lemonfiber provisions covers, which its tag names.
+
+One of these:
+
+- A service of the stack, by its id.
+  - `service`, `string`
+- A household-facing entry point, by the id of the service it is.
+  - `entry-point`, `string`
+- A job the stack runs on a schedule, by its id.
+  - `job`, `string`
+
+### `CredentialGranted` {#type-CredentialGranted}
+
+A credential of another service granted to a third-party plugin, named by the setting it is held under and never by its value.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `at` | [`Instant`](./types-i-o.mdx#type-Instant) or `null` | no | When the operator approved it, where the record says. |
+| `credential` | `string` | yes | The setting the credential is held under, as the inventory names it. |
+| `for` | `string` | yes | The capability of the plugin's own it was granted to fill. |
+| `of` | `string` | yes | The service whose credential it is. |
+| `plugin` | `string` | yes | The plugin it is granted to. |
+
+### `CredentialHeld` {#type-CredentialHeld}
+
+One credential, described without being disclosed.
+
+There is deliberately no value here, and no field a value could be put in later without the change being visible in review.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `advisory` | `string` or `null` | no | What is worth saying about this one, where anything is. |
+| `consumers` | array of `string` | yes | Everything that authenticates with it. Named individually, because a consumer left off this list is a consumer a rotation would silently strand. |
+| `fingerprint` | `string` or `null` | no | A short likeness of the value, for telling two copies apart in a report.<br>Absent where there is no value to take one of. Never reversible and never a proof — see `fingerprint`. |
+| `from` | [`ValueOrigin`](./types-t-z.mdx#type-ValueOrigin) | yes | Whose line it is: the stack's own, or an installed plugin's, named.<br>A different question from who produced it. A plugin's secret is minted by the service it belongs to like any other, and what the operator needs to know as well is that the service is one a plugin brought. |
+| `location` | `string` | yes | Where the value lives, as a path or a description of one. |
+| `name` | `string` | yes | What it is, in the operator's words — `Media server administrator password`. |
+| `origin` | [`Origin`](./types-i-o.mdx#type-Origin) | yes | Who produced it. |
+| `setting` | `string` | yes | The setting it is recorded under, which is a name and never a value. |
+| `state` | [`CredentialState`](./types-a-c.mdx#type-CredentialState) | yes | Where it stands. |
+
+### `CredentialReach` {#type-CredentialReach}
+
+How far a rotation reached one consumer.
+
+One of these:
+
+- `reach: "updated"`: It now holds the replacement.
+- `reach: "pending"`: It will hold the replacement once one more thing happens, and that thing is named. A consumer reading the value out of a container's environment has it fixed at the moment the container was created, so recording a new one is only half of reaching it.
+  - `detail`, `string`: What still has to happen, written as the command that does it.
+- `reach: "failed"`: It could not be updated. Named rather than dropped, because a consumer left holding the old value is the failure this list exists to surface.
+  - `detail`, `string`: Why it could not be.
+
+### `CredentialRevoked` {#type-CredentialRevoked}
+
+What revoking one grant came to, or would come to.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `agreement` | `string` | yes | The name this reading goes by, which the revoke takes as its yes. |
+| `ended` | `boolean` | yes | Whether the grant was ended, rather than read or rehearsed. |
+| `grant` | [`CredentialGranted`](./types-a-c.mdx#type-CredentialGranted) | yes | The grant it ends. |
+| `restarts` | array of `string` | yes | The plugin's services that read the credential, restarted once it is withdrawn. |
+| `unrestarted` | `string` or `null` | no | Why its services did not restart, where they did not. |
+
+### `CredentialScope` {#type-CredentialScope}
+
+Whose credential asked, as a client is told it.
+
+Said rather than left to be inferred from which requests are permitted: a client guessing a member from a missing read would guess wrong the day that read moves.
+
+One of these:
+
+- `"operator"`: The operator: the password's session, or the token printed at this machine.
+- `"read"`: A key that reads and acts on nothing.
+- `"act"`: A key that reads, and calls the actions the contract publishes for a key.
+- `"member"`: A household member: their own session, or a key scoped to them.
+
+### `CredentialState` {#type-CredentialState}
+
+Where a credential stands, as far as lemonfiber can tell without spending it.
+
+Six states rather than a boolean because the operator's next move differs for each: an absent credential is one to supply, a stale one is one to prove, an invalid one is one to replace, and the two rotation states exist so a run interrupted half-way through a replacement is legible rather than mysterious.
+
+One of these:
+
+- `"absent"`: Required by what this stack runs, and not supplied.
+- `"active"`: Present, and proven against the service it authenticates to.
+- `"stale"`: Present, and never proven — or not proven since it was last written.
+- `"invalid"`: Present, and refused by the service the last time it was offered.
+- `"rotating"`: A replacement is being proven; the existing value is still the one in force.
+- `"superseded"`: Replaced. What is left is the old value, waiting to be destroyed.
+
+### `Criticality` {#type-Criticality}
+
+How much a service's absence costs.
+
+Serialisable as well as readable, because it reaches an operator: a status report that says a service is down without saying whether that matters leaves them to guess, and the manifest already holds the answer.
+
+One of these:
+
+- `"critical"`: Its failure has consequences outside the machine.
+- `"core"`: The form does not work without it.
+- `"important"`: The form works, badly.
+- `"enhancing"`: Makes things better.
+- `"optional"`: Nice to have.
+
+{/* end of list */}

@@ -6,9 +6,6 @@ sidebar:
   order: 3
 ---
 
-import Manifest from "../../../components/Manifest.astro";
-import Vendored from "../../../components/Vendored.astro";
-
 A plugin is one `plugin.toml` at the root of its repository or directory. A
 source declaring two plugins is refused.
 
@@ -44,18 +41,778 @@ lists everything that was wrong with it.
 
 ## Every field
 
-<Manifest schemas={["plugin-manifest.schema.json"]} prefix="manifest-" />
+{/* list: manifest plugin-manifest.schema.json manifest- */}
+
+### `PluginManifest` {#manifest-PluginManifest}
+
+A whole plugin manifest.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ask` | array of [`PluginAsk`](#manifest-PluginAsk) | no | The capabilities its services ask for. |
+| `claim` | array of [`Claim`](#manifest-Claim) | no | The core capabilities this plugin claims, and the probes each is shown by. |
+| `contribution` | array of [`Contribution`](#manifest-Contribution) | no | The rows it adds at the points lemonfiber publishes. |
+| `override` | array of [`Override`](#manifest-Override) | no | Every bundled thing it will change. |
+| `plugin` | [`Plugin`](#manifest-Plugin) | yes | Who the plugin is, and where it came from. |
+| `proof` | array of [`Proof`](#manifest-Proof) | no | What must hold before it is installed. |
+| `reach` | array of [`PluginReach`](#manifest-PluginReach) | no | What stops working where the operator refuses a host its recipes reach, in its author's words. |
+| `recipe` | array of [`Recipe`](#manifest-Recipe) | no | The ordered calls that configure what it installed. |
+| `requires` | [`Requires`](#manifest-Requires) or `null` | no | What the plugin needs of lemonfiber. |
+| `schema_version` | `integer` (uint32, ≥ 0) | yes | The manifest format generation. |
+| `secret` | array of [`Secret`](#manifest-Secret) | no | Every value it will hold. |
+| `service` | array of [`PluginService`](#manifest-PluginService) | no | What runs. One or more.<br>More than one because a plugin is often a thing and the thing beside it: Plex and the reader of its watch history are one install and one uninstall to an operator, and are two containers on two tiers with two criticalities. A format permitting one forces the author of the pair to choose the wider tier for both halves, or to publish two plugins an operator has to keep in step by hand. |
+| `wiring` | array of [`Wiring`](#manifest-Wiring) | no | How the stack's own proxy and dashboard reach its services. One each, at most. |
+
+### `Apis` {#manifest-Apis}
+
+The published file says nothing more about it.
+
+It is `string` or array of `string`.
+
+### `Capture` {#manifest-Capture}
+
+A value taken out of an answer.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | Where in the answer it is read from: an expectation key, or `header.<name>`. |
+| `name` | `string` | yes | What the value is called, for a later call to name. |
+| `origin` | [`PluginValueOrigin`](#manifest-PluginValueOrigin) | yes | Whose value it is: the service in this stack or the host outside it that answered. |
+
+### `Claim` {#manifest-Claim}
+
+The core capability a plugin claims, and the probes it is demonstrated by.
+
+The vocabulary owns what must be shown; this owns where to ask. A capability is one contract with many claimants, each answering at a path of its own, so the published probe declares the question and the statuses that answer it, and the binding declares the method, the path and the recorded response.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capability` | `string` | yes | A core name, which must also appear in the service's `provides`. |
+| `probe` | array of [`ClaimProbe`](#manifest-ClaimProbe) | no | One binding per probe the capability declares. Every one of them, exactly once. |
+
+### `ClaimProbe` {#manifest-ClaimProbe}
+
+One probe of a claimed capability, bound to a request on this plugin's service or, where the vocabulary declares the probe a run, to a run of its image's own program.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `expect` | [`Expect`](#manifest-Expect) | yes | What the answer must be, within what the probe permits. |
+| `fixture` | `string` | yes | The recorded response.<br>Required here where it is optional on a proof: a claim nobody can demonstrate without owning the service is a claim the catalogue's own checks cannot make. |
+| `id` | `string` | yes | Names a probe the capability declares. |
+| `request` | [`PluginRequest`](#manifest-PluginRequest) or `null` | no | Method and path on this plugin's own service. Exactly one of this and `run`, and this where the vocabulary declares the probe a request. |
+| `run` | [`PluginRun`](#manifest-PluginRun) or `null` | no | Arguments to the image's own entrypoint, run with no network. Exactly one of this and `request`, and this where the vocabulary declares the probe a run. |
+
+### `Contribution` {#manifest-Contribution}
+
+A row in a register lemonfiber already runs.
+
+The fields beyond `at` and `id` are the row its point declares, and the point is published — so the required set, the optional set, the closed sets and the bounds are read from `extension-points.json` rather than restated here. What this type fixes is that a contribution is declared in this block and nowhere else, and that it carries nothing outside the union of the rows the published points take.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `action` | `string` or `null` | no | What to do, in the imperative. |
+| `at` | `string` | yes | A point the build publishes. One it does not is refused by name. |
+| `category` | `string` or `null` | no | Which family a check is narrowed to. |
+| `detail` | `string` or `null` | no | The technical half of a remedy, which must not lead. |
+| `expect` | [`Expect`](#manifest-Expect) or `null` | no | What the answer must be. |
+| `expected` | array of [`PluginExpectedFailure`](#manifest-PluginExpectedFailure) | no | Recordings the check fails on, each with the constraint that fails there and why. |
+| `fixture` | `string` or `null` | no | The recorded response the check is proved against. |
+| `for` | `string` or `null` | no | The check a remedy is for, which must be one this same plugin declared. |
+| `id` | `string` | yes | Namespaced with the declaring plugin's id, always. |
+| `request` | [`PluginRequest`](#manifest-PluginRequest) or `null` | no | Method and path on the plugin's own service.<br>There is no field for a host, so a check cannot be pointed at another service, at the machine, or off it. A plugin wanting to say something about a service it did not install is asking to speak for somebody else's software. |
+| `service` | `string` or `null` | no | Which service the finding is about. Defaults to the plugin's own. |
+| `timeout_s` | `integer` or `null` (uint32, ≥ 0) | no | How long a check may run, within the bounds the point declares. |
+| `title` | `string` or `null` | no | The one-line summary of what was checked. |
+| `why` | `string` or `null` | no | Why this is worth checking. |
+
+### `Expect` {#manifest-Expect}
+
+What the answer has to be.
+
+A status is a claim about the network path rather than about the service: Docker publishes a port by putting a proxy in front of it, and that proxy accepts a connection before knowing whether anything inside is listening. So a status alone is not evidence — except for a refusal or a redirect to HTTPS, answers no port proxy produces.
+
+A key of the four key-wise constraints is a place rather than a name. A plain name is a top-level member, and one beginning with `/` is a JSON Pointer, extended with a step that picks an entry of a list by a field it holds. A flat name was enough while every service answered a flat object, and the only thing it could say about a service that nests its payload was that the envelope was there — which is a probe that passes by observing that something replied.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `body_starts_with` | `string` or `null` | no | What the body must begin with, where it is not JSON. |
+| `content_type` | `string` or `null` | no | A substring of the content type the answer was served as. |
+| `exit` | `integer` or `null` (int64) | no | The exit status a run must end with. Not sufficient alone. |
+| `json` | map of [`Expected`](#manifest-Expected) or `null` | no | Places the answer must carry, each with the exact value it must hold. |
+| `json_array_min` | `integer` or `null` (uint64, ≥ 0) | no | The answer read as an array, with at least this many entries.<br>A catalogue is very often a list rather than an object, and none of the object-shaped constraints can say anything about one. |
+| `json_at_least` | map of `integer` (int64) or `null` | no | Places the answer must carry, each with a number it must not be below. |
+| `json_has_keys` | array of `string` or `null` | no | Places the answer must carry, whatever they hold. |
+| `json_is_absent` | `boolean` or `null` | no | The answer did not parse as JSON at all.<br>Which is what a service that serves its application shell for every path it does not implement answers — and the reason a status alone proves nothing against one: the shell comes back `200` whether the API behind it exists or not, so what has to be said is that the body was not a document. |
+| `json_types` | map of [`ExpectedKind`](#manifest-ExpectedKind) or `null` | no | Places the answer must carry, each with the kind of value it must be. |
+| `status` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The status the answer must carry. |
+| `stdout_starts_with` | `string` or `null` | no | What a run's standard output must begin with. |
+
+### `Expected` {#manifest-Expected}
+
+Exactly what a place must hold.
+
+Three kinds and no nesting: a flag that must be set, a number that must match, or a word. A value deeper than this is asking about a document rather than about a claim — and where the thing worth asserting is deeper in the answer, the key reaches it rather than the value growing to match.
+
+One of these:
+
+- `boolean`: A true or a false.
+- `integer` (int64): A whole number.
+- `string`: A word.
+
+### `ExpectedKind` {#manifest-ExpectedKind}
+
+The kind of value a key must hold.
+
+Five, and closed. A name outside them is one no runner could evaluate, and an assertion nothing evaluates is a proof that silently checks less than it says — which is worse than one that fails.
+
+Named for what it is the kind of, rather than `Kind`, because this is published and whoever generates from it flattens every definition into one scope. `Kind` is the one name there a generator is certain to want for itself: every envelope this contract describes is keyed by its `kind`, so the union of them is a `Kind` too, and two of them in one module is a definition nothing can be compiled against.
+
+One of these:
+
+- `"bool"`: A true or a false.
+- `"int"`: A whole number.
+- `"str"`: A string.
+- `"list"`: An array.
+- `"dict"`: An object.
+
+### `Input` {#manifest-Input}
+
+A value a recipe brings in from outside an answer.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `ask` | `string` or `null` | no | What the operator is asked, in one line, where the operator supplies it. |
+| `name` | `string` | yes | What the value is called, for a call to name. |
+| `of` | `string` or `null` | no | The service whose credential it is, where the credential store holds it. |
+| `origin` | [`PluginValueOrigin`](#manifest-PluginValueOrigin) | yes | Whose value it is: the credential store, or the operator. |
+| `secret` | `boolean` | no | Whether what the operator supplies may be a secret, so a terminal takes it without showing it. |
+
+### `Override` {#manifest-Override}
+
+A bundled thing the plugin will change.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Which bundled setting is changed. |
+| `why` | `string` | yes | What changing it is for. |
+
+### `Pair` {#manifest-Pair}
+
+One value, and the one destination it may reach.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `release` | `string` or `null` | no | Why a value captured from a service in this stack is carried to another destination, in the one sentence the operator is shown when asked to approve it.<br>A capture is held to the service that answered it, and this is the one thing that lets it go elsewhere. Refused on a pair it frees nothing on. |
+| `to` | `string` | yes | Where it may be carried. |
+| `value` | `string` | yes | The value, by the name its capture or its input gives it. |
+
+### `Plugin` {#manifest-Plugin}
+
+Who the plugin is, and where it came from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `description` | `string` | yes | What it does for the operator. |
+| `forms` | array of `string` | yes | Which forms the service joins. |
+| `id` | `string` | yes | Unique, lowercase. The name it is installed and journalled under. |
+| `license` | `string` | yes | SPDX identifier.<br>Recorded and shown rather than constrained. The bundled set is a curated list this project stands behind and is OSI-licensed throughout; a plugin is the operator's own choice, and refusing to install proprietary software on somebody else's machine would be the tool standing between an operator and their stack. A plugin whose licence is absent is refused; one whose licence is merely not open is installed and said so. |
+| `name` | `string` | yes | Human-facing. |
+| `upstream` | `string` | yes | Project URL, so the operator can judge the thing rather than the wrapper. |
+| `version` | `string` | yes | Semver. The plugin's own content version, moved by its author. |
+| `without_it` | `string` | yes | The consequence of its absence. |
+
+### `PluginAsk` {#manifest-PluginAsk}
+
+One capability a plugin's service asks for.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capability` | `string` | yes | The core capability asked for. |
+| `each` | `boolean` | no | Whether every service that fills it is reached rather than one. |
+| `media_types` | array of `string` or `null` | no | The media, in the stack manifest's vocabulary, it asks a filler of; every filler where none are named. |
+| `native` | [`Apis`](#manifest-Apis) or `null` | no | The upstream's own API the service talks in, or every API it talks in any of, which the ask then reaches in place of the adapter fronting it. |
+| `service` | `string` or `null` | no | The plugin's own service that asks; optional where the plugin declares one. |
+
+### `PluginBind` {#manifest-PluginBind}
+
+Which tier a plugin's port is published on.
+
+A tier, not an address. lemonfiber renders it to an address exactly as it does for a bundled service, so the two-tier policy stays a property of the system rather than a request the plugin makes.
+
+One of these:
+
+- `"loopback"`: Reachable only from the host.
+- `"lan"`: Reachable from the local network.
+- `"proxied"`: Published on the host's loopback alone, and reached by the household by name through the stack's proxy.
+
+### `PluginBuiltOn` {#manifest-PluginBuiltOn}
+
+The upstream image a service's image is built on, and the release of it the build started from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `image` | `string` | yes | The upstream image's registry path as the build names it, without tag or digest. |
+| `release` | `string` | yes | The upstream's release the build started from, as that image tags it. |
+
+### `PluginConstraint` {#manifest-PluginConstraint}
+
+A kind of constraint an expectation can put on a body.
+
+The same vocabulary a proof's expectation and a contributed check's use, so that "a status alone is not evidence" is one rule rather than three. Read as well as written: a declaration that an assertion fails on a recording names the one of these that fails there.
+
+One of these:
+
+- `"status"`: The status alone.
+- `"json"`: Keys carrying exactly these values.
+- `"json_has_keys"`: Keys that must be present, whatever they hold.
+- `"json_types"`: Keys that must hold a given kind of thing.
+- `"json_at_least"`: Keys that must hold at least a given number.
+- `"json_array_min"`: The answer read as an array, with at least a given number of entries.
+- `"json_is_absent"`: The answer did not parse as JSON at all.
+- `"content_type"`: The content type it is served as.
+- `"body_starts_with"`: What the body must begin with.
+- `"exit"`: The exit status a run ends with.
+- `"stdout_starts_with"`: What a run's standard output begins with.
+
+### `PluginCriticality` {#manifest-PluginCriticality}
+
+How much a plugin's service costs when it is absent.
+
+`critical` means its failure has consequences outside the machine, which is the egress guard's alone: a service declares it only with `shape = "egress-guard"`, and one that declares it without is refused naming the shape and the four it may declare.
+
+One of these:
+
+- `"critical"`: Its failure has consequences outside the machine.
+- `"core"`: The form does not work without it.
+- `"important"`: The form works, badly.
+- `"enhancing"`: Makes things better.
+- `"optional"`: Nice to have.
+
+### `PluginDeclaredVerdict` {#manifest-PluginDeclaredVerdict}
+
+The one verdict a declaration may name.
+
+One of these:
+
+- `"fails"`: The assertion fails on the recording, on the constraint the declaration names.
+
+### `PluginExpectedFailure` {#manifest-PluginExpectedFailure}
+
+A recording an assertion fails on, the one constraint of its expectation that fails there, and why.
+
+For an assertion whose passing state nobody can record, such as a check that a server has an owner where claiming one needs an account the plugin's CI does not hold: the state it exists to find can be recorded, and the declaration says which constraint tells the two states apart. It changes the verdict on that recording and on nothing else — the live service and every other recording are held to the expectation as it is written.
+
+It names a constraint rather than only a recording, because a recording that began failing for another reason — a truncated file, an error recorded by mistake — would otherwise read as failing as declared, excusing a failure nobody had looked at.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `constraint` | [`PluginConstraint`](#manifest-PluginConstraint) | yes | The key of the expectation that fails on the recording, and one it carries. |
+| `fixture` | `string` | yes | The recording the assertion fails on. It may be the assertion's own `fixture`. |
+| `place` | `string` or `null` | no | Where within that constraint it fails, written exactly as the expectation writes it. Present for a key-wise constraint and absent for one about the whole answer. |
+| `reason` | `string` | yes | Why this recording is one the assertion fails on. Reported with the verdict every time. |
+| `verdict` | [`PluginDeclaredVerdict`](#manifest-PluginDeclaredVerdict) | yes | `fails`, and nothing else: passing is what the expectation already says, and could-not-run is never excused. |
+
+### `PluginHealth` {#manifest-PluginHealth}
+
+How to tell a plugin's service has started.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | [`PluginHealthKind`](#manifest-PluginHealthKind) | yes | Which kind of probe to use. |
+| `path` | `string` or `null` | no | HTTP path, for `http` probes. |
+| `timeout_s` | `integer` or `null` (uint32, ≥ 0) | no | How long to wait before calling it unhealthy. |
+
+### `PluginHealthKind` {#manifest-PluginHealthKind}
+
+The kinds of health probe a plugin's service can declare.
+
+One of these:
+
+- `"http"`: Fetch a path on the service's port.
+- `"tcp"`: Open a connection to the service's port.
+- `"container"`: Trust the container's own reported state.
+
+### `PluginReach` {#manifest-PluginReach}
+
+What refusing one host a plugin's recipes reach stops, as its author says it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `host` | `string` | yes | The host outside the stack, as a recipe's call or pair names it. |
+| `stops` | `string` | yes | What stops working where the operator refuses it, in one line. |
+
+### `PluginRecipeCondition` {#manifest-PluginRecipeCondition}
+
+What an earlier step or value must have come to.
+
+One of two shapes, and a condition carrying neither or both is refused when the manifest is read: an earlier step answered a status, or an earlier value holds a text exactly.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `equals` | `string` or `null` | no | The text it must hold, exactly. |
+| `status` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The status that step must have answered. |
+| `step` | `string` or `null` | no | The earlier step whose answer is asked about. |
+| `value` | `string` or `null` | no | The earlier capture or input asked about. |
+
+### `PluginRecipeOn` {#manifest-PluginRecipeOn}
+
+When a recipe runs.
+
+One of these:
+
+- `"install"`: During an install and an update, after the plugin's proofs and the stack's checks hold and before the install is recorded. What a recipe that says nothing does, because a first-run flow is what a recipe is for.
+- `"demand"`: Only when the operator asks for it by name, with approvals of its own.
+- `"claim"`: Once the part a service of its own plugin claims over `owner.claim@1` answers that it is lemonfiber's, under the approvals of the plugin's last install or update, until a run of it has held and been recorded. It asks the operator for nothing, and a plugin none of whose services speaks `owner.claim@1` declares none. It may run more than once, where a run held while the record of what lemonfiber last wrote could not be read, so each of its steps holds against a part it furnished already.
+
+### `PluginRecipeRetry` {#manifest-PluginRecipeRetry}
+
+Making a step again until its answer is the one wanted.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `every` | `string` | yes | How long it waits between two, written as whole seconds, `6s`, and no longer than `LONGEST_WAIT`. |
+| `times` | `integer` (uint32, ≥ 0) | yes | How many times it is made again, at most: no more than `MOST_RETRIES`. |
+| `until` | [`PluginRecipeCondition`](#manifest-PluginRecipeCondition) | yes | What the answer must come to for it to stop: a status, or a value it captured. |
+
+### `PluginRequest` {#manifest-PluginRequest}
+
+What is asked, and where.
+
+A method, a path and one media type, and on a plugin's own proof the headers it names from `NAMED_HEADERS`. A service that answers XML unless a caller asks for JSON cannot satisfy a capability whose probe requires a JSON assertion, so `accept` asks for one representation: Plex answers `text/xml` at every path unless the request carries `Accept: application/json`.
+
+The headers a proof may send are a closed list, and the difference is the point. A probe declares who it is asked as, and `none` on every `guarded` probe means what it says because nothing can be presented. A service may name its credential header whatever it likes, so no list of refused names could ever be closed; a list of allowed names is, each a header the core has read as carrying no credential. A claim probe and a contributed check carry none, and a value shaped like a secret is refused.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `accept` | `string` or `null` | no | The one representation the answer is asked for, as a media type.<br>Absent where the service needs no asking, which is most of them. |
+| `headers` | map of `string` | no | Each header a proof sends, by its name, to its value: a name from the closed list the core holds, `Target-URL` alone, and a value shaped like no secret. A proof alone may carry any. |
+| `method` | `string` | yes | The HTTP method. |
+| `path` | `string` | yes | The path on the service being asked. |
+| `varies` | map of `string` | no | Each place in the answer whose value the service makes afresh on every run, a JSON Pointer into its JSON, to the RE2 shape the whole value there is held to wherever a recording is taken again. Never sent. |
+
+### `PluginRun` {#manifest-PluginRun}
+
+A run of the image's own program, as a proof declares it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `args` | array of `string` | yes | Each argument handed to the image's entrypoint, one string each: one to 64, each at most 4096 bytes and none holding a NUL. |
+| `timeout_s` | `integer` or `null` (uint32, ≥ 0) | no | How long the run may take, from 1 to 120 seconds. Default 30. |
+
+### `PluginService` {#manifest-PluginService}
+
+What runs.
+
+Declared in the stack manifest's service vocabulary, restricted to these fields. The restriction is the substance of it: the set of fields is the set of things a plugin may ask for, so "what can this plugin reach" is answerable from the format rather than from the instance.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `args` | array of `string` or `null` | no | The arguments handed to the image's own entrypoint, each a literal, written in order as the Compose `command`; absent where the image runs its own command. |
+| `asks_for` | `string` or `null` | no | What it asks for out there, in the same terms; never blank. |
+| `bind` | [`PluginBind`](#manifest-PluginBind) or `null` | no | Which tier every port it publishes is published on. |
+| `built_on` | [`PluginBuiltOn`](#manifest-PluginBuiltOn) or `null` | no | The upstream image this service's image is built on and the release it was built from, where its image is built on an upstream's. |
+| `certificate` | [`ServiceCertificate`](#manifest-ServiceCertificate) or `null` | no | The certificate lemonfiber makes for it before it first starts. |
+| `config_path` | `string` or `null` | no | Where inside the container its one configuration directory is mounted, `/config` where absent. |
+| `config_ro` | `boolean` | no | Whether its configuration directory is mounted read-only. |
+| `container_hostname` | `string` or `null` | no | The name its container knows itself by, where not the engine's own. |
+| `contract` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port inside its container it speaks its contracts on, where that is not `Self::listens`: published on this machine's loopback alone, and reached by no published port, ask or proxy route. |
+| `criticality` | [`PluginCriticality`](#manifest-PluginCriticality) | yes | How much its absence costs. |
+| `digest` | `string` | yes | `sha256:…`. What actually runs.<br>A tag is not a pin: it is a name the publisher can repoint, so the image reviewed and the image run can differ with nothing in the manifest changing. The digest is what lemonfiber writes into the generated entry. |
+| `egress` | [`ServiceEgress`](#manifest-ServiceEgress) or `null` | no | The hosts outside the machine it reaches, through an egress lemonfiber writes beside it. |
+| `env` | map of [`ServiceValue`](#manifest-ServiceValue) | no | Its environment, each variable one of four typed kinds of value. |
+| `fronts` | `string` or `null` | no | The plugin's own service this adapter stands in front of: the upstream it answers its contracts for, whose pinned digest its conformance recordings are taken against. Where a service that speaks names none, it is its own upstream. |
+| `health` | [`PluginHealth`](#manifest-PluginHealth) or `null` | no | How to tell the service has actually started. |
+| `id` | `string` | yes | Unique across the stack and every installed plugin. |
+| `image` | `string` | yes | Registry path, without tag or digest. |
+| `listens` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | The port it answers on inside the stack's network, where lemonfiber and the services that ask reach it. Required where `speaks` is. |
+| `media_types` | array of `string` | no | Which media types it handles, in the stack manifest's vocabulary. |
+| `mem_limit_mib` | `integer` or `null` (uint32, ≥ 0) | no | The most memory the container may hold, in MiB. |
+| `memory_mib` | `integer` or `null` (uint32, ≥ 0) | no | The memory it expects to need, in MiB, never written as a limit. |
+| `mount` | array of [`ServiceMount`](#manifest-ServiceMount) | no | Each further path mounted from its own mount tree. |
+| `name` | `string` | yes | Human-facing. |
+| `native` | `string` or `null` | no | The API this service answers the stack's other services in, by the name those services know it by: declared on the upstream an adapter of the same plugin fronts, where other services reach that upstream directly rather than through the adapter. |
+| `network` | [`ServiceNetwork`](#manifest-ServiceNetwork) or `null` | no | The capability whose filler's network it runs inside. |
+| `outside` | map of `string` | no | Each conformance case it is asked that reaches a host outside the stack, as `<capability>@<major>/<case>`, to that host: `plugin record --check` leaves such a case as recorded rather than reaching the host, and still requires its recording. |
+| `port` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | Where it is published on the host, absent for a service that publishes nothing. |
+| `posture` | [`ServicePosture`](#manifest-ServicePosture) | no | How tightly the container is held. |
+| `provides` | array of `string` | no | The capabilities this service claims.<br>A core name comes from the published vocabulary and means the contracted thing that vocabulary defines; a plugin's own must be namespaced with the plugin's id and is inert until something asks for it. |
+| `publish` | array of [`ServicePublish`](#manifest-ServicePublish) | no | Each further port it publishes on its tier. |
+| `reaches` | `string` or `null` | no | Where it reaches outside the machine, in words an operator reads, as a stack service says it; declared with `Self::asks_for` or not at all. |
+| `rebuilt` | array of `string` | no | Paths beneath its configuration directory it rebuilds when they are missing, which every backup leaves out. |
+| `replaces` | `string` or `null` | no | The id of the stack's own service this service moves in place of, which is its own id: it keeps that service's container, configuration and data, and may take its port and the name the proxy answers for it. |
+| `schedule` | [`Schedule`](#manifest-Schedule) or `null` | no | When it runs, for a run-and-exit service: run to completion at each time the setting names, never kept running. |
+| `shape` | [`PluginShape`](#manifest-PluginShape) or `null` | no | The one privileged shape lemonfiber writes for it, from a closed set. |
+| `shares_config` | `string` or `null` | no | Where inside an adapter the whole configuration directory of the service it fronts is mounted. |
+| `speaks` | array of `string` | no | Each capability contract it answers, as `capability@major`, or as `capability@major.minor` to declare the minor it answers up to: the service is an adapter, and lemonfiber asks it over those contracts. |
+| `tag` | `string` | yes | The human-readable version the digest corresponds to. Recorded and shown; never resolved. |
+| `takes_data` | `boolean` | no | Whether it takes the data mount. |
+| `tmpfs` | array of `string` | no | Absolute paths given scratch space in memory. |
+| `upstream` | map of [`ServiceSecretOf`](#manifest-ServiceSecretOf) | no | Each field of the `upstream.json` lemonfiber writes for this adapter, to the secret it holds. |
+| `user_mode` | [`ServiceUserModeWritten`](#manifest-ServiceUserModeWritten) or `null` | no | Who the container runs as. |
+
+### `PluginShape` {#manifest-PluginShape}
+
+A privileged shape lemonfiber writes for a service.
+
+One of these:
+
+- `"egress-guard"`: `NET_ADMIN` and the tunnel device.
+- `"render"`: The host's render devices and the group that owns them.
+
+### `PluginValueOrigin` {#manifest-PluginValueOrigin}
+
+Where a value a recipe carries comes from.
+
+Four, and no fifth: a service in this stack and a host outside it each answer a call, and lemonfiber's credential store and the operator each supply a value no call answered. Written by the manifest, and held to where the value really comes from.
+
+One of these:
+
+- `"stack-service"`: The answer of a call to a service in this stack.
+- `"external-response"`: The answer of a call to a host outside it.
+- `"credential-store"`: A credential lemonfiber already holds for a service.
+- `"operator"`: A value the operator supplies when the recipe runs.
+
+### `Proof` {#manifest-Proof}
+
+What must hold before a plugin is installed.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `expect` | [`Expect`](#manifest-Expect) | yes | What the answer must be. |
+| `expected` | array of [`PluginExpectedFailure`](#manifest-PluginExpectedFailure) | no | Recordings this proof fails on, each with the constraint that fails there and why. |
+| `fixture` | `string` or `null` | no | A recorded response to run against where no instance exists. |
+| `id` | `string` | yes | Unique within the plugin. What a verdict is reported against. |
+| `request` | [`PluginRequest`](#manifest-PluginRequest) or `null` | no | Method and path. Exactly one of this and `run`. |
+| `run` | [`PluginRun`](#manifest-PluginRun) or `null` | no | Arguments to the image's own entrypoint, run with no network. Exactly one of this and `request`. |
+| `service` | `string` or `null` | no | Which of this plugin's services is asked.<br>Optional where the plugin declares one, required where it declares more. A proof gates the install of every service the plugin brings, and one that did not say which it was about would be checked against whichever the reader reached first — including its digest, which is what ties a recording to the image it came out of. |
+| `title` | `string` | yes | What it establishes, in one line. |
+| `why` | `string` | yes | Why this is worth asserting. A proof nobody can justify is one nobody will maintain. |
+
+### `Recipe` {#manifest-Recipe}
+
+One named flow of calls.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Unique within the plugin. |
+| `input` | array of [`Input`](#manifest-Input) | no | The values it brings in from outside an answer: a credential lemonfiber holds, or one the operator supplies when it runs. |
+| `on` | [`PluginRecipeOn`](#manifest-PluginRecipeOn) | no | When it runs: as part of installing the plugin, when it is asked for, or once the part its plugin claims is lemonfiber's. |
+| `pair` | array of [`Pair`](#manifest-Pair) | no | Every value this flow could carry to every destination it could reach.<br>A flow with no pair behind it fails validation before a call is made, which is what makes "what does this plugin tell whom" answerable from the manifest. |
+| `step` | array of [`Step`](#manifest-Step) | no | The calls, in the order they are made. |
+| `title` | `string` | yes | What the flow accomplishes, in one line. |
+| `why` | `string` | yes | Why it is worth running. |
+
+### `RecordedWith` {#manifest-RecordedWith}
+
+What a recording gives a service in the operator's place: a constant reaching no third party, or, written `"minted"`, a value made for that run alone.
+
+One of these:
+
+- `string`: A string.
+- `integer` (int64): An integer.
+- `boolean`: A boolean.
+
+### `Requires` {#manifest-Requires}
+
+What the plugin needs of lemonfiber.
+
+Named capabilities and never a version. A plugin written a year ago against a stack it has never met keeps working for exactly as long as the things it actually uses still exist, and when it stops working the message says which thing went — a version number cannot say that, because it conflates "older" with "missing something you needed".
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `capabilities` | array of `string` | no | What lemonfiber must offer for this plugin to be installable. |
+
+### `Schedule` {#manifest-Schedule}
+
+The setting naming when a run-and-exit service runs, and the times where it holds nothing.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `default` | `string` | yes | The times where the setting holds nothing: a five-field cron expression or one of `@hourly`, `@daily`, `@weekly` and `@monthly`. |
+| `setting` | `string` | yes | The setting, as `<namespace>:<name>`: a plugin's id, or a stack service's own id. |
+
+### `Secret` {#manifest-Secret}
+
+A value a service holds, declared before anything captures or enters it.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `carried_from` | [`SecretCarriedFrom`](#manifest-SecretCarriedFrom) or `null` | no | Where the service a part moves in place of wrote this credential itself. |
+| `for` | `string` or `null` | no | The capability of the plugin's own that a credential crossing to it is needed to fill. |
+| `id` | `string` | yes | What the value is, within its namespace. |
+| `lapses_s` | `integer` or `null` (uint32, ≥ 0) | no | How many seconds the value holds once an outside account issues it, for a code a part is claimed with: lemonfiber asks the operator for it only to claim the part, and keeps it no longer than the claim or this. |
+| `minted` | [`SecretMinted`](#manifest-SecretMinted) | no | Whether lemonfiber makes the value at install, rather than anything capturing or entering it, and in what shape. |
+| `needs` | map of array of [`ServiceConstant`](#manifest-ServiceConstant) | no | The values of other settings under which it is asked for and held. |
+| `of` | `string` | yes | Whose credential it is. |
+| `recorded_with` | [`RecordedWith`](#manifest-RecordedWith) or `null` | no | What a recording gives the service in the operator's place, where only the operator holds the value and the service needs one to start. |
+| `was` | `string` or `null` | no | The variable an earlier release kept its value under in the stack's environment file. |
+| `why` | `string` | yes | What holding it is for. |
+
+### `SecretCarriedFrom` {#manifest-SecretCarriedFrom}
+
+Where a service wrote a credential itself: a file inside its container, the format it is written in and the dotted path to the value.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `file` | `string` | yes | The file, as a path inside the service's container beneath its configuration directory. |
+| `format` | [`SecretFormat`](#manifest-SecretFormat) | yes | The format the file is written in. |
+| `key` | `string` | yes | The dotted path to the value in the file; for `ini`, its section and entry. |
+
+### `SecretFormat` {#manifest-SecretFormat}
+
+A format a service writes its configuration in.
+
+One of these:
+
+- `"xml"`: XML.
+- `"json"`: JSON.
+- `"yaml"`: YAML.
+- `"ini"`: INI.
+
+### `SecretMinted` {#manifest-SecretMinted}
+
+How a manifest writes `Minted`: `true` or `false`, or the shape it is made in.
+
+One of these:
+
+- `boolean`: Made as a key, or not made.
+- [`SecretMintedShape`](#manifest-SecretMintedShape): Made in the shape named.
+
+### `SecretMintedShape` {#manifest-SecretMintedShape}
+
+A shape a minted value is made in, beyond a key.
+
+One of these:
+
+- `"password"`: A password: every character class a password rule asks for.
+- `"email"`: An email address at the plugin's own `.invalid` domain.
+
+### `ServiceCertificate` {#manifest-ServiceCertificate}
+
+The certificate lemonfiber makes for a service before it first starts.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `certificate` | `string` | yes | Where the certificate is written, relative to the configuration directory. |
+| `key` | `string` | yes | Where its private key is written, relative to the configuration directory. |
+| `names` | array of `string` | yes | The host names it is made out to. |
+
+### `ServiceConstant` {#manifest-ServiceConstant}
+
+A value written exactly as declared.
+
+One of these:
+
+- `string`: A string.
+- `integer` (int64): An integer.
+- `boolean`: A boolean.
+
+### `ServiceEgress` {#manifest-ServiceEgress}
+
+The hosts outside the machine a service reaches, and the only ones.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `hosts` | array of [`ServiceEgressHost`](#manifest-ServiceEgressHost) | yes | The hosts it reaches whenever it runs. |
+| `opens` | array of [`ServiceEgressOpens`](#manifest-ServiceEgressOpens) | no | Each set of hosts it reaches only while one setting or the Plex link's mode opens it. |
+| `read_at` | `string` or `null` | no | The version of the service whose source the hosts were read from. |
+
+### `ServiceEgressHost` {#manifest-ServiceEgressHost}
+
+One host outside the machine, and where in the service's source it is reached.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `host` | `string` | yes | The host, a lowercase DNS name of at least two labels. |
+| `read_from` | array of `string` | yes | Each `path:line` in the service's source where it is reached. |
+
+### `ServiceEgressOpens` {#manifest-ServiceEgressOpens}
+
+Hosts reached only while one condition holds.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `hosts` | array of [`ServiceEgressHost`](#manifest-ServiceEgressHost) | yes | The hosts it opens. |
+| `name` | `string` | yes | The feature, in the terms the operator reads. |
+| `plex_link` | `string` or `null` | no | The Plex link mode it is open in. |
+| `settings` | array of `string` | no | The settings of the plugin's own, open where every one is `on`. |
+
+### `ServiceIdVariables` {#manifest-ServiceIdVariables}
+
+The two variables an image reads the operator's uid and gid from.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `gid_env` | `string` | yes | The variable it reads the operator's gid from. |
+| `uid_env` | `string` | yes | The variable it reads the operator's uid from. |
+
+### `ServiceMount` {#manifest-ServiceMount}
+
+A further path mounted from the service's own mount tree.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | The relative path inside the mount tree. |
+| `ro` | `boolean` | no | Whether it is mounted read-only. |
+| `to` | `string` | yes | The absolute path inside the container. |
+
+### `ServiceNetwork` {#manifest-ServiceNetwork}
+
+The network a service runs inside instead of its own, its filler's or a fence's, or the sibling it carries out of the machine.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `egress_for` | `string` or `null` | no | The service of its own plugin it carries out of the machine, holding nothing, where it is that service's egress. |
+| `fenced` | `boolean` | no | Whether it fetches whatever address it is handed, and so runs inside a fence that refuses every private address. |
+| `internal` | `boolean` | no | Whether it is held inside the stack, behind a fence passing only what is inside its own networks. |
+| `via` | `string` or `null` | no | The capability whose filler's network it runs inside. |
+
+### `ServicePosture` {#manifest-ServicePosture}
+
+How tightly the container is held.
+
+One of these:
+
+- `"standard"`: Six kernel capabilities, no privilege gained, a bounded process count.
+- `"confined"`: A read-only root and no kernel capability at all, besides.
+
+### `ServicePublish` {#manifest-ServicePublish}
+
+A further port a service publishes on its tier.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `listens` | `integer` or `null` (uint16, ≥ 0, ≤ 65535) | no | Where it answers inside the container, `port` where absent. |
+| `port` | `integer` (uint16, ≥ 0, ≤ 65535) | yes | Where it is published on the host. |
+
+### `ServiceSecretOf` {#manifest-ServiceSecretOf}
+
+A secret the manifest declares.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `secret` | `string` | yes | The declared secret's name. |
+
+### `ServiceSetting` {#manifest-ServiceSetting}
+
+An operator setting, with what is written while none is recorded.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `default` | [`ServiceConstant`](#manifest-ServiceConstant) | yes | What is written while the operator has recorded no value. |
+| `needs` | map of array of [`ServiceConstant`](#manifest-ServiceConstant) | no | The values of other settings under which it is written. |
+| `one_of` | array of [`SettingChoice`](#manifest-SettingChoice) or `null` | no | The values its service accepts, where it says. |
+| `recorded_with` | [`RecordedWith`](#manifest-RecordedWith) or `null` | no | What a recording gives the service in the operator's place, where only the operator holds the value and the service needs one to start. |
+| `setting` | `string` | yes | The setting's name. |
+| `was` | `string` or `null` | no | The variable an earlier release kept its value under in the stack's environment file. |
+
+### `ServiceUrlOf` {#manifest-ServiceUrlOf}
+
+The address of a capability's filler.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `files` | `string` or `null` | no | The medium the filler asked for files. |
+| `native` | `string` or `null` | no | The upstream's own API, where the ask reaches the upstream an adapter fronts. |
+| `url_of` | `string` | yes | The capability asked for. |
+
+### `ServiceUserMode` {#manifest-ServiceUserMode}
+
+A user mode a manifest writes by name.
+
+One of these:
+
+- `"image"`: No user: the image decides.
+- `"puid-env"`: `PUID` and `PGID` set to the operator's.
+- `"uid"`: The operator's uid and gid as the container's user.
+
+### `ServiceUserModeWritten` {#manifest-ServiceUserModeWritten}
+
+How a manifest writes `UserMode`: a mode by name, or the variables an image reads the operator's ids from.
+
+One of these:
+
+- [`ServiceUserMode`](#manifest-ServiceUserMode): A mode by name.
+- [`ServiceIdVariables`](#manifest-ServiceIdVariables): The variables its image reads the operator's uid and gid from.
+
+### `ServiceValue` {#manifest-ServiceValue}
+
+One environment variable's value.
+
+One of these:
+
+- [`ServiceConstant`](#manifest-ServiceConstant): A constant.
+- [`ServiceSetting`](#manifest-ServiceSetting): An operator setting.
+- [`ServiceUrlOf`](#manifest-ServiceUrlOf): A capability's filler's address.
+- [`ServiceSecretOf`](#manifest-ServiceSecretOf): A declared secret.
+
+### `SettingChoice` {#manifest-SettingChoice}
+
+One value a setting accepts.
+
+One of these:
+
+- [`ServiceConstant`](#manifest-ServiceConstant): A value that is always a choice.
+- [`SettingChoiceNeeding`](#manifest-SettingChoiceNeeding): Values that are choices only where `needs` is met.
+
+### `SettingChoiceNeeding` {#manifest-SettingChoiceNeeding}
+
+Values that are choices only where the other settings `needs` names hold one of the values it lists.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `needs` | map of array of [`ServiceConstant`](#manifest-ServiceConstant) | yes | What they are choices under. |
+| `values` | array of [`ServiceConstant`](#manifest-ServiceConstant) | yes | The values. |
+
+### `Step` {#manifest-Step}
+
+One call in a flow.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `call` | [`StepCall`](#manifest-StepCall) | yes | What is called, and where. |
+| `capture` | array of [`Capture`](#manifest-Capture) | no | The values taken out of the answer, for a later call to substitute. |
+| `expect` | [`Expect`](#manifest-Expect) or `null` | no | What the answer must be for the flow to go on. |
+| `id` | `string` | yes | Unique within the recipe. |
+| `retry` | [`PluginRecipeRetry`](#manifest-PluginRecipeRetry) or `null` | no | How often the step is made again before its answer is taken as final. |
+| `when` | [`PluginRecipeCondition`](#manifest-PluginRecipeCondition) or `null` | no | What must hold for the step to be made; where it does not, the step is skipped. |
+
+### `StepCall` {#manifest-StepCall}
+
+What one step calls.
+
+`headers` and `body` are where an earlier capture is substituted, and they are the whole of it. Without somewhere to put one, a recipe could name a destination and capture a value and had no way to carry the one to the other — which is every first-run flow there is: creating an account and reading back a token is worth nothing if the token cannot then be presented.
+
+They are also what makes the set of flows a recipe could produce computable by reading it: every substitution inside a call is a flow from that value to that call's destination, and a call with nowhere to substitute into produces none.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `body` | `string` or `null` | no | The body the call carries. A value may substitute an earlier capture. |
+| `headers` | map of `string` or `null` | no | Headers the call carries. A value may substitute an earlier capture. |
+| `method` | `string` | yes | The HTTP method. |
+| `path` | `string` | yes | The path on it, written out. Never a substitution. |
+| `to` | `string` | yes | A service id in this stack, or a DNS name outside it. Never an address, and never a substitution. |
+
+### `Wiring` {#manifest-Wiring}
+
+How the stack's own services reach a plugin's service.
+
+The tier governs, not the plugin. Only a `lan` service is proxied, because the bundled policy is that an admin surface does not get a hostname — and a plugin that could publish its own address could put an admin surface on the household network without touching anything the web-security checks inspect.
+
+| Field | Type | Required | What it is |
+| --- | --- | --- | --- |
+| `dashboard_description` | `string` or `null` | no | The line beside its entry on the bundled dashboard. Defaults to the plugin's description. |
+| `dashboard_group` | `string` or `null` | no | Which group on the bundled dashboard it appears under. Defaults to the group the stack uses for its tier. |
+| `dashboard_hidden` | `boolean` | no | Whether it has no entry on the bundled dashboard. |
+| `dashboard_icon` | `string` or `null` | no | The icon its entry on the bundled dashboard shows, named from the dashboard's own icon set. Defaults to the service's id with `.png` after it. |
+| `hostname` | `string` or `null` | no | The label in front of the operator's domain. A single DNS label — not a name, an address or a port. Defaults to the service's id. |
+| `service` | `string` or `null` | no | Which of this plugin's services it is about.<br>Optional where the plugin declares one service, because there is nothing to choose between; required where it declares more, because a hostname is a fact about one service and a manifest that left it to be inferred would be inferring which of two the household reaches. |
+
+{/* end of list */}
 
 ## A whole manifest
 
-The template every plugin starts from, as its repository holds it at the
-revision this site pins. Its own comments explain each block; the repository is
-[the plugin template](./the-template/).
-
-<Vendored repo="plugin-template" path="plugin.toml" lang="toml" />
-
-Read it for its shape rather than as something to install unchanged. Its
-`[requires]` names `service.add`, `service.health.http` and `doctor.contribute`.
-The lemonfiber this site pins offers `doctor.contribute` and nothing else, so
-this build refuses the template as it stands. The disagreement is between the
-template and the binary, and the fix belongs in one of those repositories.
+The template every plugin starts from holds one:
+[`plugin.toml`](https://github.com/lemonfiber-plugins/template/blob/main/plugin.toml).
+Its own comments explain each block, and [the plugin template](./the-template/) says
+what to change first.

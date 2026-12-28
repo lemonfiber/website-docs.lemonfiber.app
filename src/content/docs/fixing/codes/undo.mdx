@@ -6,12 +6,52 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber undo`, and `UNDO-3` also by any command that made a change
 and could not record it. A run of changes goes back whole or not at all, so every
 refusal `undo` makes comes before anything is reversed rather than part-way through.
 
-<CodeTable family="UNDO" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes UNDO */}
+
+## `UNDO-1`
+
+**Error.** A run that raises it exits with `1`.
+
+No run in the record carries the stamp you asked for. It may have fallen outside the horizon the record keeps, or the stamp may be mistyped. Nothing was put back.
+
+**What to do:** Run lemonfiber history and take the stamp from the entry you want.
+
+## `UNDO-2`
+
+**Error.** A run that raises it exits with `1`.
+
+The stamp names more than one run, and putting back the wrong one is not something to guess at. Nothing was put back.
+
+**What to do:** The message names each run the stamp covers; ask for one of them once the surfaces carry it.
+
+## `UNDO-3`
+
+**Error.** A run that raises it exits with `1`.
+
+One change in the run cannot be reversed, and a run goes back whole or not at all — so nothing was put back. The message names the change and why it will not go. Raised by a command that made a change, it means the change was made and could not be written to the change journal: the change stands, and cannot be put back, because a reversal reads the journal.
+
+**What to do:** Deal with that change first, or restore from a backup. Where a change could not be recorded, check that lemonfiber's configuration directory can be written and has space.
+
+## `UNDO-4`
+
+**Error.** A run that raises it exits with `1`.
+
+This run has nowhere it knows to look for what was changed. What lemonfiber changed is recorded in its own directory, and this machine would not say where that is. Nothing was put back.
+
+**What to do:** Set a home directory for this user and run it again.
+
+## `UNDO-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The run moved one of lemonfiber's own guards, the part that declines invitations or the one that gates requests, from the stack's own service onto its plugin, and the release named in the message moves it for good: the stack's own service is no longer configured, so putting the move back would leave the guard standing nowhere. Nothing was put back or removed.
+
+**What to do:** Leave the guard on its plugin. To stop using it, choose another filler for its capability.
+
+{/* end of list */}

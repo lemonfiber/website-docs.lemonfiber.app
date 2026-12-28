@@ -6,12 +6,84 @@ sidebar:
   hidden: true
 ---
 
-import CodeTable from "../../../../components/CodeTable.astro";
-
 Raised by `lemonfiber wiring fill`, which chooses the service that answers when
 something in the stack asks for a capability. Every one of them is raised before
 anything is written.
 
-<CodeTable family="WIRE" />
-
 What each severity and each exit means is on [every error by code](../every-error-by-code.mdx), beside every other family.
+
+{/* list: codes WIRE */}
+
+## `WIRE-1`
+
+**Error.** A run that raises it exits with `1`.
+
+There is no service by that name in this stack, so it cannot fill anything. Nothing was changed.
+
+**What to do:** List the services with lemonfiber catalogue, then see what is wired with lemonfiber wiring.
+
+## `WIRE-2`
+
+**Error.** A run that raises it exits with `1`.
+
+Two readings under one code. As an error: the service does not declare that capability, and pointing everything that asked at it would point them at something that cannot answer. As an advisory: the service already fills it, so nothing was changed and nothing needed to be.
+
+**What to do:** See which services declare it with lemonfiber plugin capabilities, and what is wired now with lemonfiber wiring.
+
+## `WIRE-3`
+
+**Warning.** A run that raises it exits with `1`.
+
+Nothing in this stack asks for that capability, so choosing who fills it would record a setting no wiring reads. Nothing was changed.
+
+**What to do:** See what the stack does ask for with lemonfiber wiring.
+
+## `WIRE-4`
+
+**Error.** A run that raises it exits with `1`.
+
+Which service fills a capability is a setting, and there is no settings file to record it in. Nothing was changed.
+
+**What to do:** Set this machine up first, with lemonfiber setup.
+
+## `WIRE-5`
+
+**Error.** A run that raises it exits with `1`.
+
+The choice answers a reading of the wiring that has since moved, or what is installed changed while the choice was being made. Agreeing to it now would be agreeing to something nobody saw, so nothing was changed; the message names what moved.
+
+**What to do:** Read the choice again, and answer the name it prints.
+
+## `WIRE-6`
+
+**Error.** A run that raises it exits with `1`.
+
+The reason given for the choice cannot be recorded with it. A reason is read on one line beside the choice it explains, so it may be at most 280 characters and hold no line break or other control character. Nothing was changed.
+
+**What to do:** Say why in one shorter line, or make the choice with no reason.
+
+## `WIRE-7`
+
+**Advisory.** A run that raises it exits with `1`.
+
+The service asked for already fills the capability, so nothing was changed, and nothing needed to be.
+
+**What to do:** Nothing to do. lemonfiber wiring lists what fills each capability.
+
+## `WIRE-8`
+
+**Error.** A run that raises it exits with `1`.
+
+Torrents run without a VPN, as LEMONFIBER\_VPN records, so nothing fills the egress guard and a choice of what does would change nothing. Nothing was changed.
+
+**What to do:** Turn the VPN on first, with lemonfiber config set LEMONFIBER\_VPN on, then choose what fills it.
+
+## `WIRE-9`
+
+**Error.** A run that raises it exits with `1`.
+
+A curator chosen stands in for every other curator filing only media it files. Another curator files one of its media types and one it does not, so taking that curator out would leave its other media with nothing filing them, and keeping it would leave two curators on one root folder. Nothing was changed; the message names that curator and both sets of media.
+
+**What to do:** Choose a curator that files every media type the other one files, or see what files each with lemonfiber wiring.
+
+{/* end of list */}

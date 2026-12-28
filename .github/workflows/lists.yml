@@ -1,0 +1,29 @@
+# Refuses a page lemonfiber.app/docs would show with a hole in it (REPO-R123): a component
+# its reader does not show, a list that differs from what the generator writes, an empty
+# list, and a family of error codes without a page.
+#
+# It asks git for lemonfiber's published files at the commit `scripts/lemonfiber.toml`
+# names, reads them as data, and runs nothing of them.
+name: lists
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  lists:
+    name: lists
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The generator's own tests
+        run: python3 -m unittest discover --start-directory scripts --pattern 'test_*.py'
+      - name: Every list on the pages
+        run: python3 scripts/lists.py check
