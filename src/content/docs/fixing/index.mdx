@@ -26,7 +26,8 @@ If that leaves you no wiser, work down the questions below.
 4. [I am not sure my VPN is hiding me](#i-am-not-sure-my-vpn-is-hiding-me)
 5. [Imports are slow, or the disk is filling twice as fast as it should](#slow-imports)
 6. [My terminal printed a code](#my-terminal-printed-a-code)
-7. [I need help from a person](#i-need-help-from-a-person)
+7. [Calibre-Web lost my books](#calibre-web-lost-my-books)
+8. [I need help from a person](#i-need-help-from-a-person)
 
 ### Nothing starts at all
 
@@ -91,6 +92,10 @@ $ lemonfiber doctor --only storage
 
 Every refusal lemonfiber prints carries a code like `VPN-1` or `STORAGE-5`. Search this site for the code itself, or go straight to [every error by code](./every-error-by-code.mdx), where each one sits beside what it means and what to do.
 
+### Calibre-Web lost my books
+
+They are most likely still on your disk, in a Docker volume no container uses any more. [Books missing from Calibre-Web](./books-missing-from-calibre-web.md) shows how to copy them out. Prune no Docker volumes before that.
+
 ### I need help from a person
 
 Collect a bundle first. It gathers what someone helping you would ask for. Settings are replaced unless they are known to be safe, and in the logs whatever looks like a password or a key is replaced. Titles, the names of people and devices, and addresses can stay in, so read `logs.txt` and `diagnosis.txt` before you share it, and send it to the person helping you rather than posting it in public.
@@ -129,6 +134,11 @@ $ lemonfiber support --write
     title="Hardlinks and one mount point"
     href="./hardlinks-and-one-mount-point.md"
     description="The filesystem contract, what breaks it, and what it costs when it breaks."
+  />
+  <LinkCard
+    title="Books missing from Calibre-Web"
+    href="./books-missing-from-calibre-web.md"
+    description="Where the books are after a restart or an update, and a script that copies them out."
   />
   <LinkCard
     title="The support bundle"
